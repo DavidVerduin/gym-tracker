@@ -12,7 +12,9 @@ const PAGE = 30;
     <select aria-label="Músculo" (change)="muscle.set($any($event.target).value)"><option value="">Todos los músculos</option>@for (m of muscles; track m[0]) { <option [value]="m[0]" [selected]="m[0] === muscle()">{{ m[1] }}</option> }</select></div>
     <p class="muted" role="status">{{ found().length === 1 ? '1 ejercicio' : found().length + ' ejercicios' }}</p>
     <ul>@for (x of shown(); track x.id) { <li><button type="button" (click)="pick.emit(x)"><exercise-pill [x]="x">{{ chosen().has(x.id) ? 'Añadido · ' : x.own ? 'Tuyo · ' : '' }}{{ about(x) }}</exercise-pill></button></li> }</ul><div #end class="end"></div>`,
-  styles: `:host{display:grid;gap:10px} .tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2} .tools>*{min-height:52px;padding:8px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);min-width:0} @media(max-width:480px){.tools{grid-template-columns:minmax(0,1fr)}}
+  styles: `:host{display:grid;gap:10px} .tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;position:sticky;top:0;clip-path:inset(0 -6px);padding:6px 0;z-index:2}
+    /* El mismo fondo de la pantalla, en su sitio y recortado a esta franja: tapa lo que pasa por debajo sin que se note. */
+    .tools::before{content:'';position:fixed;z-index:-1;inset:0 0 auto;height:100lvh;background:var(--bg) var(--art,none) 0 0/cover} .tools>*{min-height:52px;padding:8px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);min-width:0} @media(max-width:480px){.tools{grid-template-columns:minmax(0,1fr)}}
     ul{list-style:none;padding:0;display:grid;gap:8px} li button{display:block;width:100%;padding:0;border:0;border-radius:20px;background:none} .end{height:1px}`,
 })
 export class ExerciseList {

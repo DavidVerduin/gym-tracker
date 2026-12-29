@@ -32,8 +32,13 @@ export const online = () => until('hay red', () => /VALIDATED|CONNECTED/.test(sh
 
 export function photo(name) { fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(`${OUT}/${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64e6 })); }
 
-/** Color de un punto de la pantalla, «#rrggbb». En negativo cuenta desde abajo. */
-export function pixel(x, y) { const b = execFileSync('adb', ['exec-out', 'screencap'], { maxBuffer: 64e6 }), w = b.readUInt32LE(0), h = b.readUInt32LE(4), at = b.length - w * h * 4 + ((y < 0 ? h + y : y) * w + x) * 4; return `#${b.subarray(at, at + 3).toString('hex')}`; }
+/** Color de varios puntos de la pantalla en una sola captura, «#rrggbb». En vertical, en negativo cuenta desde abajo, y entre 0 y 1 es una parte del alto. Se leen dentro del móvil: traer la captura entera corta la conexión de vez en cuando. */
+export function pixels(...points) {
+  const raw = '/data/local/tmp/pantalla.raw', row = (y) => (y < 0 ? `h${y}` : y < 1 ? `h*${Math.round(y * 1000)}/1000` : y);
+  return sh(`screencap ${raw}; set -- $(od -An -tu4 -N8 ${raw}); w=$1; h=$2; ${points.map(([x, y]) => `od -An -tx1 -N3 -j $((16+((${row(y)})*w+${x})*4)) ${raw};`).join(' ')}`).split('\n').map((l) => `#${l.replaceAll(' ', '')}`);
+}
+/** El mismo color, con lo que puede cambiar al comprimir la imagen de fondo. */
+export const alike = (a, b, margin = 6) => [1, 3, 5].every((i) => Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)) <= margin);
 
 /** Con el móvil desbloqueado, abre la aplicación y se conecta a su interfaz. */
 export async function open() { await unlock(); sh(`am start -W -n ${APP}/.MainActivity`); return web(); }

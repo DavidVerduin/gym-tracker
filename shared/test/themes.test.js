@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
 import { AUTO, themeOf, THEMES } from '../src/themes.js';
 
@@ -26,4 +26,12 @@ test('T07-C3 · en los seis temas todos los textos se leen bien', () => {
 });
 test('automático sigue al móvil, y un tema desconocido no deja la app sin colores', () => {
   assert.equal(themeOf(AUTO, true).id, 'noche'); assert.equal(themeOf(AUTO, false).id, 'menta'); assert.equal(themeOf('ciruela', false).id, 'ciruela'); assert.equal(themeOf('de otra versión', true).id, 'noche');
+});
+test('T19-C4 · cada tema tiene su fondo, y entre todos no pesan más de 200 KB', () => {
+  const dir = new URL('../../frontend/public/fondo/', import.meta.url), files = readdirSync(dir); let total = 0;
+  for (const { id, vars: v, art } of THEMES) {
+    assert.ok(files.includes(`${id}.webp`), `falta el fondo de ${id}: scripts/fondo.sh`);
+    for (const tone of art) for (const c of /** @type {const} */ (['text', 'muted', 'accent', 'bad', 'ok'])) assert.ok(ratio(v[c], tone) >= 4.5, `${id}: ${c} sobre ${tone}, ${ratio(v[c], tone).toFixed(2)}`);
+  }
+  for (const f of files) total += statSync(new URL(f, dir)).size; assert.ok(total <= 200 * 1024, `el fondo pesa ${Math.round(total / 1024)} KB`);
 });

@@ -13,6 +13,7 @@
 - **Fotos:** las del catálogo se descargan en el servidor con una orden y solo se ven con la sesión iniciada, porque pueden tener derechos. Las propias van en la base, así que entran en las copias. En cada dispositivo se guardan para verlas sin cobertura.
 - **Dibujo del cuerpo:** adaptado de [react-body-highlighter](https://github.com/giavinh79/react-body-highlighter), © 2020 GV79, licencia MIT.
 - **Colores:** seis temas en un solo fichero, del que sale también la prueba de contraste. Ninguna pantalla usa colores fuera de él. El nombre de cada ejercicio se mide sobre una foto blanca, que es el peor caso.
+- **Fondo:** es el fondo de pantalla de Android 16 (© The Android Open Source Project, licencia Apache 2.0), recoloreado con los tonos de cada tema. `scripts/fondo.sh` baja la imagen original y vuelve a generar las versiones. Todo lo que se lee sobre él se mide contra el punto de la imagen donde peor contrasta.
 - **Versiones:** cada cambio fusionado publica una APK firmada, con un número mayor que la anterior; si la firma o el número no cuadran, no se publica. El servidor dice cuál es la última y la aplicación avisa. La web guarda sus ficheros en el navegador y cambia de versión solo al aceptarlo.
 - **Versiones antiguas:** se guarda lo que mandaba de verdad cada una y se repite contra el servidor en cada cambio, para que siga entendiéndose con ellas.
 - **Pruebas:** cada condición de cumplimiento tiene un test que la nombra. Lo que ningún test puede sustituir se comprueba a mano, en una issue por fase.
