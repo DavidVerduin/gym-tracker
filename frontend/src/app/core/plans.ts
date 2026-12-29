@@ -11,7 +11,7 @@ import { Data } from './data';
 import { Exercises } from './exercises';
 import type { Source } from './panels';
 import { Photos } from './photos';
-import { Training, type View } from './training';
+import { listed, Training, type View } from './training';
 
 /** Las sesiones preparadas. Se guardan al momento, igual que lo que se apunta. */
 @Injectable({ providedIn: 'root' })
@@ -26,22 +26,24 @@ export class Plans {
     return this.todos().filter((x) => x.template === id).sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1)).map((x) => { const plan = planNow(x, this.data.when(x.id, 'plan'), this.t.past(x.exercise)); return this.t.view({ item: { ...x, session: id, plan }, rows: rowsOf({ plan }, []), done: 0 }); });
   }
   /** Una preparada, para cambiarla. La que aún no existe se crea con el primer cambio: así, entrar y salir no deja sesiones vacías. */
-  edit(id: () => string) {
+  edit(id: () => string, program: () => string | undefined = () => undefined) {
     const cards = computed(() => this.cardsOf(id())), name = computed(() => this.get(id())?.name ?? `Sesión ${this.all().length + 1}`);
-    const act = (build: () => Change[], text?: string, title?: string) => this.t.act(() => (this.get(id()) ? build() : [{ do: 'create', entity: 'template', id: id(), fields: { name: title ?? name(), order: (this.all().at(-1)?.order ?? -1) + 1 } }, ...build()]), text);
+    const end = () => (this.all().at(-1)?.order ?? -1) + 1, act = (build: () => Change[], text?: string, fields: Partial<Template> = {}) => this.t.act(() => (this.get(id()) ? build() : [{ do: 'create', entity: 'template', id: id(), fields: { name: name(), order: end(), ...(program() ? { program: program() } : {}), ...fields } }, ...build()]), text);
+    const set = (changes: Partial<Template>) => act(() => (this.get(id()) ? [{ do: 'edit', id: id(), changes }] : []), '', changes);
     const source: Source = { cards, card: (item) => cards().find((c) => c.item.id === item) ?? null, move: (from, by) => act(() => move(cards(), from, from + by)), drop: (item) => { const x = source.card(item)?.x.name; return act(() => (source.card(item) ? [{ do: 'delete', id: item }] : []), `${x}, quitado`); } };
     return {
       ...source, name,
       /** Entra con lo que se hizo la última vez. */
       add: (x: Exercise) => act(() => { const p = this.t.past(x.id)[0]; return put(id(), [{ exercise: x.id, plan: planFor(p, x.measure), rest: p?.item.rest }], (cards().at(-1)?.item.order ?? -1) + 1); }, `${x.name}, añadido`),
-      rename: (to: string) => act(() => (this.get(id()) ? [{ do: 'edit', id: id(), changes: { name: to } }] : []), '', to),
+      rename: (name: string) => set({ name }),
+      /** La mete en un grupo, al final, o la saca. */
+      assign: (to: string | null) => set({ program: to, order: end() }),
       remove: () => this.t.act(() => (this.get(id()) ? discard(id(), this.todos()) : []), `${name()}, borrada`),
     };
   }
-  start(x: Template) { return this.t.start(x.name, () => this.cardsOf(x.id).map(({ item: { exercise, plan, rest } }) => ({ exercise, plan, rest })), x.id); }
+  start(x: Template) { return this.t.start(() => this.get(x.id)?.name ?? x.name, () => this.cardsOf(x.id).map(({ item: { exercise, plan, rest } }) => ({ exercise, plan, rest })), x.id); }
   draft() { return randomId(); }
-  /** «5 ejercicios: Press de banca, Remo, Curl…» */
-  about(id: string) { const l = this.cardsOf(id), n = l.length; return n ? `${n === 1 ? '1 ejercicio' : `${n} ejercicios`}: ${l.slice(0, 3).map((c) => c.x.name).join(', ')}${n > 3 ? '…' : ''}` : 'Sin ejercicios'; }
+  about(id: string) { return listed(this.cardsOf(id)); }
 
   /** Cuántas imágenes tiene ya este dispositivo de las que necesita. Nulo si no hay servidor del que traerlas. */
   images(id: string) { return this.photos.count(this.cardsOf(id).flatMap((c) => (c.x.photo ? [c.x.photo] : []))); }

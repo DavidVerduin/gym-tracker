@@ -13,7 +13,7 @@ import { Icon } from './icon';
     button{display:grid;place-items:center;min-height:var(--tall,54px);padding:0;border:0;border-radius:16px;background:var(--raised)} input{width:100%;min-height:var(--tall,54px);padding:0;border:0;border-radius:12px;background:none;text-align:center;font:800 1.875rem var(--display)} input::placeholder{font-size:1rem}`,
 })
 export class Stepper {
-  readonly field = input.required<Field | 'rest'>(); readonly label = input.required<string>(); readonly note = input(''); readonly value = input<number | null | undefined>(null); readonly mixed = input(false); readonly empty = input(false);
+  readonly field = input.required<Field | 'rest' | 'count'>(); readonly label = input.required<string>(); readonly note = input(''); readonly value = input<number | null | undefined>(null); readonly mixed = input(false); readonly empty = input(false);
   readonly step = output<number>(); readonly put = output<number | null>(); readonly text = computed(() => (this.mixed() ? '' : showValue(this.value(), this.field())));
   /** Al tocar la cifra se selecciona entera, para escribir encima. Un instante después: Safari, al levantar el dedo, quitaría la selección. */
   all(i: HTMLInputElement) { i.select(); setTimeout(() => { if (document.activeElement === i && i.value === this.text()) i.select(); }); }

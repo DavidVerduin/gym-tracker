@@ -10,6 +10,7 @@ import { DonePage } from './pages/done.page';
 import { ExercisesPage } from './pages/exercises.page';
 import { PlanPage } from './pages/plan.page';
 import { PreparePage } from './pages/prepare.page';
+import { ProgramPage } from './pages/program.page';
 import { ProgressPage } from './pages/progress.page';
 import { SessionPage } from './pages/session.page';
 import { SettingsPage } from './pages/settings.page';
@@ -20,6 +21,7 @@ export const routes: Routes = [
   { path: 'hecha/:id', component: DonePage, title: 'Resumen · Gym Tracker' },
   { path: 'preparar', component: PlanPage, title: 'Preparar · Gym Tracker' },
   { path: 'preparar/:id', component: PreparePage, title: 'Preparar sesión · Gym Tracker' },
+  { path: 'grupo/:id', component: ProgramPage, title: 'Grupo · Gym Tracker' },
   { path: 'progreso', component: ProgressPage, title: 'Progreso · Gym Tracker' },
   { path: 'ajustes', component: SettingsPage, title: 'Ajustes · Gym Tracker' },
   { path: 'cuenta', component: AccountPage, title: 'Cuenta · Gym Tracker' },

@@ -55,6 +55,11 @@ test('tras cuatro horas sin apuntar pregunta, y la sesión acaba en la última s
   await expect(page).toHaveURL(/hecha/); expect((await dump(page, 'session'))[0][0]['end']).toBe(now - 9 * H + 1000);
 });
 
+test('terminar justo después de apuntar no pierde la serie', async ({ page }) => {
+  await page.goto('/'); await begin(page, DAY.slice(2, 3)); await expect(card(page, 'Jalón')).toBeVisible(); await page.evaluate(() => { const b = (t: string) => [...document.querySelectorAll('button')].find((e) => (e.getAttribute('aria-label') ?? e.textContent ?? '').trim().startsWith(t))!; b('+1 serie').click(); b('Terminar').click(); });
+  await expect(page).toHaveURL(/hecha/); await expect(page.getByRole('region', { name: 'Hecho' })).toContainText('Jalón al pecho, agarre ancho50 kg × 12'); expect((await dump(page, 'set'))[0]).toHaveLength(1);
+});
+
 test('una sesión sin nada apuntado no se guarda, y un ejercicio se quita con vuelta atrás', async ({ page }) => {
   await page.goto('/'); await begin(page, DAY.slice(1, 3)); await card(page, 'Press de banca').locator('.open').click(); await button(page, 'Quitar ejercicio').click(); await expect(page.locator('session-card')).toHaveCount(1); await button(page, 'Deshacer').click(); await expect(card(page, 'Press de banca')).toContainText('2 de 4');
   await card(page, 'Press de banca').locator('.open').click(); await button(page, 'Quitar ejercicio').click(); await expect(page.locator('session-card')).toHaveCount(1); await button(page, 'Terminar sesión').click(); await expect(button(page, 'Empezar una sesión vacía')).toBeVisible(); expect((await state(page)).map((l) => l.length)).toEqual([0, 0, 0]); await button(page, 'Deshacer').click(); await expect(page.locator('session-card')).toHaveCount(1);

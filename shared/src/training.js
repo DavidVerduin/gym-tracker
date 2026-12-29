@@ -24,7 +24,7 @@ export const isFull = (c) => c.done === c.rows.length;
 
 /** Apunta series con lo que tienen previsto. @param {Card} c @param {Row[]} rows @param {number} at @returns {Change[]} */
 export const log = ({ item }, rows, at) => rows.filter((r) => !r.id).map(({ slot, weight, reps, secs }, i) => ({ do: 'create', entity: 'set', fields: { item: item.id, slot, at: at + i, weight, reps, secs } }));
-/** Sube o baja un ejercicio. Dos dispositivos pueden haber dado el mismo puesto a dos ejercicios, así que se numeran todos. @param {Card[]} cards @param {number} from @param {number} to @returns {Change[]} */
+/** Sube o baja un ejercicio. Dos dispositivos pueden haber dado el mismo puesto a dos ejercicios, así que se numeran todos. @param {{ item: { id: string, order: number } }[]} cards @param {number} from @param {number} to @returns {Change[]} */
 export function move(cards, from, to) {
   const l = cards.map((c) => c.item); l.splice(to, 0, ...l.splice(from, 1));
   return l.flatMap(({ id, order }, i) => (order === i ? [] : [{ do: 'edit', id, changes: { order: i } }]));
