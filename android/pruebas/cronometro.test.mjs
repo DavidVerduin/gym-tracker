@@ -1,18 +1,9 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { APP, helper, home, kill, lock, open, photo, reset, screen, seconds, sh, shade, sleep, touch, unlock, until, web } from './movil.mjs';
+import { APP, helper, home, kill, lock, open, photo, reset, sh, shade, sleep, touch, unlock, until, web } from './movil.mjs';
+import { inApp, inNotice, near } from './tiempo.mjs';
 
 const allow = (yes) => sh(`pm ${yes ? 'grant' : 'revoke'} ${APP} android.permission.POST_NOTIFICATIONS`);
-const inApp = async (app) => seconds(await app.eval('document.querySelector("[role=timer]").getAttribute("aria-label")'));
-/** El tiempo que se lee en la notificación. */
-const inNotice = () => until('se lee el tiempo en la notificación', () => {
-  const l = screen().filter((n) => n.from === 'com.android.systemui' || n.from === APP), i = l.findIndex((n) => /^Cronómetro en marcha$|· en pausa$/.test(n.text));
-  if (i < 0) return null;
-  const paused = /^([\d:]+) · en pausa$/.exec(l[i].text)?.[1], t = paused ?? l.slice(Math.max(0, i - 6), i + 7).find((n) => /^(\d+:)?\d\d:\d\d$/.test(n.text))?.text;
-  return t ? { at: seconds(t), running: !paused, read: Date.now() } : null; // leer la pantalla tarda: se cuenta desde que se ha leído
-});
-const near = (a, b, margin, what) => assert.ok(Math.abs(a - b) <= margin, `${what}: ${a} s y ${b} s`);
-
 before(() => { helper(); });
 after(async () => { await shade(false); await unlock(); });
 
