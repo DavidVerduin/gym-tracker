@@ -3,12 +3,13 @@ import { after, before, test } from 'node:test';
 import { adb, airplane, APP, helper, home, open, photo, reset, screen, sh, sleep, touch, until } from './movil.mjs';
 
 const P = { uno: 'io.github.davidverduin.gymtracker.uno', dos: 'io.github.davidverduin.gymtracker.dos', spotify: 'com.spotify.music' };
-const allow = (yes) => sh(`cmd notification ${yes ? 'allow' : 'disallow'}_listener ${APP}/.MusicAccess`);
+/** Da o quita el permiso y espera a que Android lo aplique, que tarda unas décimas: la aplicación solo lo mira al abrirse. */
+const allow = async (yes) => { sh(`cmd notification ${yes ? 'allow' : 'disallow'}_listener ${APP}/.MusicAccess`); await until('se aplica el permiso', () => sh('settings get secure enabled_notification_listeners').includes(`${APP}/`) === yes); };
 const player = (who, order) => sh(`am start-foreground-service -n ${P[who]}/musica.Player --es orden ${order}`);
 /** Las órdenes que han recibido los reproductores, en orden. */
 const got = () => sh('logcat -d -s musica:I -v raw').split('\n').filter((l) => /^(Uno|Dos) /.test(l));
 const quiet = () => { for (const p of Object.values(P)) sh(`am force-stop ${p}`); sh('logcat -c'); };
-const start = async (permission = true) => { quiet(); reset(); sh(`pm grant ${APP} android.permission.POST_NOTIFICATIONS`); if (permission) allow(true); return open(); };
+const start = async (permission = true) => { quiet(); reset(); sh(`pm grant ${APP} android.permission.POST_NOTIFICATIONS`); if (permission) await allow(true); return open(); };
 
 before(() => { helper(); for (const p of Object.keys(P)) adb('install', '-r', `test-results/apk/musica-${p}.apk`); });
 after(() => { airplane(false); quiet(); });
@@ -36,7 +37,7 @@ test('T03-C4 · sin permiso explica cómo darlo, abre Spotify y lo demás funcio
   await app.tap('Iniciar'); await app.see('Pausa'); await app.tap('Reiniciar');
   await app.tap('Abrir Spotify'); await until('se abre Spotify', () => screen().some((n) => n.text === 'Pantalla de Spotify de prueba')); await open().then((a) => a.close());
   await app.tap('Cómo se activa'); await app.tap('Dar permiso'); await until('se abre el ajuste del permiso', () => screen().some((n) => /manejar la música/.test(n.text) || /settings/.test(n.from))); photo('12-permiso-android');
-  allow(true); await open().then((a) => a.close()); await app.see('Listo, ya está activado'); await app.see('Canción 1 de Uno');
+  await allow(true); await open().then((a) => a.close()); await app.see('Listo, ya está activado'); await app.see('Canción 1 de Uno');
   // Si se lo quitan después, vuelve a explicarlo.
-  await home(); allow(false); await open().then((a) => a.close()); await app.see('Maneja aquí tu música'); app.close();
+  await home(); await allow(false); await open().then((a) => a.close()); await app.see('Maneja aquí tu música'); app.close();
 });
