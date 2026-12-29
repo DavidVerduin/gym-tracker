@@ -11,5 +11,7 @@ for _ in $(seq 240); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | 
 [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] || { echo "el móvil emulado no arranca"; tail -30 "${TMPDIR:-/tmp}/emulador.log"; exit 1; }
 for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global "$s" 0; done
 adb shell settings put system screen_off_timeout 1800000
-adb shell input keyevent 82
+adb shell settings put global hide_error_dialogs 1 # en una máquina cargada, los avisos de «no responde» taparían lo que se prueba
+adb shell locksettings set-disabled false >/dev/null # con pantalla de bloqueo, como un móvil de verdad
+adb shell wm dismiss-keyguard
 echo "móvil emulado en marcha: Android $(adb shell getprop ro.build.version.release | tr -d '\r')"

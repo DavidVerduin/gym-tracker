@@ -2,7 +2,12 @@
 @import '@fontsource-variable/bricolage-grotesque';
 
 :root{--bg:#10151c;--surface:#1a212b;--raised:#27313e;--line:#3d4b5c;--text:#eaf0f6;--muted:#a5b4c4;--accent:#6cb8f5;--accent-ink:#06243b;
-  --body:'Figtree Variable',system-ui,sans-serif;--display:'Bricolage Grotesque Variable','Figtree Variable',system-ui,sans-serif;color-scheme:dark}
+  --body:'Figtree Variable',system-ui,sans-serif;--display:'Bricolage Grotesque Variable','Figtree Variable',system-ui,sans-serif;color-scheme:dark;
+  /* En los móviles con Android 15 o posterior la aplicación ocupa toda la pantalla: esto deja libre la barra de estado y la de gestos. */
+  --top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
 *{box-sizing:border-box;margin:0}
 html{background:var(--bg);color:var(--text);font:16px/1.45 var(--body);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 h1{font-family:var(--display);line-height:1.15;letter-spacing:-.01em;font-size:2rem}
+button,input,select,textarea{font:inherit;color:inherit} button{cursor:pointer;touch-action:manipulation} button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

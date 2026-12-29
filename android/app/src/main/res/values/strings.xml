@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Gym Tracker</string>
+    <string name="timer">Cronómetro</string>
+    <string name="timer_running">Cronómetro en marcha</string>
+    <string name="timer_paused">%s · en pausa</string>
+    <string name="start">Iniciar</string>
+    <string name="pause">Pausa</string>
+    <string name="resume">Seguir</string>
+    <string name="reset">Reiniciar</string>
 </resources>

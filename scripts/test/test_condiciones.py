@@ -17,9 +17,9 @@ class Condiciones(unittest.TestCase):
     def test_un_comentario_no_cuenta(self):
         self.assertEqual(condiciones.named([('a.test.js', "// T01-C1\ntest('otra cosa', () => { x('T01-C1'); });"), ('x.js', "test('T01-C1', f)")]), {})
 
-    def test_python_y_scripts(self):
-        found = condiciones.named([('test_a.py', 'def test_T01_C1_algo(self): pass'), ('smoke.sh', 'x=1\n  prueba T01-C2 arranca\n# prueba T02-C1 no\n')])
-        self.assertEqual(sorted(found), ['T01-C1', 'T01-C2'])
+    def test_python_kotlin_y_scripts(self):
+        found = condiciones.named([('ATest.kt', 'x\n    @Test fun `T02-C1 algo`() {'), ('test_a.py', 'def test_T01_C1_algo(self): pass'), ('smoke.sh', 'x=1\n  prueba T01-C2 arranca\n# prueba T02-C1 no\n')])
+        self.assertEqual(sorted(found), ['T01-C1', 'T01-C2', 'T02-C1'])
 
     def test_una_inventada_se_rechaza(self):
         self.assertIn('no existe', condiciones.problems(DOC, '', [('a.test.js', "test('T09-C9 · nada', f)")])[0])

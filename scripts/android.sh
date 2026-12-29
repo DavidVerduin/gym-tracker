@@ -18,5 +18,5 @@ case "${1:?comando}" in
   scripts/apk.sh) # aparte y con el móvil en pausa: compilar y emular a la vez pide más memoria de la que suele haber
     on=$(docker ps -q -f "name=^$box\$"); [ -z "$on" ] || { docker pause "$box" >/dev/null; trap 'docker unpause "$box" >/dev/null' EXIT; }
     docker run --rm --init --memory 3g "${common[@]}" "$img" "$@" ;;
-  *) if [ -n "$(docker ps -q -f "name=^$box\$")" ]; then exec docker exec "$box" "$@"; else exec docker run --rm --init --memory 4g "${common[@]}" "$img" "$@"; fi ;;
+  *) if [ -n "$(docker ps -q -f "name=^$box\$")" ]; then exec docker exec "$box" timeout -k 5 "${LIMITE:-1800}" "$@"; else exec docker run --rm --init --memory 4g "${common[@]}" "$img" "$@"; fi ;;
 esac
