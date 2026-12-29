@@ -13,9 +13,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {repository: DavidVerduin/ecosystem-workflows, ref: 75a6c464afd46b1c4ad6aeb2db0410d8a0e5a853, path: .eco-workflows, persist-credentials: false}
       - env:
-          PR_BODY: ${{ github.event.pull_request.body }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
-          printf '%s' "$PR_BODY" > "$RUNNER_TEMP/body.md"
+          gh pr view "$PR" --json body --jq .body > "$RUNNER_TEMP/body.md" # la de ahora, no la del aviso: así basta con relanzarlo tras corregirla
           git diff --name-only "$BASE"...HEAD > "$RUNNER_TEMP/files.txt"
           node .eco-workflows/scripts/scope-check.mjs "$RUNNER_TEMP/body.md" "$RUNNER_TEMP/files.txt"
