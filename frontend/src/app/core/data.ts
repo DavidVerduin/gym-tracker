@@ -18,6 +18,8 @@ export class Data {
 
   /** Lo que hay de un tipo de dato, siempre al día. */
   list<T>(entity: string) { return computed(() => { this.tick(); return (this.engine?.all(entity) ?? []) as T[]; }); }
+  /** Falso mientras se abre lo guardado: aún no se sabe si falta algo por subir. */
+  readonly ready = signal(false);
   /** Cambios y fotos que el servidor aún no ha confirmado. */
   readonly pending = computed(() => { this.tick(); return (this.engine?.pending ?? 0) + this.photos.pending(); });
   /** Cambios que el servidor no ha aceptado. */
@@ -35,7 +37,7 @@ export class Data {
       for (const e of ['online', 'offline', 'focus', 'pageshow']) addEventListener(e, () => this.sync());
       document.addEventListener('visibilitychange', () => { if (!document.hidden) this.sync(); });
       navigator.storage?.persist?.().catch(() => {}); // que el navegador no los borre para hacer sitio
-      await this.photos.start(); this.sync();
+      await this.photos.start(); this.ready.set(true); this.sync();
     })());
   }
   /** Sube y baja lo que haya, si hay cuenta. */
