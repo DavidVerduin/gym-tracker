@@ -30,8 +30,8 @@ export const online = () => until('hay red', () => /VALIDATED|CONNECTED/.test(sh
 
 export function photo(name) { fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(`${OUT}/${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64e6 })); }
 
-/** Abre la aplicación y se conecta a su interfaz. */
-export async function open() { sh(`am start -W -n ${APP}/.MainActivity`); return web(); }
+/** Con el móvil desbloqueado, abre la aplicación y se conecta a su interfaz. */
+export async function open() { await unlock(); sh(`am start -W -n ${APP}/.MainActivity`); return web(); }
 export async function web() {
   const id = await until('la aplicación está en marcha', pid);
   const port = adb('forward', 'tcp:0', `localabstract:webview_devtools_remote_${id}`).trim();
@@ -41,7 +41,11 @@ export async function web() {
   let n = 0; const waiting = new Map();
   ws.onmessage = (e) => { const m = JSON.parse(e.data), w = waiting.get(m.id); if (!w) return; waiting.delete(m.id); if (m.error) w.ko(new Error(m.error.message)); else w.ok(m.result); };
   ws.onclose = () => { for (const w of waiting.values()) w.ko(new Error('la interfaz se ha cerrado')); waiting.clear(); };
-  const send = (method, params = {}) => new Promise((ok, ko) => { waiting.set(++n, { ok, ko }); ws.send(JSON.stringify({ id: n, method, params })); });
+  // Con tope: una interfaz tapada o bloqueada no contesta a los toques, y la prueba esperaría para siempre.
+  const send = (method, params = {}) => new Promise((ok, ko) => {
+    const id = ++n, late = setTimeout(() => { waiting.delete(id); ko(new Error(`la interfaz no contesta a ${method}`)); }, 30_000), end = (f) => (x) => { clearTimeout(late); f(x); };
+    waiting.set(id, { ok: end(ok), ko: end(ko) }); ws.send(JSON.stringify({ id, method, params }));
+  });
   const page = {
     send,
     async eval(expression) {
@@ -82,7 +86,9 @@ export const shade = (on) => { sh(`cmd statusbar ${on ? 'expand-notifications' :
 export const home = () => { sh('input keyevent KEYCODE_HOME'); return sleep(500); };
 /** Apaga la pantalla y la vuelve a encender: queda en la pantalla de bloqueo. */
 export async function lock() { sh('input keyevent KEYCODE_SLEEP'); await sleep(1500); sh('input keyevent KEYCODE_WAKEUP'); await sleep(1200); }
-export const unlock = () => { sh('wm dismiss-keyguard'); return sleep(700); };
+export async function unlock() {
+  await until('el móvil está desbloqueado', () => { if (!/mIsShowing=true/.test(sh('dumpsys window policy'))) return true; sh('wm dismiss-keyguard'); return false; }, 30_000, 700); await sleep(300);
+}
 /** El sistema cierra la aplicación sin avisarla, como cuando le falta memoria. */
 export async function kill() { sh(`run-as ${APP} kill -9 ${pid()}`); await until('la aplicación se ha cerrado', () => !pid()); }
 /** «1:02:03» o «12:34» en segundos. */
