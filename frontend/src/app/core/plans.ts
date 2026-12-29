@@ -1,7 +1,7 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { randomId, type Change } from '@shared/client/engine.js';
 import type { Exercise } from '@shared/src/exercises.js';
-import { MAIN } from '@shared/src/muscles.js';
+import { watched } from '@shared/src/muscles.js';
 import { rowsOf } from '@shared/src/plan.js';
 import { discard, planNow, put, type Template, type Todo } from '@shared/src/prepared.js';
 import { offer, usedOf, type Offer } from '@shared/src/suggest.js';
@@ -11,12 +11,13 @@ import { Data } from './data';
 import { Exercises } from './exercises';
 import type { Source } from './panels';
 import { Photos } from './photos';
+import { Prefs } from './prefs';
 import { listed, Training, type View } from './training';
 
 /** Las sesiones preparadas. Se guardan al momento, igual que lo que se apunta. */
 @Injectable({ providedIn: 'root' })
 export class Plans {
-  private readonly data = inject(Data); private readonly exercises = inject(Exercises); private readonly photos = inject(Photos); private readonly t = inject(Training);
+  private readonly data = inject(Data); private readonly exercises = inject(Exercises); private readonly photos = inject(Photos); private readonly t = inject(Training); private readonly prefs = inject(Prefs);
   private readonly templates = this.data.list<Template>('template'); private readonly todos = this.data.list<Todo>('titem');
   readonly all = computed(() => [...this.templates()].sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1))); private readonly ids = computed(() => new Set(this.templates().map((x) => x.id)));
   get(id: string) { return this.all().find((x) => x.id === id) ?? null; } has(id: string | null | undefined) { return !!id && this.ids().has(id); }
@@ -50,6 +51,6 @@ export class Plans {
   /** Lo que se ofrece al añadir ejercicios. Lo que ya está previsto también cuenta como trabajado. */
   offer(cards: View[]): Offer {
     const now = Date.now(), done = seriesBetween(this.t.sessions(), this.t.items(), this.t.sets(), weekStart(now), weekStart(now, 1)), series = muscleSeries([...[...done].map(([id, n]) => [this.exercises.get(id), n] as [Exercise | null, number]), ...cards.map((c) => [c.x, c.rows.length - c.done] as [Exercise, number])]);
-    return offer(this.exercises.all(), usedOf(this.t.sessions(), this.t.items(), this.todos()), series, MAIN);
+    return offer(this.exercises.all(), usedOf(this.t.sessions(), this.t.items(), this.todos()), series, watched(this.prefs.all().watch || undefined));
   }
 }

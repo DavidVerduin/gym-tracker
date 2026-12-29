@@ -1,7 +1,7 @@
 import { expect, Page, test } from '@playwright/test';
 import { enter, serveShared } from './account';
 import { bigText, errorsOf, fits, shot, uncut } from './helpers';
-import { begin, card, DAY, dump } from './session';
+import { accept, begin, card, DAY, dump } from './session';
 
 const BENCH = 'c-barbell-bench-press-medium-grip', DAY_MS = 86_400_000;
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name });
@@ -41,7 +41,7 @@ test('T13-C4 · solo dice «lista sin conexión» cuando tiene todas sus imágen
 test('T13-C5 · lo preparado en el ordenador se empieza en el móvil', async ({ page, browser }, info) => {
   const account = await enter(page), phone = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage(); await enter(phone, account);
   await prepare(page, 'Empuje', 'press de banca con barra', 'press militar', 'plancha'); await button(page, 'Ordenar').click(); await button(page, 'Subir Plancha').click(); await button(page, 'Hecho').click(); await card(page, 'Press militar').locator('.open').click(); await page.getByRole('dialog').getByRole('textbox', { name: 'Peso' }).fill('32,5'); await page.getByRole('dialog').getByRole('textbox', { name: 'Peso' }).press('Enter'); await page.getByRole('dialog').getByRole('button', { name: 'Listo' }).click();
-  await button(page, 'Listo').click(); await expect(page.getByRole('link', { name: /Empuje/ })).toContainText('3 ejercicios: Press de banca con barra, Plancha, Press militar'); await shot(page, info, '86-preparadas');
+  await accept(page); await expect(page.getByRole('link', { name: /Empuje/ })).toContainText('3 ejercicios: Press de banca con barra, Plancha, Press militar'); await shot(page, info, '86-preparadas');
   await phone.goto('/'); await expect(button(phone, /^Empuje/)).toContainText('3 ejercicios'); await phone.screenshot({ path: `test-results/shots/87-inicio-preparada-${info.project.name}.png` }); await button(phone, /^Empuje/).click(); await expect(phone.locator('session-card b')).toHaveText(['Press de banca con barra', 'Plancha', 'Press militar']); await expect(card(phone, 'Press militar')).toContainText('0 de 3 series32,5 kg × 10');
   // Al terminarla, la preparada recuerda lo que se ha hecho en ella, y no sale dos veces.
   await card(phone, 'Press militar').locator('.open').click(); await phone.getByRole('dialog').getByRole('button', { name: 'Más peso' }).click(); await phone.getByRole('dialog').getByRole('button', { name: 'Marcar todas hechas' }).click(); await expect(phone.getByRole('dialog').getByRole('button', { name: 'Todas hechas' })).toBeVisible(); await phone.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).click(); await button(phone, 'Terminar sesión').click(); await button(phone, 'Listo').click();

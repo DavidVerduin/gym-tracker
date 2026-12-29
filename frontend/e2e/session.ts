@@ -19,3 +19,5 @@ export const dump = (page: Page, ...entities: string[]) => page.evaluate(async (
   const { openEngine } = await import('/shared/client/engine.js' as string), e = await openEngine({ name: 'gym' }), out = l.map((x) => e.all(x).sort((a: { id: string }, b: { id: string }) => (a.id < b.id ? -1 : 1))); e.close(); return out as Record<string, any>[][];
 }, entities);
 export const card = (page: Page, name: string) => page.locator('session-card').filter({ hasText: name });
+/** «Listo» al preparar una sesión, diga lo que diga el aviso de los músculos que faltan. */
+export async function accept(page: Page) { await page.getByRole('button', { name: 'Listo' }).click(); const go = page.getByRole('button', { name: 'Seguir así' }); if (await go.isVisible()) await go.click(); }
