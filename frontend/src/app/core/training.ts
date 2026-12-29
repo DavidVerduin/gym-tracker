@@ -3,13 +3,14 @@ import { randomId, type Change } from '@shared/client/engine.js';
 import type { Exercise } from '@shared/src/exercises.js';
 import { isReady, loadText } from '@shared/src/load.js';
 import type { Done } from '@shared/src/plan.js';
-import { activeOf, add, begin, cardsOf, drop, endOf, isForgotten, isFull, joinOpen, log, move, pastOf, planFor, setsOf, type Card, type Item, type Session } from '@shared/src/training.js';
+import { activeOf, add, begin, cardsOf, drop, endOf, isForgotten, isFull, joinOpen, log, move, pastOf, planFor, setsOf, type Card, type Item, type Session, type Todo } from '@shared/src/training.js';
 import { duration } from '@shared/src/when.js';
 import { Data } from './data';
 import { Exercises } from './exercises';
 import { Stopwatch } from './stopwatch';
 import { Toast } from './toast';
 
+/** Un ejercicio con lo que hace falta para enseñarlo. */
 export interface View extends Card { x: Exercise; full: boolean; next: string; ready: boolean }
 const KEEP = 'gym.sigo', weekday = new Intl.DateTimeFormat('es-ES', { weekday: 'long' });
 /** El propio que aún no ha llegado a este dispositivo. */
@@ -36,7 +37,7 @@ export class Training {
     effect(() => { if (this.sessions().filter((s) => !s.end).length > 1) untracked(() => void this.act(() => joinOpen(this.sessions(), this.items(), this.sets()))); });
   }
   cardsOf(session: string) { return cardsOf(session, this.items(), this.sets()).map((c) => this.view(c)); }
-  private view(c: Card): View {
+  view(c: Card): View {
     const x = this.exercises.get(c.item.exercise) ?? unknown(c.item.exercise), row = c.rows.find((r) => !r.id) ?? c.rows.at(-1)!;
     return { ...c, x, full: isFull(c), next: loadText(row, x.measure), ready: isReady(row, x.measure) };
   }
@@ -58,12 +59,12 @@ export class Training {
     return this.act(() => { const r = next(); return r ? log(c(), [r], Date.now()) : []; }, () => { const r = next(); return r ? `${c().x.name}, serie ${c().rows.indexOf(r) + 1}: ${loadText(r, c().x.measure)}` : ''; });
   }
   move(from: number, by: number) { return this.act(() => move(this.cards(), from, from + by)); }
-  /** Empieza una sesión, vacía o con los ejercicios de otra y lo que se hizo la última vez en cada uno. */
-  start(name = `Entrenamiento del ${weekday.format(Date.now())}`, from: { exercise: string; plan: string; rest?: number | null }[] = []) {
-    this.now.set(Date.now());
-    return this.act(() => (this.active() ? [] : begin({ id: randomId(), name, start: Date.now() }, from.map((x) => ({ ...x, plan: planFor(this.past(x.exercise)[0], 'weight', x.plan) })))));
+  /** Empieza una sesión, vacía o con unos ejercicios. `template`: la preparada de la que sale. */
+  start(name = `Entrenamiento del ${weekday.format(Date.now())}`, todo: () => Todo[] = () => [], template?: string) {
+    this.now.set(Date.now()); return this.act(() => (this.active() ? [] : begin({ id: randomId(), name, start: Date.now(), template }, todo())));
   }
-  repeat(s: Session) { return this.start(s.name, this.cardsOf(s.id).map((c) => c.item)); }
+  /** Los ejercicios de otra sesión, con lo que se hizo la última vez en cada uno. */
+  repeat(s: Session) { return this.start(s.name, () => this.cardsOf(s.id).map(({ item: { exercise, plan, rest }, x }) => ({ exercise, rest, plan: planFor(this.past(exercise)[0], x.measure, plan) }))); }
   add(x: Exercise) { return this.act(() => { const a = this.active(), l = this.cards(), p = this.past(x.id)[0]; return a ? add(a.id, [{ exercise: x.id, plan: planFor(p, x.measure), rest: p?.item.rest }], (l.at(-1)?.item.order ?? -1) + 1) : []; }, `${x.name}, añadido`); }
   drop(id: string) { const name = this.card(id)?.x.name; return this.act(() => { const c = this.card(id); return c ? drop([c]) : []; }, `${name}, quitado`); }
   /** Termina la sesión y devuelve cuál era. Si no se apuntó nada, no se guarda. */

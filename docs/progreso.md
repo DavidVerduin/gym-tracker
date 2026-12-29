@@ -22,7 +22,7 @@ Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 | T12 | Instalar y actualizar | Hecha |
 | T19 | Fondo de la app | Hecha |
 | F3 | Pruebas manuales de la fase 3 | Pendiente |
-| T13 | Preparar una sesión | Pendiente |
+| T13 | Preparar una sesión | Hecha |
 | T14 | Grupos de sesiones | Pendiente |
 | T15 | Mapa muscular y aviso semanal | Pendiente |
 | F4 | Pruebas manuales de la fase 4 | Pendiente |

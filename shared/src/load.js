@@ -21,7 +21,7 @@ export function setsText(l, measure) {
   /** @type {{ weight: number | null, n: (number | string)[] }[]} */
   const groups = [];
   for (const s of l) { const n = (measure === 'time' ? s.secs : s.reps) ?? '?', g = groups.at(-1); if (g && g.weight === s.weight) g.n.push(n); else groups.push({ weight: s.weight, n: [n] }); }
-  return groups.map(({ weight, n }) => { const many = n.join(', '); return measure === 'weight' ? (weight === null ? `× ${many}` : `${kg(weight)} kg × ${many}`) : `${many} ${measure === 'time' ? 's' : n.length === 1 && n[0] === 1 ? 'repetición' : 'repeticiones'}${weight ? ` con ${kg(weight)} kg` : ''}`; }).join(' · ');
+  return groups.map(({ weight, n }) => { const many = n.join(', '); return measure === 'weight' && weight !== null ? `${kg(weight)} kg × ${many}` : `${many} ${measure === 'time' ? 's' : n.length === 1 && n[0] === 1 ? 'repetición' : 'repeticiones'}${weight ? ` con ${kg(weight)} kg` : ''}`; }).join(' · ');
 }
 /** Lo que se escribe a mano: «57,5» o «57.5», y «1:30» en los tiempos. Vacío es null, y lo que no se entiende o es imposible, undefined. @param {string} text @param {Field | 'rest'} field @returns {number | null | undefined} */
 export function readValue(text, field) {

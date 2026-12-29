@@ -2,12 +2,13 @@ import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementR
 import { loadText, setsText, stepOf, type Field } from '@shared/src/load.js';
 import type { Load, Row } from '@shared/src/plan.js';
 import { addRow, change, log, removeRow, unlog, type Past } from '@shared/src/training.js';
+import type { Source } from '../core/panels';
 import { Training, type View } from '../core/training';
 import { Icon } from './icon';
 import { Stepper } from './stepper';
 
 const day = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' });
-/** La ficha para apuntar un ejercicio. Ocupa el sitio de la lista: el cronómetro y la música siguen a la vista. */
+/** La ficha para apuntar un ejercicio, o para prepararlo. Ocupa el sitio de la lista: el cronómetro y la música siguen a la vista. */
 @Component({
   selector: 'exercise-sheet', imports: [Icon, Stepper], changeDetection: ChangeDetectionStrategy.OnPush, host: { role: 'dialog', 'aria-labelledby': 'sheet-title', '(keydown.escape)': 'closed.emit()' },
   template: `<header><div><h2 id="sheet-title">{{ c().x.name }}</h2><p>{{ past()[0] ? 'Última vez: ' + sets(past()[0]) : 'Es la primera vez que lo haces' }}</p></div>
@@ -21,7 +22,7 @@ const day = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' })
       @else { <ui-stepper field="reps" label="Repeticiones" note="por serie" [value]="value('reps')" [mixed]="mixed('reps')" (step)="by('reps', $event)" (put)="put('reps', $event)"/> }
       <ui-stepper field="rest" label="Descanso" note="segundos" [value]="c().item.rest" [empty]="true" (step)="rest($event)" (put)="setRest($event)"/>
       @if (!weighs()) { <button type="button" class="more" (click)="extra.set(true)"><ui-icon name="plus"/>Añadir peso</button> }
-      <div class="act">@if (pick() >= 0 && c().rows.length > 1) { <button type="button" class="btn" (click)="remove()">Quitar serie</button> } @else if (pick() < 0) { <button type="button" class="btn icon" aria-label="Quitar ejercicio" (click)="drop()"><ui-icon name="trash"/></button> }<button type="button" class="btn primary" [class.done]="done()" [disabled]="!done() && !ready()" (click)="mark()">{{ label() }}</button></div> }`,
+      <div class="act">@if (pick() >= 0 && c().rows.length > 1) { <button type="button" class="btn" (click)="remove()">Quitar serie</button> } @else if (pick() < 0) { <button type="button" class="btn icon" aria-label="Quitar ejercicio" (click)="drop()"><ui-icon name="trash"/></button> }@if (planning()) { <button type="button" class="btn primary" (click)="closed.emit()">Listo</button> } @else { <button type="button" class="btn primary" [class.done]="done()" [disabled]="!done() && !ready()" (click)="mark()">{{ label() }}</button> }</div> }`,
   styles: `:host{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;gap:10px;padding:10px 16px 12px;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);animation:up .18s ease-out} @keyframes up{from{transform:translateY(40px);opacity:0}}
     header{display:flex;flex-wrap:wrap;align-items:center;gap:8px} header div{flex:1 1 9rem;min-width:0} h2{font-size:1.375rem;overflow-wrap:anywhere;hyphens:auto} header p{font-size:.875rem;color:var(--muted);overflow-wrap:anywhere} header button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:0;border:0;border-radius:12px;background:var(--raised);font-weight:600;font-size:.9375rem} .h{padding:0 12px!important} .h[aria-pressed=true]{background:var(--text);color:var(--bg)}
     .chips{position:relative;display:flex;gap:6px;overflow-x:auto;flex:none;padding:3px;margin:0 -3px} .chips button{flex:1 0 54px;min-height:54px;padding:0 6px;border:0;border-radius:14px;background:var(--raised);color:var(--muted);font-size:.8125rem;font-weight:600;white-space:nowrap} .chips b{display:flex;align-items:center;justify-content:center;gap:2px;font:700 1rem/1.2 var(--display);color:var(--text)} .chips .ok b{color:var(--ok)} .chips b ui-icon{width:15px;height:15px} .chips [aria-pressed=true]{box-shadow:0 0 0 3px var(--accent)}
@@ -31,7 +32,7 @@ const day = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' })
     ol{list-style:none;padding:4px 0;display:grid;gap:14px} li{display:grid;grid-template-columns:4rem minmax(0,1fr);gap:4px 10px;font-size:.9375rem} li span{color:var(--muted)} li.muted{display:block} li b{overflow-wrap:anywhere} li i{grid-column:2;height:8px;border-radius:9px;background:var(--line)} li:first-child i{background:var(--accent)}`,
 })
 export class ExerciseSheet {
-  private readonly t = inject(Training); readonly c = input.required<View>(); readonly closed = output(); readonly history = signal(false); private readonly x = viewChild.required<ElementRef<HTMLButtonElement>>('x');
+  private readonly t = inject(Training); readonly c = input.required<View>(); readonly closed = output(); /** De qué lista es: si no se dice, de la sesión en marcha. */ readonly from = input<Pick<Source, 'card' | 'drop'>>(this.t); readonly planning = input(false); readonly history = signal(false); private readonly x = viewChild.required<ElementRef<HTMLButtonElement>>('x');
   /** Qué series se cambian: la que diga el número, o todas con -1. Si la elegida desaparece, todas. */
   readonly pick = linkedSignal<number, number>({ source: () => this.c().rows.length, computation: (n, old) => (old && old.value < n ? old.value : -1) });
   readonly rows = computed(() => (this.pick() < 0 ? this.c().rows : [this.c().rows[this.pick()]]));
@@ -49,13 +50,13 @@ export class ExerciseSheet {
   mixed(f: Field) { return this.rows().some((r) => r[f] !== this.rows()[0][f]); }
 
   /** Cada cambio parte de cómo está el ejercicio cuando le toca guardarse. */
-  private act(build: (c: View, rows: Row[]) => ReturnType<typeof log>, text?: string) { const id = this.c().item.id, i = this.pick(); return this.t.act(() => { const c = this.t.card(id); return c ? build(c, i < 0 ? c.rows : c.rows.slice(i, i + 1)) : []; }, text); }
+  private act(build: (c: View, rows: Row[]) => ReturnType<typeof log>, text?: string) { const id = this.c().item.id, i = this.pick(); return this.t.act(() => { const c = this.from().card(id); return c ? build(c, i < 0 ? c.rows : c.rows.slice(i, i + 1)) : []; }, text); }
   by(f: Field, k: number) { const n = k * stepOf(f, this.c().x.gear); void this.act((c, rows) => change(c, rows, f, (v) => Math.max(0, (v ?? 0) + n))); }
   put(f: Field, v: number | null) { void this.act((c, rows) => change(c, rows, f, () => v)); }
   rest(k: number) { void this.act((c) => [{ do: 'edit', id: c.item.id, changes: { rest: Math.min(3600, Math.max(0, (c.item.rest ?? 60) + k * stepOf('rest', ''))) } }]); }
   setRest(rest: number | null) { void this.act((c) => [{ do: 'edit', id: c.item.id, changes: { rest } }]); }
   mark() { if (this.done()) void this.act((c, rows) => unlog(c, rows), this.pick() < 0 ? 'Series desmarcadas' : 'Serie desmarcada'); else void this.act((c, rows) => log(c, rows, Date.now())); }
-  drop() { this.closed.emit(); void this.t.drop(this.c().item.id); }
-  async add() { if (await this.act((c) => addRow(c))) this.pick.set(this.t.card(this.c().item.id)!.rows.length - 1); }
+  drop() { this.closed.emit(); void this.from().drop(this.c().item.id); }
+  async add() { if (await this.act((c) => addRow(c))) this.pick.set(this.from().card(this.c().item.id)!.rows.length - 1); }
   async remove() { await this.act((c, [r]) => removeRow(c, r), 'Serie quitada'); this.pick.set(-1); }
 }

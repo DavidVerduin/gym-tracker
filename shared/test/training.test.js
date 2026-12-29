@@ -43,7 +43,7 @@ test('T09-C4 · se entiende «57,5» y «57.5», y lo que no tiene sentido se de
   assert.deepEqual([stepOf('weight', 'barra'), stepOf('weight', 'mancuernas'), stepOf('weight', 'polea'), stepOf('weight', 'maquina'), stepOf('reps', ''), stepOf('secs', ''), stepOf('rest', '')], [2500, 2000, 5000, 5000, 1, 5, 15]);
 });
 test('las series seguidas se resumen sin repetir el peso', () => {
-  assert.equal(setsText([L(60000, 10), L(60000, 8), L(62500, 6)], 'weight'), '60 kg × 10, 8 · 62,5 kg × 6'); assert.equal(setsText([L(null, 10)], 'weight'), '× 10'); assert.equal(setsText([L(null, 12), L(null, null)], 'reps'), '12, ? repeticiones'); assert.equal(setsText([L(null, 1)], 'reps'), '1 repetición'); assert.equal(setsText([L(5000, null, 45), L(5000, null, 30)], 'time'), '45, 30 s con 5 kg');
+  assert.equal(setsText([L(60000, 10), L(60000, 8), L(62500, 6)], 'weight'), '60 kg × 10, 8 · 62,5 kg × 6'); assert.equal(setsText([L(null, 10)], 'weight'), '10 repeticiones'); assert.equal(setsText([L(null, 12), L(null, null)], 'reps'), '12, ? repeticiones'); assert.equal(setsText([L(null, 1)], 'reps'), '1 repetición'); assert.equal(setsText([L(5000, null, 45), L(5000, null, 30)], 'time'), '45, 30 s con 5 kg');
 });
 /** Aplica los cambios sobre un ejercicio, como haría el motor. */
 function apply(/** @type {any} */ i, /** @type {any[]} */ sets, /** @type {any[]} */ changes) {

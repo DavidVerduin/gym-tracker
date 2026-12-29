@@ -2,6 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { openEngine, type Change, type Engine } from '@shared/client/engine.js';
 import { createScheduler } from '@shared/client/scheduler.js';
 import { createSync, SyncError } from '@shared/client/sync.js';
+import { isCatalog } from '@shared/src/schema.js';
 import { Account, ApiError, deviceName } from './account';
 import { Photos } from './photos';
 
@@ -18,6 +19,8 @@ export class Data {
 
   /** Lo que hay de un tipo de dato, siempre al día. */
   list<T>(entity: string) { return computed(() => { this.tick(); return (this.engine?.all(entity) ?? []) as T[]; }); }
+  /** Cuándo se cambió un dato por última vez, aquí o en otro dispositivo. */
+  when(id: string, field: string) { this.tick(); return this.engine?.when(id, field) ?? 0; }
   /** Falso mientras se abre lo guardado: aún no se sabe si falta algo por subir. */
   readonly ready = signal(false);
   /** Cambios y fotos que el servidor aún no ha confirmado. */
@@ -48,7 +51,7 @@ export class Data {
       const send = (body: unknown) => this.account.send('POST', '/sync', body).catch((e: ApiError) => { throw new SyncError(e.status, e.message); });
       const s = createSync({ engine, user: user.id, label: deviceName(), send, lock: (fn) => (navigator.locks ? (navigator.locks.request(`${NAME}-sync`, fn) as Promise<void>) : fn()) });
       // Mientras reintenta se sigue enseñando el último fallo: si no, el aviso parpadearía.
-      this.scheduler = createScheduler({ sync: async () => { await s.sync(); await this.photos.push(engine.all('exercise').flatMap((x) => (x.photo ? [x.photo] : []))); }, onState: ({ busy, error }) => this.net.update((o) => ({ busy, error: busy ? o.error : error })) });
+      this.scheduler = createScheduler({ sync: async () => { await s.sync(); await this.photos.push([...engine.all('exercise').flatMap((x) => (x.photo ? [x.photo] : [])), ...engine.all('titem').map((x) => x.exercise).filter(isCatalog)]); }, onState: ({ busy, error }) => this.net.update((o) => ({ busy, error: busy ? o.error : error })) });
     }
     void this.scheduler.now();
   }

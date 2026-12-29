@@ -11,6 +11,7 @@
 - **Copias:** un contenedor aparte, sin red, guarda la base cada día donde la aplicación no llega. El CI borra los datos y los restaura desde una copia en cada cambio.
 - **Ejercicios:** 741, con los datos de [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (dominio público) y nombres propios en español. Van dentro del programa.
 - **Fotos:** las del catálogo se descargan en el servidor con una orden y solo se ven con la sesión iniciada, porque pueden tener derechos. Las propias van en la base, así que entran en las copias. En cada dispositivo se guardan para verlas sin cobertura.
+- **Sesiones preparadas:** son datos aparte de los entrenamientos, así que cambiarlas no toca nada de lo hecho. Dicen «Lista sin conexión» cuando el dispositivo ya tiene todas sus imágenes, que se descargan solas al sincronizar.
 - **Dibujo del cuerpo:** adaptado de [react-body-highlighter](https://github.com/giavinh79/react-body-highlighter), © 2020 GV79, licencia MIT.
 - **Colores:** seis temas en un solo fichero, del que sale también la prueba de contraste. Ninguna pantalla usa colores fuera de él. El nombre de cada ejercicio se mide sobre una foto blanca, que es el peor caso.
 - **Fondo:** es el fondo de pantalla de Android 16 (© The Android Open Source Project, licencia Apache 2.0), recoloreado con los tonos de cada tema. `scripts/fondo.sh` baja la imagen original y vuelve a generar las versiones. Todo lo que se lee sobre él se mide contra el punto de la imagen donde peor contrasta.

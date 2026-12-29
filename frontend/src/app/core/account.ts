@@ -44,12 +44,12 @@ export class Account {
   }
   /** Una foto del servidor, o nulo si no la tiene. */
   async photo(id: string): Promise<ArrayBuffer | null> {
-    const a = this.access()!, path = `/api/photos/${id}`;
+    const a = this.access()!, path = `/api/photos/${id}`, fail = (status: number) => { throw new ApiError(status, 'No se ha podido descargar la foto'); };
     if (this.native) {
       const r = await CapacitorHttp.request({ url: a.server + path, method: 'GET', headers: { authorization: `Bearer ${a.key}` }, responseType: 'blob', connectTimeout: 10_000, readTimeout: 30_000, disableRedirects: true });
-      return r.status === 200 ? Uint8Array.from(atob(r.data), (c) => c.charCodeAt(0)).buffer : null;
+      return r.status === 404 ? null : r.status === 200 ? Uint8Array.from(atob(r.data), (c) => c.charCodeAt(0)).buffer : fail(r.status);
     }
-    const r = await fetch(path); return r.ok ? r.arrayBuffer() : null;
+    const r = await fetch(path); return r.status === 404 ? null : r.ok ? r.arrayBuffer() : fail(r.status);
   }
   /** Entra, pero aún no lo recuerda: antes hay que ver si los datos de aquí son de otra cuenta. */
   async login(server: string, username: string, password: string): Promise<Access> {
