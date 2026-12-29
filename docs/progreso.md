@@ -28,7 +28,7 @@ Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 | F4 | Pruebas manuales de la fase 4 | Pendiente |
 | T16 | Progreso por ejercicio | Hecha |
 | T17 | Metas | Hecha |
-| T18 | Análisis de calidad | Pendiente |
+| T18 | Análisis de calidad | Hecha |
 | F5 | Pruebas manuales de la fase 5 | Pendiente |
 
 En ese orden. T02 y T03 se pueden hacer a la vez.

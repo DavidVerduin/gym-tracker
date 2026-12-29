@@ -13,6 +13,7 @@ import { PlanPage } from './pages/plan.page';
 import { PreparePage } from './pages/prepare.page';
 import { ProgramPage } from './pages/program.page';
 import { ProgressPage } from './pages/progress.page';
+import { QualityPage } from './pages/quality.page';
 import { SessionPage } from './pages/session.page';
 import { SettingsPage } from './pages/settings.page';
 import { Toasts } from './ui/toasts';
@@ -25,6 +26,7 @@ export const routes: Routes = [
   { path: 'grupo/:id', component: ProgramPage, title: 'Grupo · Gym Tracker' },
   { path: 'progreso', component: ProgressPage, title: 'Progreso · Gym Tracker' },
   { path: 'progreso/:id', component: ExercisePage, title: 'Progreso · Gym Tracker' },
+  { path: 'analisis', component: QualityPage, title: 'Análisis · Gym Tracker' },
   { path: 'ajustes', component: SettingsPage, title: 'Ajustes · Gym Tracker' },
   { path: 'cuenta', component: AccountPage, title: 'Cuenta · Gym Tracker' },
   { path: 'ejercicios', component: ExercisesPage, title: 'Ejercicios · Gym Tracker' },

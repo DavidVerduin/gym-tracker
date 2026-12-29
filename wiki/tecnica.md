@@ -16,6 +16,7 @@
 - **Músculos de la semana:** una sola cuenta para todo, en series: enteras para los músculos principales y medias para los que ayudan. Suma lo hecho desde el lunes, la sesión que se prepara y las que quedan del grupo, y avisa solo de los que se quedan sin ninguna.
 - **Progreso:** se calcula siempre de las series guardadas, así que corregir una antigua corrige la gráfica. La repetición máxima es una estimación y la aplicación lo dice.
 - **Metas:** solo se guarda qué se quiere conseguir. El avance y la fecha en que se cumple salen de lo apuntado, así que deshacer la serie que cumplió una la deja otra vez pendiente.
+- **Análisis:** da observaciones con los datos de los que salen, sin nota global. Las series por músculo salen de la misma función que el mapa muscular, y una prueba falla si aparece otra cuenta en el código. Si se empuja o se tira se deduce de los músculos: en el catálogo acierta en 376 de 391 ejercicios.
 - **Apertura rápida:** el dispositivo guarda, además de cada dato suelto, una copia de todos en un solo bloque con la lista de lo que ha cambiado después. Con tres años de entrenamientos simulados abre en menos de un segundo; sin ella tardaba más de dos.
 - **Dibujo del cuerpo:** adaptado de [react-body-highlighter](https://github.com/giavinh79/react-body-highlighter), © 2020 GV79, licencia MIT.
 - **Colores:** seis temas en un solo fichero, del que sale también la prueba de contraste. Ninguna pantalla usa colores fuera de él. El nombre de cada ejercicio se mide sobre una foto blanca, que es el peor caso.
