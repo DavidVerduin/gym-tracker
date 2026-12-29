@@ -29,8 +29,7 @@ import { Icon } from './icon';
     .cover{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:10px;background:var(--dark-raised);overflow:hidden;padding:0;flex:none} img{width:100%;height:100%;object-fit:cover}
     section>p{flex:1 1 6rem;min-width:0;line-height:1.2;padding-left:6px;font-weight:600;font-size:.9375rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} small{display:block;color:var(--on-dark-muted);font-size:.8125rem;font-weight:500;overflow:hidden;text-overflow:ellipsis}
     section>p.wrap{white-space:normal} .how{display:flex;justify-content:start;text-decoration:underline;text-underline-offset:3px;font-weight:600;font-size:.875rem;color:var(--on-dark-muted)} .open{background:var(--dark-raised);padding:0 14px} section>p.problem{flex:1 1 100%;white-space:normal;color:var(--on-dark-bad)}
-    dialog{margin:auto auto 0;width:min(100%,560px);max-width:none;max-height:92dvh;border:0;border-radius:24px 24px 0 0;padding:22px 18px calc(18px + var(--bottom));background:var(--surface);color:var(--text)} dialog::backdrop{background:var(--veil)}
-    h2{font:700 1.375rem/1.2 var(--display);margin-bottom:8px} ol{display:grid;gap:18px;padding-left:1.3rem;margin:16px 0 20px} li button,.close{display:flex;width:100%;min-height:52px;margin-top:10px;padding:8px 12px;background:var(--raised)} li .go{background:var(--accent);color:var(--accent-ink)} dialog p{color:var(--muted)}`,
+    h2{margin-bottom:8px} ol{display:grid;gap:18px;padding-left:1.3rem;margin:16px 0 20px} li button,.close{display:flex;width:100%;min-height:52px;margin-top:10px;padding:8px 12px;background:var(--raised)} li .go{background:var(--accent);color:var(--accent-ink)} dialog p{color:var(--muted)}`,
 })
 export class MusicBar {
   readonly m = inject(Music); readonly done = computed(() => !!this.m.song()?.allowed);

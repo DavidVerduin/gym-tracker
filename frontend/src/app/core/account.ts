@@ -42,6 +42,15 @@ export class Account {
     if (r.status !== 200) throw new ApiError(r.status, r.body?.error ?? `El servidor ha contestado con un error (${r.status})`, r.body?.code);
     return r.body as T;
   }
+  /** Una foto del servidor, o nulo si no la tiene. */
+  async photo(id: string): Promise<ArrayBuffer | null> {
+    const a = this.access()!, path = `/api/photos/${id}`;
+    if (this.native) {
+      const r = await CapacitorHttp.request({ url: a.server + path, method: 'GET', headers: { authorization: `Bearer ${a.key}` }, responseType: 'blob', connectTimeout: 10_000, readTimeout: 30_000, disableRedirects: true });
+      return r.status === 200 ? Uint8Array.from(atob(r.data), (c) => c.charCodeAt(0)).buffer : null;
+    }
+    const r = await fetch(path); return r.ok ? r.arrayBuffer() : null;
+  }
   /** Entra, pero aún no lo recuerda: antes hay que ver si los datos de aquí son de otra cuenta. */
   async login(server: string, username: string, password: string): Promise<Access> {
     const to = { server: this.native ? serverUrl(server).url : '', key: '' }, b = await this.call('POST', '/auth/login', { username, password, app: this.native, label: deviceName() }, to);
