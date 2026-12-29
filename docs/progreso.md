@@ -16,7 +16,7 @@ Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 | F2 | Pruebas manuales de la fase 2 | Pendiente |
 | T07 | Base visual y temas de colores | Hecha |
 | T08 | Panel de sesión | Hecha |
-| T09 | Ficha para apuntar el ejercicio | Pendiente |
+| T09 | Ficha para apuntar el ejercicio | Hecha |
 | T10 | Empezar, terminar y recuperar la sesión | Pendiente |
 | T11 | Sesión completa dentro de la APK | Pendiente |
 | T12 | Instalar y actualizar | Pendiente |

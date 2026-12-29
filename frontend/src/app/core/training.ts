@@ -3,7 +3,7 @@ import type { Change } from '@shared/client/engine.js';
 import type { Exercise } from '@shared/src/exercises.js';
 import { isReady, loadText } from '@shared/src/load.js';
 import type { Done } from '@shared/src/plan.js';
-import { activeOf, cardsOf, isFull, log, move, type Card, type Item, type Session } from '@shared/src/training.js';
+import { activeOf, cardsOf, isFull, log, move, pastOf, setsOf, type Card, type Item, type Session } from '@shared/src/training.js';
 import { Data } from './data';
 import { Exercises } from './exercises';
 import { Toast } from './toast';
@@ -28,15 +28,24 @@ export class Training {
     return { ...c, x, full: isFull(c), next: loadText(row, x.measure), ready: isReady(row, x.measure) };
   }
 
-  /** Guarda y, si se da un texto, lo dice y deja deshacerlo unos segundos. */
-  async act(changes: Change[], text = '') {
+  private last: Promise<unknown> = Promise.resolve();
+  /** Guarda y, si se da un texto, lo dice y deja deshacerlo unos segundos. Van en fila, y cada uno se calcula cuando le toca: dos toques seguidos no parten del mismo dato. */
+  act(build: () => Change[], text?: string | (() => string)) { const r = this.last.then(() => this.save(build, text)); this.last = r; return r; }
+  private async save(build: () => Change[], say?: string | (() => string)) {
     try {
-      const r = await this.data.run(changes); if (!r) return null;
+      const text = typeof say === 'function' ? say() : say, r = await this.data.run(build()); if (!r) return null;
       if (text) this.toast.show(text, false, { name: 'Deshacer', run: () => void this.toast.try(() => this.data.undo(r.group)) });
       return r;
     } catch (e: any) { this.toast.show(e?.message || 'No se ha podido guardar', true); return null; }
   }
   /** Un toque: la siguiente serie, con lo previsto. */
-  one(c: View) { const r = c.rows.find((x) => !x.id)!, i = c.rows.indexOf(r) + 1; return this.act(log(c, [r], Date.now()), `${c.x.name}, serie ${i}: ${loadText(r, c.x.measure)}`); }
-  move(from: number, by: number) { return this.act(move(this.cards(), from, from + by)); }
+  one(id: string) {
+    const c = () => this.card(id)!, next = () => c().rows.find((x) => !x.id);
+    return this.act(() => { const r = next(); return r ? log(c(), [r], Date.now()) : []; }, () => { const r = next(); return r ? `${c().x.name}, serie ${c().rows.indexOf(r) + 1}: ${loadText(r, c().x.measure)}` : ''; });
+  }
+  move(from: number, by: number) { return this.act(() => move(this.cards(), from, from + by)); }
+  card(id: string) { return this.cards().find((c) => c.item.id === id) ?? null; }
+  private readonly by = computed(() => setsOf(this.sets()));
+  /** Lo hecho de un ejercicio antes de la sesión en marcha, de lo más nuevo a lo más antiguo. */
+  past(exercise: string) { return pastOf(exercise, this.sessions(), this.items(), this.by(), this.active()?.id); }
 }
