@@ -8,9 +8,10 @@ type="${1:?debug o release}" code="${2:?código}" name="${3:-desarrollo}"
 (cd frontend && npx cap sync android >/dev/null)
 (cd android && ./gradlew -q --console=plain ":app:assemble${type^}" -PversionCode="$code" -PversionName="$name")
 mkdir -p test-results/apk
-if [ "$type" = debug ]; then # con la de pruebas van sus tests sin móvil y la aplicación que ayuda a probarla
-  (cd android && ./gradlew -q --console=plain :app:testDebugUnitTest :ayudante:assembleDebug)
+if [ "$type" = debug ]; then # con la de pruebas van sus tests sin móvil y las aplicaciones que ayudan a probarla
+  (cd android && ./gradlew -q --console=plain :app:testDebugUnitTest :ayudante:assembleDebug :musica:assembleDebug)
   cp android/ayudante/build/outputs/apk/debug/ayudante-debug.apk test-results/apk/ayudante.apk
+  for app in uno dos spotify; do cp "android/musica/build/outputs/apk/$app/debug/musica-$app-debug.apk" "test-results/apk/musica-$app.apk"; done
 fi
 out="test-results/apk/gym-$type-$code.apk"
 cp "$(find "android/app/build/outputs/apk/$type" -name '*.apk' | head -1)" "$out"

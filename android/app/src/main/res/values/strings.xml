@@ -8,4 +8,5 @@
     <string name="pause">Pausa</string>
     <string name="resume">Seguir</string>
     <string name="reset">Reiniciar</string>
+    <string name="music_access">Gym Tracker: manejar la música</string>
 </resources>

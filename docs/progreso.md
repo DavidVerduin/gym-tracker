@@ -8,7 +8,7 @@ Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 |---|---|---|
 | T01 | Base: web, servidor, APK y CI | Hecha |
 | T02 | Cronómetro que sigue fuera de la app | Hecha |
-| T03 | Control de la música desde la app | Pendiente |
+| T03 | Control de la música desde la app | Hecha |
 | F1 | Pruebas manuales de la fase 1 | Pendiente |
 | T04 | Motor de datos del dispositivo | Pendiente |
 | T05 | Servidor: cuenta, sincronización y copias | Pendiente |
