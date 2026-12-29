@@ -18,11 +18,12 @@ ENV NODE_ENV=production PORT=4600 DATA_DIR=/data STATIC_DIR=/app/web
 WORKDIR /app/backend
 COPY --from=deps /app/backend/node_modules ./node_modules
 COPY backend/package.json ./
+COPY backend/migrations ./migrations
 COPY backend/src ./src
 COPY shared/package.json /app/shared/
 COPY shared/src /app/shared/src
 COPY --from=web /repo/frontend/dist/frontend/browser /app/web
-RUN mkdir -p /data && chown node:node /data
+RUN mkdir -p /data /copias && chown node:node /data /copias
 USER node
 VOLUME ["/data"]
 EXPOSE 4600

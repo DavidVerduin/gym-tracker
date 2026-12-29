@@ -2,7 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
 import { PROTOCOL } from '../../shared/src/version.js';
+import { createAuth } from './auth.js';
 import { fail } from './lib/util.js';
+import { createSync } from './sync.js';
 
 const CSP = Object.entries({
   'default-src': "'self'", 'script-src': "'self'", 'style-src': "'self' 'unsafe-inline'", 'img-src': "'self' data: blob:",
@@ -10,7 +12,14 @@ const CSP = Object.entries({
   'base-uri': "'self'", 'form-action': "'self'", 'frame-ancestors': "'none'",
 }).map((x) => x.join(' ')).join('; ');
 
-export function createApp({ config, log = console }) {
+/** Desde dónde se puede cambiar algo: la propia web y la APK, que se presenta como https://localhost. Sin origen no es una web ajena: los navegadores siempre lo mandan. */
+export function trusted(req) {
+  const o = req.headers.origin;
+  if (!o || o === 'https://localhost') return true;
+  try { return new URL(o).host === req.headers.host; } catch { return false; }
+}
+
+export function createApp({ db, config, log = console, now, oldest }) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', config.trustProxy);
@@ -18,8 +27,13 @@ export function createApp({ config, log = console }) {
     res.set({ 'Content-Security-Policy': CSP, 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin', 'Permissions-Policy': 'camera=(), microphone=(), geolocation=()' });
     next();
   });
-  app.use('/api', (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
-  app.get('/api/health', (_req, res) => res.json({ status: 'ok', protocol: PROTOCOL }));
+  app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store'); if (!['GET', 'HEAD'].includes(req.method) && !trusted(req)) fail(403, 'Origen no permitido'); next(); });
+  const auth = createAuth(db, config, now), small = express.json({ limit: '256kb' }), large = express.json({ limit: '20mb' });
+  app.use((req, res, next) => (req.path === '/api/sync' ? auth.requireUser(req, res, () => large(req, res, next)) : small(req, res, next)));
+  app.use((req, _res, next) => { if (!req.body || typeof req.body !== 'object') req.body = {}; next(); });
+  app.get('/api/health', (_req, res) => { db.get('SELECT 1'); res.json({ status: 'ok', protocol: PROTOCOL }); });
+  app.use('/api/auth', auth.router);
+  app.use('/api', auth.requireUser, createSync({ db, now, oldest }));
   app.use('/api', () => fail(404, 'No existe'));
 
   if (fs.existsSync(config.staticDir)) {
@@ -32,7 +46,8 @@ export function createApp({ config, log = console }) {
   app.use((err, _req, res, _next) => {
     const status = err.status || err.statusCode || 500;
     if (status >= 500) log.error('[http]', err);
-    res.status(status).json({ error: status >= 500 ? 'Error interno' : err.message });
+    const message = err.type === 'entity.parse.failed' ? 'JSON inválido' : err.type === 'entity.too.large' ? 'Demasiado grande' : err.message;
+    res.status(status).json({ error: status >= 500 ? 'Error interno' : message, ...(err.code && status < 500 ? { code: err.code } : {}) });
   });
   return app;
 }
