@@ -21,10 +21,10 @@ export class SyncError extends Error {
 }
 
 /**
- * @param {{ engine: import('./engine.js').Engine, label?: string, send: (body: any) => Promise<{ status: number, body: any }>,
+ * @param {{ engine: import('./engine.js').Engine, user: string, label?: string, send: (body: any) => Promise<{ status: number, body: any }>,
  *   lock?: (fn: () => Promise<void>) => Promise<void> }} o `lock` evita que dos pestañas sincronicen a la vez
  */
-export function createSync({ engine, send, label = '', lock = (fn) => fn() }) {
+export function createSync({ engine, user, send, label = '', lock = (fn) => fn() }) {
   const { db, ALL, meta, setMeta, changed, now } = engine.internals;
   /** @type {Promise<void> | null} */
   let running = null;
@@ -34,7 +34,7 @@ export function createSync({ engine, send, label = '', lock = (fn) => fn() }) {
     /** @type {Queued[]} */
     const batch = [];
     for (let n = 0; batch.length < queue.length && (n === 0 || n + queue[batch.length].ops.length <= BATCH);) { const g = queue[batch.length]; batch.push(g); n += g.ops.length; }
-    const r = await send({ protocol: PROTOCOL, device: engine.device, label, cursor, groups: batch.map(({ group, ops }) => ({ group, ops })) });
+    const r = await send({ protocol: PROTOCOL, user, device: engine.device, label, cursor, groups: batch.map(({ group, ops }) => ({ group, ops })) });
     if (r.status === 409 && r.body?.code === 'clock') { await fixClock(r.body.now); return true; }
     if (r.status !== 200) throw new SyncError(r.status, r.body?.error ?? 'El servidor no ha podido sincronizar');
     await merge(r.body, batch);

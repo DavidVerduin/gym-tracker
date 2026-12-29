@@ -15,7 +15,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
-          BASE: ${{ github.event.pull_request.base.sha }}
+          BASE: origin/${{ github.event.pull_request.base.ref }} # la de ahora: la del aviso es la de cuando se abrió el PR
         run: |
           gh pr view "$PR" --json body --jq .body > "$RUNNER_TEMP/body.md" # la de ahora, no la del aviso: así basta con relanzarlo tras corregirla
           git diff --name-only "$BASE"...HEAD > "$RUNNER_TEMP/files.txt"

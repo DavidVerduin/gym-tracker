@@ -1,0 +1,55 @@
+import { computed, Injectable, signal } from '@angular/core';
+import { Capacitor, CapacitorHttp } from '@capacitor/core';
+import { serverUrl } from '@shared/src/server.js';
+
+export interface User { id: string; username: string }
+/** Lo que se recuerda para seguir sin red. En la web, el servidor es el suyo y la llave es una cookie que aquí no se ve. */
+export interface Access { user: User; server: string; key: string }
+export interface Device { id: string; kind: 'web' | 'app'; label: string; createdAt: number; lastSeen: number; current: boolean }
+export class ApiError extends Error { constructor(readonly status: number, message: string, readonly code?: string) { super(message); } }
+
+const KEY = 'gym.cuenta';
+/** Nombre para reconocer este dispositivo en la lista: el modelo si es un móvil Android, o el sistema y el navegador. */
+export function deviceName(u = navigator.userAgent) {
+  const model = /Android [\d.]+; ([^;)]+?)(?: Build|\))/.exec(u)?.[1];
+  const os = model && model !== 'K' ? model : ['iPhone', 'iPad', 'Android', 'Windows', 'Mac', 'Linux'].find((x) => u.includes(x)) ?? 'Dispositivo';
+  const web = /; wv\)/.test(u) ? 'app' : /Edg/.test(u) ? 'Edge' : /Firefox|FxiOS/.test(u) ? 'Firefox' : /Chrome|CriOS/.test(u) ? 'Chrome' : /Safari/.test(u) ? 'Safari' : '';
+  return (web ? `${os} · ${web}` : os).slice(0, 60);
+}
+
+/** La cuenta de este dispositivo y las peticiones a su servidor. La app funciona también sin cuenta: solo hace falta para sincronizar. */
+@Injectable({ providedIn: 'root' })
+export class Account {
+  readonly native = Capacitor.isNativePlatform();
+  readonly access = signal<Access | null>(this.read()); readonly user = computed(() => this.access()?.user ?? null);
+
+  // En otra pestaña se ha entrado o salido: los datos que hay aquí ya no son los que tocan.
+  constructor() { addEventListener('storage', (e) => { if (e.key === KEY) location.reload(); }); }
+  private read(): Access | null { try { return JSON.parse(localStorage.getItem(KEY) ?? 'null'); } catch { return null; } }
+  keep(a: Access | null) { this.access.set(a); if (a) localStorage.setItem(KEY, JSON.stringify(a)); else localStorage.removeItem(KEY); }
+
+  /** Petición al servidor. Solo falla si no se llega a él. La APK la hace desde Android: la interfaz no puede llamar a otras direcciones. */
+  async send(method: string, path: string, body?: unknown, to: Pick<Access, 'server' | 'key'> | null = this.access()): Promise<{ status: number; body: any }> {
+    const headers: Record<string, string> = { ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...(to?.key ? { authorization: `Bearer ${to.key}` } : {}) };
+    try {
+      if (this.native) { const r = await CapacitorHttp.request({ url: `${to?.server}/api${path}`, method, headers, data: body, connectTimeout: 10_000, readTimeout: 60_000, disableRedirects: true }); return { status: r.status, body: r.data }; }
+      const r = await fetch(`/api${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+      return { status: r.status, body: await r.json().catch(() => null) };
+    } catch { throw new ApiError(0, 'No se llega al servidor. Comprueba la conexión'); }
+  }
+  async call<T = any>(method: string, path: string, body?: unknown, to?: Pick<Access, 'server' | 'key'>): Promise<T> {
+    const r = await this.send(method, path, body, to);
+    if (r.status !== 200) throw new ApiError(r.status, r.body?.error ?? `El servidor ha contestado con un error (${r.status})`, r.body?.code);
+    return r.body as T;
+  }
+  /** Entra, pero aún no lo recuerda: antes hay que ver si los datos de aquí son de otra cuenta. */
+  async login(server: string, username: string, password: string): Promise<Access> {
+    const to = { server: this.native ? serverUrl(server).url : '', key: '' }, b = await this.call('POST', '/auth/login', { username, password, app: this.native, label: deviceName() }, to);
+    if (!b?.user?.id || (this.native && !b.key)) throw new ApiError(502, 'Ahí no contesta Gym Tracker. Revisa la dirección');
+    return { ...to, user: b.user, key: b.key ?? '' };
+  }
+  logout(a?: Access) { return this.call('POST', '/auth/logout', {}, a); }
+  async devices() { return (await this.call<{ devices: Device[] }>('GET', '/auth/devices')).devices; }
+  retire(id: string) { return this.call('DELETE', `/auth/devices/${id}`); }
+  password(current: string, password: string) { return this.call('PATCH', '/auth/password', { current, password }); }
+}
