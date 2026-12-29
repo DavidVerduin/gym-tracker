@@ -71,6 +71,8 @@ Se han tomado para poder avanzar. Cualquiera se puede cambiar antes de empezar s
 | La repetición máxima se estima con la fórmula de Epley, peso × (1 + repeticiones ÷ 30), y solo con series de 12 repeticiones o menos | T16 |
 | Un dato antiguo se corrige volviendo a abrir su sesión, desde la tabla de progreso | T16 |
 | Metas de tres tipos: marca en un ejercicio, sesiones por semana y series por músculo | T17 |
+| Una marca se consigue una vez. Las metas semanales empiezan de cero cada lunes y cuentan las semanas conseguidas | T17 |
+| La sesión en marcha no cuenta para las metas hasta que se termina | T17 |
 
 ## Descartado
 - Medir series y descansos automáticamente.

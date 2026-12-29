@@ -84,7 +84,7 @@ export class Training {
   /** Lo que se hizo en una sesión, en una línea. */
   about(id: string) { return listed(this.cardsOf(id).filter((c) => c.done)); }
   card(id: string) { return this.cards().find((c) => c.item.id === id) ?? null; }
-  private readonly by = computed(() => setsOf(this.sets())); /** Los ejercicios hechos alguna vez, del más reciente al más antiguo. */ readonly done = computed(() => doneOf(this.sessions(), this.items(), this.by()));
+  /** Las series hechas de cada ejercicio de sesión. */ readonly by = computed(() => setsOf(this.sets())); /** Los ejercicios hechos alguna vez, del más reciente al más antiguo. */ readonly done = computed(() => doneOf(this.sessions(), this.items(), this.by()));
   /** Lo hecho de un ejercicio antes de la sesión en marcha, de lo más nuevo a lo más antiguo. */
   past(exercise: string) { return pastOf(exercise, this.sessions(), this.items(), this.by(), this.active()?.id); }
 }
