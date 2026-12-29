@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.davidverduin.gymtracker",
+  "appName": "Gym Tracker",
+  "webDir": "dist/frontend/browser",
+  "android": { "path": "../android" },
+  "server": { "androidScheme": "https" }
+}

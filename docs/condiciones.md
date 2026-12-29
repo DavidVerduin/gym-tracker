@@ -3,7 +3,7 @@
 Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **95 condiciones con prueba automática y 22 pruebas manuales**. Las manuales son solo las que ningún test puede sustituir; sus pasos están en `pruebas-manuales.md`.
 
 - **Una tarea está terminada** cuando todas sus condiciones tienen un test en verde. Cada test lleva en el nombre el identificador de la condición, por ejemplo `T08-C3`, y el CI falla si falta alguno.
-- **Una fase está cumplida** cuando sus tareas están fusionadas y sus pruebas manuales, hechas. Hasta entonces no empieza la siguiente, salvo que el propietario lo decida.
+- **Una fase está cumplida** cuando sus tareas están fusionadas y sus pruebas manuales, hechas. El propietario ha pedido dejar las manuales para el final: las fases avanzan sin esperar por ellas, pero ninguna se da por cumplida hasta que se hagan.
 
 | Dónde se prueba | Cómo |
 |---|---|

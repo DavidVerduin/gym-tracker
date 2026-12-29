@@ -1,0 +1,66 @@
+/** Maneja un móvil (emulado o por cable) desde fuera: `adb` para el sistema y el protocolo de Chrome para la interfaz de la APK. Sin dependencias. */
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+
+export const APP = 'io.github.davidverduin.gymtracker';
+export const OUT = 'test-results/android';
+const run = (args) => execFileSync('adb', args, { encoding: 'utf8', maxBuffer: 64e6, timeout: 120_000, stdio: ['ignore', 'pipe', 'pipe'] });
+export const adb = (...a) => run(a);
+/** Orden dentro del móvil. */
+export const sh = (cmd) => run(['shell', cmd]).replaceAll('\r', '').trim();
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Repite `fn` hasta que devuelva algo. Con lo último que ha pasado en el mensaje si no lo consigue. */
+export async function until(what, fn, ms = 20_000, every = 250) {
+  let last;
+  for (const end = Date.now() + ms; Date.now() < end; await sleep(every)) { try { const r = await fn(); if (r) return r; last = r; } catch (e) { last = e.message; } }
+  throw new Error(`no se cumple: ${what}. Lo último: ${JSON.stringify(last)}`);
+}
+
+export const apk = (code) => `test-results/apk/gym-debug-${code}.apk`;
+/** Deja la aplicación recién instalada, sin datos. */
+export function reset(code = 1) { try { adb('uninstall', APP); } catch { /* no estaba */ } adb('install', '-r', apk(code)); }
+export const upgrade = (code) => adb('install', '-r', apk(code));
+export const installed = () => Number(/versionCode=(\d+)/.exec(sh(`dumpsys package ${APP}`))?.[1]);
+export const stop = () => sh(`am force-stop ${APP}`);
+export const pid = () => { try { return sh(`pidof ${APP}`); } catch { return ''; } };
+export function airplane(on) { sh(`cmd connectivity airplane-mode ${on ? 'enable' : 'disable'}`); }
+/** Con red de verdad: tarda unos segundos en volver tras el modo avión. */
+export const online = () => until('hay red', () => /VALIDATED|CONNECTED/.test(sh('dumpsys connectivity | grep -m1 "Active default network"; dumpsys connectivity | grep -m3 NetworkAgentInfo')), 40_000);
+
+export function photo(name) { fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(`${OUT}/${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64e6 })); }
+
+/** Abre la aplicación y se conecta a su interfaz. */
+export async function open() { sh(`am start -W -n ${APP}/.MainActivity`); return web(); }
+export async function web() {
+  const id = await until('la aplicación está en marcha', pid);
+  const port = adb('forward', 'tcp:0', `localabstract:webview_devtools_remote_${id}`).trim();
+  const target = await until('la interfaz responde', async () => (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === 'page' && t.url.startsWith('https://localhost')));
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((ok, ko) => { ws.onopen = ok; ws.onerror = () => ko(new Error('no se puede hablar con la interfaz')); });
+  let n = 0; const waiting = new Map();
+  ws.onmessage = (e) => { const m = JSON.parse(e.data), w = waiting.get(m.id); if (!w) return; waiting.delete(m.id); if (m.error) w.ko(new Error(m.error.message)); else w.ok(m.result); };
+  ws.onclose = () => { for (const w of waiting.values()) w.ko(new Error('la interfaz se ha cerrado')); waiting.clear(); };
+  const send = (method, params = {}) => new Promise((ok, ko) => { waiting.set(++n, { ok, ko }); ws.send(JSON.stringify({ id: n, method, params })); });
+  const page = {
+    send,
+    async eval(expression) {
+      const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true });
+      if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
+      return r.result.value;
+    },
+    text: () => page.eval('document.body.innerText'),
+    see: (what) => until(`se ve «${what}»`, async () => { const t = await page.text(); return typeof what === 'string' ? t.includes(what) : what.test(t); }),
+    /** Toca un botón, enlace o casilla por su nombre accesible, como un dedo: falla si algo lo tapa. */
+    async tap(name) {
+      const at = await until(`se puede tocar «${name}»`, () => page.eval(`(() => { const w = ${JSON.stringify(name)}, l = [...document.querySelectorAll('button,a,input,[role=button],[role=radio]')].filter((e) => e.getClientRects().length && !e.disabled);
+        const e = l.find((e) => (e.getAttribute('aria-label') ?? e.innerText ?? '').trim() === w) ?? l.find((e) => (e.getAttribute('aria-label') ?? e.innerText ?? '').includes(w)); if (!e) return null;
+        e.scrollIntoView({ block: 'nearest' }); const b = e.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, top = document.elementFromPoint(x, y); return top && (e.contains(top) || top.contains(e)) ? { x, y } : null; })()`));
+      await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] }); await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await sleep(80);
+    },
+    close() { ws.close(); try { adb('forward', '--remove', `tcp:${port}`); } catch { /* ya no está */ } },
+  };
+  await until('la interfaz ha cargado', () => page.eval('document.readyState === "complete" && document.querySelector("app-root")?.innerText.length > 0'));
+  return page;
+}

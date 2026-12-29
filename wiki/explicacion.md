@@ -6,4 +6,4 @@ Aplicación propia para entrenar en el gimnasio sin salir de ella.
 - **Sin cobertura:** todo se guarda en el móvil y se sincroniza después.
 - **Fuera del gimnasio:** preparar sesiones, ver qué músculos faltan esta semana, progreso y metas.
 
-En fase de diseño: todavía no hay nada que instalar. Las tareas están en [GitHub](https://github.com/DavidVerduin/gym-tracker/issues).
+En construcción. Las tareas están en [GitHub](https://github.com/DavidVerduin/gym-tracker/issues).

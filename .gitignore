@@ -1,5 +1,11 @@
 node_modules/
 dist/
+data/
+frontend/.angular/
+test-results/
+playwright-report/
+__pycache__/
 .env
 *.keystore
 *.jks
+*.apk

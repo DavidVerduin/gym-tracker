@@ -1,0 +1,4 @@
+# El WebView de Android se actualiza solo, pero el del móvil emulado es el de fábrica.
+Chrome >= 130
+Safari >= 17
+Firefox >= 130
