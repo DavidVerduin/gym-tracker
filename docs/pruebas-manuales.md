@@ -1,0 +1,232 @@
+# Pruebas manuales
+
+Lo que solo puede comprobar una persona con su móvil. Cada fase tiene su issue: ahí se marcan y se anota el resultado. Para decir cómo ha ido basta con el número, por ejemplo «M1.2 mal: se paró al bloquear».
+
+## Fase 1 · Viabilidad en el móvil · [#19](https://github.com/DavidVerduin/gym-tracker/issues/19)
+
+### M1.1 · Instalar la APK
+
+Cada fabricante cambia los avisos de instalación.
+
+1. Descarga la APK desde el enlace de la issue.
+2. Instálala y ábrela.
+3. Apunta la marca del móvil y la versión de Android.
+
+- **Bien si:** Se abre y enseña el cronómetro.
+- **Si falla:** Se instala por cable y se revisa la T12 antes de seguir.
+
+### M1.2 · Diez minutos en otra app
+
+El ahorro de batería de cada fabricante no existe en el emulador.
+
+1. Inicia el cronómetro a la vez que otro reloj.
+2. Usa WhatsApp cinco minutos.
+3. Bloquea el móvil otros cinco.
+
+- **Bien si:** La diferencia con el otro reloj es de un segundo como mucho y la notificación no ha desaparecido.
+- **Si falla:** Se pasa a un servicio en primer plano, que Android respeta más.
+
+### M1.3 · Pausar y reiniciar con el móvil bloqueado
+
+Depende de la pantalla de bloqueo de tu móvil.
+
+1. Bloquea el móvil con el cronómetro en marcha.
+2. Pausa, sigue y reinicia desde la notificación.
+3. Desbloquea y abre la app.
+
+- **Bien si:** La app marca lo mismo que la notificación.
+- **Si falla:** Los botones se quedan solo para el móvil desbloqueado.
+
+### M1.4 · Dar el permiso de la música
+
+Android lo restringe en las apps instaladas fuera de la tienda, y los menús cambian según la marca.
+
+1. Sigue la guía de la propia app.
+2. Si aparece «ajuste restringido», permítelo en la información de la app y vuelve a intentarlo.
+
+- **Bien si:** La app enseña lo que está sonando.
+- **Si falla:** Se queda el botón «Abrir Spotify» y el control pasa a la notificación de Spotify.
+
+### M1.5 · Controlar Spotify
+
+No se puede instalar Spotify en el CI.
+
+1. Pon una lista en Spotify y vuelve a la app.
+2. Pausa, sigue y cambia de canción varias veces.
+3. Repítelo tras cinco minutos con el móvil bloqueado.
+
+- **Bien si:** Cada botón responde en un segundo y el título siempre es el correcto.
+- **Si falla:** Se corrige en la T03 antes de cerrar la fase.
+
+## Fase 2 · Datos que no se pierden · [#20](https://github.com/DavidVerduin/gym-tracker/issues/20)
+
+### M2.1 · Activar HTTPS en Tailscale
+
+Solo puede hacerlo el dueño de la cuenta.
+
+1. En la consola de Tailscale, apartado DNS, activa «HTTPS Certificates».
+
+- **Bien si:** La dirección de la app abre con candado. Sirve también para Ogaspendio.
+- **Si falla:** La app sigue funcionando sin sincronizar hasta que esté activo.
+
+### M2.2 · Sincronizar con cobertura real
+
+La red móvil y Tailscale reales no se pueden simular del todo.
+
+1. Con el modo avión puesto, crea un ejercicio propio con foto en el móvil.
+2. Quita el modo avión, con Tailscale activo.
+3. Abre la web en el ordenador.
+
+- **Bien si:** El contador llega a cero y el ejercicio sale en el ordenador una sola vez.
+- **Si falla:** Se corrige en la T05 antes de cerrar la fase.
+
+### M2.3 · Revisar los nombres en español
+
+Que un nombre suene natural no lo decide un test.
+
+1. Busca los ejercicios que haces habitualmente.
+2. Apunta los que tengan un nombre raro o equivocado.
+
+- **Bien si:** Encuentras todos los tuyos a la primera.
+- **Si falla:** Se corrigen en el catálogo; los que falten se añaden.
+
+### M2.4 · Ver las fotos
+
+Hay que confirmar que las imágenes representan bien el ejercicio.
+
+1. Abre diez ejercicios tuyos con las fotos ya descargadas.
+
+- **Bien si:** Reconoces cada uno sin leer el nombre.
+- **Si falla:** Cambias esa foto por una tuya.
+
+## Fase 3 · La sesión en el gimnasio · [#21](https://github.com/DavidVerduin/gym-tracker/issues/21)
+
+### M3.1 · Un entrenamiento real entero
+
+Es el objetivo de la app: ninguna simulación lo sustituye.
+
+1. Haz una sesión completa usando solo la app.
+2. Apunta cada vez que hayas tenido que salir de ella, dudado o repetido un toque.
+
+- **Bien si:** No has tenido que abrir otra app para entrenar y todo lo hecho está apuntado.
+- **Si falla:** Cada tropiezo pasa a ser una issue antes de cerrar la fase.
+
+### M3.2 · Leer el cronómetro de lejos
+
+Depende de tu vista, del móvil y de la luz del gimnasio.
+
+1. Deja el móvil apoyado y aléjate tres metros.
+
+- **Bien si:** Lees el tiempo y distingues si está en marcha o parado.
+- **Si falla:** Se agranda o se cambia el contraste.
+
+### M3.3 · Sesión sin cobertura
+
+Confirma en un móvil real lo que ya prueba el emulador.
+
+1. Activa el modo avión antes de empezar.
+2. Haz la sesión, termínala y vuelve a casa.
+
+- **Bien si:** Se ven las imágenes, y al reconectar todo aparece en la web.
+- **Si falla:** Se corrige en la T11 antes de cerrar la fase.
+
+### M3.4 · Batería
+
+El consumo solo se mide en un móvil real.
+
+1. Apunta la batería al empezar y al terminar una sesión de una hora con la pantalla encendida.
+
+- **Bien si:** Gasta un 15 % como mucho.
+- **Si falla:** Se baja el brillo de la app tras un rato sin tocarla.
+
+### M3.5 · Lector de pantalla
+
+Los tests automáticos solo detectan parte de los problemas.
+
+1. Activa TalkBack.
+2. Apunta una serie con «+1» y cambia un peso en la ficha.
+
+- **Bien si:** Se entiende qué se ha apuntado sin mirar.
+- **Si falla:** Se corrigen los textos que lee.
+
+### M3.6 · Actualizar encima
+
+Confirma en tu móvil lo que ya prueba el emulador.
+
+1. Con datos sin subir, instala la versión nueva desde el aviso de la app.
+
+- **Bien si:** Conserva los datos, la cuenta y los permisos.
+- **Si falla:** Se corrige en la T12 antes de usarla a diario.
+
+### M3.7 · Cuenta de distribución limitada
+
+Requiere tu cuenta de Google, con verificación en dos pasos y un perfil de pagos.
+
+1. Crea la cuenta gratuita de distribución limitada siguiendo la guía de la wiki.
+2. Autoriza tu móvil.
+
+- **Bien si:** La APK se instala sin avisos de desarrollador sin verificar.
+- **Si falla:** Quedan dos vías: el modo avanzado de Android, con un día de espera la primera vez, o instalar por cable.
+
+## Fase 4 · Preparar la semana · [#22](https://github.com/DavidVerduin/gym-tracker/issues/22)
+
+### M4.1 · Preparar tu semana
+
+Solo tú sabes si el resultado se parece a tu rutina.
+
+1. Crea en el ordenador tu grupo de sesiones real.
+2. Ábrelo en el móvil y empieza la primera.
+
+- **Bien si:** Está todo y no has tenido que repetir ningún dato en el móvil.
+- **Si falla:** Cada tropiezo pasa a ser una issue.
+
+### M4.2 · El aviso acierta
+
+Lo que para ti «falta» es un criterio personal.
+
+1. Úsalo una semana entera.
+2. Cada vez que salga el aviso, apunta si tenía razón.
+
+- **Bien si:** No avisa de nada que ya tuvieras previsto ni se calla algo que faltaba.
+- **Si falla:** Se ajustan los grupos vigilados o la cuenta de los secundarios.
+
+### M4.3 · Entender el dibujo
+
+Que se reconozca de un vistazo no lo mide un test.
+
+1. Mira el mapa cinco segundos y di qué grupos faltan.
+2. Compáralo con el texto.
+
+- **Bien si:** Coincides con el texto.
+- **Si falla:** Se simplifican las zonas o los colores.
+
+## Fase 5 · Progreso y calidad · [#23](https://github.com/DavidVerduin/gym-tracker/issues/23)
+
+### M5.1 · Los números cuadran
+
+Contrasta el cálculo con tus propios datos.
+
+1. Tras dos semanas de uso, elige tres ejercicios.
+2. Calcula a mano el peso máximo y el volumen de su última sesión.
+
+- **Bien si:** Coinciden.
+- **Si falla:** El caso se añade como test y se corrige.
+
+### M5.2 · El análisis sirve de algo
+
+La utilidad la decides tú.
+
+1. Lee el análisis de dos semanas.
+2. Marca cada observación como útil, obvia o equivocada.
+
+- **Bien si:** Ninguna equivocada y al menos la mitad útiles.
+- **Si falla:** Se quitan o se ajustan las que no aporten.
+
+### M5.3 · Una meta de verdad
+
+Comprueba el recorrido completo en el tiempo.
+
+1. Ponte una meta alcanzable en dos semanas y cúmplela.
+
+- **Bien si:** El avance ha sido correcto y el aviso ha salido al terminar la sesión.
+- **Si falla:** Se corrige en la T17.
