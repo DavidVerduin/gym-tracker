@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, linkedSignal, output, signal, viewChild } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, input, linkedSignal, output, signal, viewChild } from '@angular/core';
 import { GEAR, search, type Exercise } from '@shared/src/exercises.js';
 import { MUSCLES } from '@shared/src/muscles.js';
 import { Exercises } from '../core/exercises';
@@ -11,12 +11,12 @@ const PAGE = 30;
   template: `<div class="tools"><input type="search" aria-label="Buscar ejercicio" placeholder="Nombre, músculo o material" [value]="query()" (input)="query.set($any($event.target).value)" autocomplete="off" enterkeyhint="search">
     <select aria-label="Músculo" (change)="muscle.set($any($event.target).value)"><option value="">Todos los músculos</option>@for (m of muscles; track m[0]) { <option [value]="m[0]" [selected]="m[0] === muscle()">{{ m[1] }}</option> }</select></div>
     <p class="muted" role="status">{{ found().length === 1 ? '1 ejercicio' : found().length + ' ejercicios' }}</p>
-    <ul>@for (x of shown(); track x.id) { <li><button type="button" (click)="pick.emit(x)"><exercise-pill [x]="x">{{ x.own ? 'Tuyo · ' : '' }}{{ about(x) }}</exercise-pill></button></li> }</ul><div #end class="end"></div>`,
+    <ul>@for (x of shown(); track x.id) { <li><button type="button" (click)="pick.emit(x)"><exercise-pill [x]="x">{{ chosen().has(x.id) ? 'Añadido · ' : x.own ? 'Tuyo · ' : '' }}{{ about(x) }}</exercise-pill></button></li> }</ul><div #end class="end"></div>`,
   styles: `:host{display:grid;gap:10px} .tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2} .tools>*{min-height:52px;padding:8px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);min-width:0} @media(max-width:480px){.tools{grid-template-columns:minmax(0,1fr)}}
     ul{list-style:none;padding:0;display:grid;gap:8px} li button{display:block;width:100%;padding:0;border:0;border-radius:20px;background:none} .end{height:1px}`,
 })
 export class ExerciseList {
-  private readonly all = inject(Exercises).all; readonly pick = output<Exercise>(); readonly muscles = Object.entries(MUSCLES);
+  private readonly all = inject(Exercises).all; readonly chosen = input<ReadonlySet<string>>(new Set()); readonly pick = output<Exercise>(); readonly muscles = Object.entries(MUSCLES);
   readonly query = signal(''); readonly muscle = signal(''); readonly found = computed(() => search(this.all(), this.query(), this.muscle()));
   private readonly many = linkedSignal<string, number>({ source: () => this.query() + this.muscle(), computation: () => PAGE }); readonly shown = computed(() => this.found().slice(0, this.many()));
   private readonly end = viewChild.required<ElementRef<HTMLElement>>('end');

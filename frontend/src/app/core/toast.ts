@@ -12,6 +12,8 @@ export class Toast {
     this.items.update((l) => [...(action ? [] : l.slice(-1)), { id, text, bad, action }]);
     setTimeout(() => this.close(id), action ? 7000 : bad ? 6000 : 3500);
   }
+  /** Quita lo que se podía deshacer: ya no viene a cuento. */
+  settle() { this.items.update((l) => l.filter((x) => !x.action)); }
   close(id: number) { this.items.update((l) => l.filter((x) => x.id !== id)); }
   /** Ejecuta una acción y enseña el error si falla. Falso en ese caso. */
   async try(fn: () => Promise<unknown>, ok?: string) {
