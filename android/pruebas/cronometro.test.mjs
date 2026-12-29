@@ -9,7 +9,7 @@ const inNotice = () => until('se lee el tiempo en la notificación', () => {
   const l = screen().filter((n) => n.from === 'com.android.systemui' || n.from === APP), i = l.findIndex((n) => /^Cronómetro en marcha$|· en pausa$/.test(n.text));
   if (i < 0) return null;
   const paused = /^([\d:]+) · en pausa$/.exec(l[i].text)?.[1], t = paused ?? l.slice(Math.max(0, i - 6), i + 7).find((n) => /^(\d+:)?\d\d:\d\d$/.test(n.text))?.text;
-  return t ? { at: seconds(t), running: !paused } : null;
+  return t ? { at: seconds(t), running: !paused, read: Date.now() } : null; // leer la pantalla tarda: se cuenta desde que se ha leído
 });
 const near = (a, b, margin, what) => assert.ok(Math.abs(a - b) <= margin, `${what}: ${a} s y ${b} s`);
 
@@ -19,9 +19,10 @@ after(async () => { await shade(false); await unlock(); });
 test('T02-C1 · con otra aplicación delante o el móvil bloqueado, la notificación sigue avanzando', async () => {
   reset(); allow(true); const app = await open(); await app.tap('Iniciar'); await app.see('Pausa'); app.close();
   sh('am start -W -a android.settings.SETTINGS'); await shade(true); photo('02-notificacion');
-  let from = Date.now(), a = await inNotice(); await sleep(4000); let b = await inNotice(); near(b.at - a.at, (Date.now() - from) / 1000, 2, 'con otra aplicación'); assert.ok(b.at > a.at);
+  const advances = async (what) => { const a = await inNotice(); await sleep(4000); const b = await inNotice(); near(b.at - a.at, (b.read - a.read) / 1000, 2, what); assert.ok(b.at > a.at); };
+  await advances('con otra aplicación');
   await shade(false); await lock(); photo('03-bloqueado');
-  from = Date.now(); a = await inNotice(); await sleep(4000); b = await inNotice(); near(b.at - a.at, (Date.now() - from) / 1000, 2, 'bloqueado'); assert.ok(b.at > a.at); await unlock();
+  await advances('bloqueado'); await unlock();
 });
 
 test('T02-C2 · pausar, seguir y reiniciar desde la notificación hace lo mismo que en la aplicación', async () => {
