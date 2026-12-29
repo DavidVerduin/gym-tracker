@@ -62,6 +62,9 @@ Se han tomado para poder avanzar. Cualquiera se puede cambiar antes de empezar s
 | En un grupo, la siguiente es la primera que falte de la vuelta en curso, aunque se salten días o se haga otra distinta. No depende del día de la semana | T14 |
 | Se sigue un grupo a la vez; si no se elige, el primero. Borrar un grupo borra sus sesiones preparadas, nunca las hechas | T14 |
 | Un músculo secundario cuenta media serie; la semana empieza el lunes | T15 |
+| Un músculo falta si no tiene ni una serie en la semana, tampoco de paso. Si tiene pocas lo dice el análisis | T15, T18 |
+| La semana suma lo hecho, la sesión que se prepara y las que quedan del grupo, sin contar las que ya no caben en los días que quedan | T15 |
+| El aviso vigila once músculos principales; se cambian en Ajustes | T15 |
 | El descanso es uno por ejercicio, no por serie | T09 |
 | El histórico se conserva entero | T04 |
 | Una sesión sin actividad durante cuatro horas se considera olvidada | T10 |

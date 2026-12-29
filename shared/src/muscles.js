@@ -7,5 +7,7 @@ export const MUSCLES = {
 export const MAIN = ['chest', 'lats', 'quadriceps', 'shoulders', 'hamstrings', 'middle-back', 'glutes', 'triceps', 'biceps', 'abdominals', 'calves'];
 /** Se guardan como texto separado por comas: así dos listas iguales son el mismo valor. @param {string | null | undefined} t */
 export const muscleList = (t) => (t ? t.split(',') : []);
+/** Los que vigila el aviso, por importancia: los elegidos o, si nunca se ha elegido, los principales. @param {string | null | undefined} t */
+export const watched = (t) => (t === undefined || t === null ? MAIN : [...new Set([...MAIN, ...Object.keys(MUSCLES)])].filter((m) => muscleList(t).includes(m)));
 /** @param {unknown} v */
 export const isMuscleList = (v) => typeof v === 'string' && (v === '' || (v.split(',').every((m) => Object.hasOwn(MUSCLES, m)) && new Set(v.split(',')).size === v.split(',').length));

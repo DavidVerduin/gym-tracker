@@ -9,8 +9,8 @@ const VIEW: Record<string, ['front' | 'back', number, number, number]> = {
 /** El cuerpo de delante o de detrás con los músculos pintados según `level`: 0 nada, 1 secundario, 2 principal. Con `focus`, solo la zona de ese músculo. */
 @Component({
   selector: 'body-figure', changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<svg [attr.viewBox]="box()" [attr.preserveAspectRatio]="focus() ? 'xMidYMid slice' : 'xMidYMid meet'" aria-hidden="true">@for (p of parts(); track p.m) { <path [attr.d]="p.d" [class]="'l' + p.level"/> }</svg>`,
-  styles: `:host{display:block} svg{display:block;width:100%;height:100%} path{fill:var(--figure)} .l1{fill:color-mix(in srgb,var(--accent) 45%,var(--figure))} .l2{fill:var(--accent)}`,
+  template: `<svg [attr.viewBox]="box()" [attr.preserveAspectRatio]="focus() ? 'xMidYMid slice' : 'xMidYMid meet'" aria-hidden="true">@for (p of parts(); track p.m) { <path [attr.d]="p.d" [attr.data-m]="p.m || null" [class]="'l' + p.level"/> }</svg>`,
+  styles: `:host{display:block} svg{display:block;width:100%;height:100%} path{fill:var(--figure)} .l1{fill:color-mix(in srgb,var(--accent) 55%,var(--figure))} .l2{fill:var(--accent)}`,
 })
 export class BodyFigure {
   readonly side = input<'front' | 'back'>('front'); readonly focus = input(''); readonly level = input<Record<string, number>>({});
