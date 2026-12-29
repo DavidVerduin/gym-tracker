@@ -1,17 +1,17 @@
 @import '@fontsource-variable/figtree';
 @import '@fontsource-variable/bricolage-grotesque';
 
-:root{--bg:#10151c;--surface:#1a212b;--raised:#27313e;--line:#3d4b5c;--text:#eaf0f6;--muted:#a5b4c4;--accent:#6cb8f5;--accent-ink:#06243b;--bad:#ffb4a8;--bad-ink:#3b0a03;--figure:#5b6a7b;
+:root{--bg:light-dark(#f2f6f4,#10151c); /* solo mientras arranca: el resto de colores sale del tema (`shared/src/themes.js`) */
   /* Lo que va siempre sobre negro, en cualquier tema. */
-  --dark:#000;--dark-raised:#2b2b2b;--on-dark:#fff;--on-dark-muted:#c3ccd6;--on-dark-bad:#ffb4a8;--veil:#000a;
-  --body:'Figtree Variable',system-ui,sans-serif;--display:'Bricolage Grotesque Variable','Figtree Variable',system-ui,sans-serif;color-scheme:dark;
+  --dark:#000;--dark-raised:#2b2b2b;--on-dark:#fff;--on-dark-muted:#c3ccd6;--on-dark-bad:#ffb4a8;--dark-figure:#5b6a7b;--veil:#000a;
+  --body:'Figtree Variable',system-ui,sans-serif;--display:'Bricolage Grotesque Variable','Figtree Variable',system-ui,sans-serif;color-scheme:light dark;
   /* En los móviles con Android 15 o posterior la aplicación ocupa toda la pantalla: esto deja libre la barra de estado y la de gestos. */
   --top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
 *{box-sizing:border-box;margin:0}
 html{background:var(--bg);color:var(--text);font:16px/1.45 var(--body);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
-h1{font-family:var(--display);line-height:1.15;letter-spacing:-.01em;font-size:2rem}
+h1{min-width:0;overflow-wrap:anywhere;hyphens:auto;font-family:var(--display);line-height:1.15;letter-spacing:-.01em;font-size:2rem}
 h2{font:700 1.25rem/1.2 var(--display)}
-button,input,select,textarea{font:inherit;color:inherit} button{cursor:pointer;touch-action:manipulation} button:active{transform:scale(.97)}
+button,input,select,textarea{font:inherit;color:inherit} ::placeholder{color:var(--muted);opacity:1} button{cursor:pointer;touch-action:manipulation} button:active{transform:scale(.97)}
 :focus-visible{outline:3px solid var(--text);outline-offset:2px}
 .panel{display:grid;gap:14px;padding:18px;border-radius:20px;background:var(--surface)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 16px;border:0;border-radius:14px;background:var(--raised);color:var(--text);font-weight:700;text-decoration:none} .btn[disabled]{opacity:.6}
@@ -23,5 +23,10 @@ button,input,select,textarea{font:inherit;color:inherit} button{cursor:pointer;t
 /* Las fichas salen de abajo, donde llega el pulgar. */
 dialog{margin:auto auto 0;width:min(100%,560px);max-width:none;max-height:92dvh;border:0;border-radius:24px 24px 0 0;padding:22px 18px calc(18px + var(--bottom));background:var(--surface);color:var(--text);overflow-y:auto;overscroll-behavior:contain} dialog::backdrop{background:var(--veil)}
 .act{display:flex;gap:10px} .act .btn{flex:1;min-height:52px}
+:root:has(ui-nav:not(.inline)){--dock:62px}
+/* Una pantalla dentro de `app-root`: el contenido empuja la barra de abajo hasta el final. */
+app-root>:not(router-outlet,ui-toasts){display:flex;flex-direction:column;min-height:100dvh} app-root>*>.page{flex:1;width:100%} app-root>*>.bar{width:100%}
+.row{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;color:inherit;text-decoration:none} .row :is(b,small){display:block;overflow-wrap:anywhere} .row small{color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .muted{color:var(--muted)} .error{color:var(--bad);font-weight:600}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

@@ -11,4 +11,5 @@
 - **Ejercicios:** 741, con los datos de [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (dominio público) y nombres propios en español. Van dentro del programa.
 - **Fotos:** las del catálogo se descargan en el servidor con una orden y solo se ven con la sesión iniciada, porque pueden tener derechos. Las propias van en la base, así que entran en las copias. En cada dispositivo se guardan para verlas sin cobertura.
 - **Dibujo del cuerpo:** adaptado de [react-body-highlighter](https://github.com/giavinh79/react-body-highlighter), © 2020 GV79, licencia MIT.
+- **Colores:** seis temas en un solo fichero, del que sale también la prueba de contraste. Ninguna pantalla usa colores fuera de él. El nombre de cada ejercicio se mide sobre una foto blanca, que es el peor caso.
 - **Pruebas:** cada condición de cumplimiento tiene un test que la nombra. Lo que ningún test puede sustituir se comprueba a mano, en una issue por fase.

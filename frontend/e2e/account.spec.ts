@@ -14,7 +14,7 @@ test('T05-C5 · «N por subir» llega a cero solo cuando el servidor lo confirma
   await badge(page).click(); await expect(page.getByRole('status').filter({ hasText: 'Falta 1 cambio por subir' })).toBeVisible();
   mode = 'lost'; const received = page.waitForRequest('**/api/sync'); await sync(page); await received; await page.waitForTimeout(500); await expect(page.getByText('Falta 1 cambio por subir')).toBeVisible();
   await page.reload(); await expect(page.getByText('Falta 1 cambio por subir')).toBeVisible();
-  mode = 'ok'; await sync(page); await expect(page.getByText('Todo está subido')).toBeVisible(); await page.getByRole('link', { name: 'Volver' }).click(); await expect(badge(page)).toHaveText('Al día');
+  mode = 'ok'; await sync(page); await expect(page.getByText('Todo está subido')).toBeVisible(); await page.goto('/'); await expect(badge(page)).toHaveText('Al día');
   // En otro dispositivo aparece, y una sola vez.
   const other = await (await browser.newContext()).newPage(); await serveShared(other); await enter(other, account); expect(await sessions(other)).toEqual(['Empuje']); await other.context().close();
 });

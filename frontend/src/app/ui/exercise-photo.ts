@@ -7,7 +7,7 @@ import { BodyFigure } from './body-figure';
 @Component({
   selector: 'exercise-photo', imports: [BodyFigure], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `@if (url(); as u) { <img [src]="u" alt=""> } @else { <body-figure [focus]="x().muscles[0]" [level]="level()"/> }`,
-  styles: `:host{display:block;overflow:hidden;background:var(--dark)} img,body-figure{display:block;width:100%;height:100%} img{object-fit:cover}`,
+  styles: `:host{--accent:var(--glow);--figure:var(--dark-figure);display:block;overflow:hidden;background:var(--dark)} img,body-figure{display:block;width:100%;height:100%} img{object-fit:cover}`,
 })
 export class ExercisePhoto {
   private readonly photos = inject(Photos); readonly x = input.required<Exercise>();
