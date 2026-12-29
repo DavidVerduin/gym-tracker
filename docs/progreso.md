@@ -2,7 +2,7 @@
 
 Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 
-**Ahora:** plan aprobado el 2026-12-29. Los PR se fusionan solos con el CI en verde y las pruebas manuales se dejan para el final.
+**Ahora:** las 19 tareas están hechas y desplegadas desde el 2026-12-29. Faltan las pruebas manuales del propietario; cada fallo que encuentre pasa a ser una issue. Los PR se fusionan solos con el CI en verde.
 
 | Tarea | Qué | Estado |
 |---|---|---|
@@ -35,6 +35,7 @@ En ese orden. T02 y T03 se pueden hacer a la vez.
 
 ## Pendiente del propietario
 - Las pruebas manuales de cada fase: issues #19 a #23.
+- Revisar en `requisitos.md` lo marcado como «propuesto» y las «Decisiones por defecto».
 - Guardar fuera del servidor una copia de la clave de firma de la APK. Sin ella no se podría actualizar la app sin desinstalarla.
 - Activar «HTTPS Certificates» en Tailscale (M2.1).
 - Crear la cuenta de distribución limitada de Google (M3.7).

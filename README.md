@@ -8,4 +8,4 @@ Panel de entrenamiento para el móvil: cronómetro, ejercicios y música en una 
 - **Fotos de los ejercicios:** `scripts/imagenes.sh` las descarga una vez en el servidor. Sin ellas se ve un dibujo del músculo.
 - **Copias:** una al día, en su propio volumen. `scripts/restaurar.sh` enseña las que hay y vuelve a la que elijas.
 
-En construcción: por dónde va está en `docs/progreso.md`.
+Por dónde va: `docs/progreso.md`.
