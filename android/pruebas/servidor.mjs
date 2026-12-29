@@ -8,8 +8,8 @@ import { view } from '../../shared/src/ops.js';
 import { until } from './movil.mjs';
 
 const node = ['--disable-warning=ExperimentalWarning'];
-export function createServer(port) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gym-')), env = { ...process.env, PORT: String(port), DATA_DIR: dir, ACCOUNT_USER: 'oga', STATIC_DIR: '/nada' }; let run;
+export function createServer(port, more = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gym-')), env = { ...process.env, PORT: String(port), DATA_DIR: dir, ACCOUNT_USER: 'oga', STATIC_DIR: '/nada', ...more }; let run;
   return {
     dir,
     async start() { run = spawn('node', [...node, 'backend/src/server.js'], { env, stdio: 'ignore' }); await until('el servidor responde', async () => (await fetch(`http://127.0.0.1:${port}/api/health`)).ok); },

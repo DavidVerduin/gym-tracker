@@ -3,6 +3,7 @@ import { RouterOutlet, type Routes } from '@angular/router';
 import { Awake } from './core/awake';
 import { Data } from './core/data';
 import { Look } from './core/look';
+import { Release } from './core/release';
 import { Toast } from './core/toast';
 import { AccountPage } from './pages/account.page';
 import { DonePage } from './pages/done.page';
@@ -27,7 +28,7 @@ export const routes: Routes = [
 @Component({ selector: 'app-root', imports: [RouterOutlet, Toasts], changeDetection: ChangeDetectionStrategy.OnPush, template: `<router-outlet/><ui-toasts/>` })
 export class App {
   constructor() {
-    inject(Look); inject(Awake); const toast = inject(Toast); inject(Data).open().catch((e) => { console.error('Datos:', e); toast.show('Este navegador no deja guardar datos: lo que apuntes se perderá', true); });
+    inject(Look); inject(Awake); inject(Release); const toast = inject(Toast); inject(Data).open().catch((e) => { console.error('Datos:', e); toast.show('Este navegador no deja guardar datos: lo que apuntes se perderá', true); });
     // «Atrás» de Android: si hay una ventana abierta, cierra esa. Cierto si ya está atendido.
     Object.assign(window, { gymBack: () => { const d = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].at(-1); if (d?.dispatchEvent(new Event('cancel', { cancelable: true }))) d.close(); return !!d; } });
   }

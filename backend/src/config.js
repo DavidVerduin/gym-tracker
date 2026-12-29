@@ -14,6 +14,8 @@ export function loadConfig(env = process.env) {
     sessionDays: int(env.SESSION_DAYS, 180),
     loginMaxAttempts: int(env.LOGIN_MAX_ATTEMPTS, 8),
     loginWindowMs: int(env.LOGIN_WINDOW_MS, 15 * 60_000),
+    // Número de la última APK publicada. Lo pone el CI al construir la imagen.
+    apk: int(env.APK_CODE, 0),
     backupsKept: int(env.MIGRATION_BACKUPS, 5),
   };
 }

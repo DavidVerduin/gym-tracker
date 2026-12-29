@@ -18,6 +18,8 @@ docker compose up -d --no-build
 ready
 has '<app-root>' "$B/"
 has '"status":"ok"' "$B/api/health"
+has '"apk":' "$B/api/version"
+has "CACHE = " "$B/sw.js"
 docker compose restart >/dev/null; ready
 
 prueba T01-C1 sin privilegios, en solo lectura, con límites y solo en IPv4
