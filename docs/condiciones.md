@@ -1,0 +1,266 @@
+# Condiciones de cumplimiento
+
+Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **95 condiciones con prueba automática y 22 pruebas manuales**. Las manuales son solo las que ningún test puede sustituir; sus pasos están en `pruebas-manuales.md`.
+
+- **Una tarea está terminada** cuando todas sus condiciones tienen un test en verde. Cada test lleva en el nombre el identificador de la condición, por ejemplo `T08-C3`, y el CI falla si falta alguno.
+- **Una fase está cumplida** cuando sus tareas están fusionadas y sus pruebas manuales, hechas. Hasta entonces no empieza la siguiente, salvo que el propietario lo decida.
+
+| Dónde se prueba | Cómo |
+|---|---|
+| Reglas | Tests del código común, sin pantalla, también con miles de casos aleatorios |
+| Servidor | Tests contra una base de datos real |
+| Navegador | Recorridos completos en tamaño de móvil y de ordenador |
+| Android | La APK instalada en un móvil emulado |
+| CI | Comprobaciones de la imagen, la APK y el repositorio |
+
+## Fase 1 · Viabilidad en el móvil
+
+**Cumplida cuando:** el cronómetro no pierde el tiempo al cambiar de app o bloquear el móvil, y la música se controla sin abrir Spotify.
+
+### T01 · Base: web, servidor, APK y CI · [#1](https://github.com/DavidVerduin/gym-tracker/issues/1)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T01-C1 | `docker compose up`, sin configurar nada, enseña la web en el puerto 4600, con el contenedor sin privilegios y en solo lectura | CI: `scripts/smoke.sh` arranca la imagen y lo comprueba |
+| T01-C2 | La APK se instala y abre la interfaz sin conexión | Android: el emulador la instala, activa el modo avión y la abre |
+| T01-C3 | Una APK nueva se instala encima de la anterior sin perder los datos | Android: instala una versión, guarda un dato, instala la siguiente y lo busca |
+| T01-C4 | Un test en rojo, o un PR sin resumen para la wiki, impide fusionar | CI: tests de `scripts/wiki.py` y consulta de la protección de `main` |
+| T01-C5 | Cada condición automática de una tarea terminada tiene un test que la nombra | CI: `scripts/condiciones.py` |
+| T01-C6 | El repositorio no contiene secretos, direcciones IP ni rutas del servidor | CI: búsqueda en cada PR con las reglas de la wiki |
+
+### T02 · Cronómetro que sigue fuera de la app · [#2](https://github.com/DavidVerduin/gym-tracker/issues/2)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T02-C1 | Con otra app delante o el móvil bloqueado, la notificación enseña el tiempo avanzando | Android: abre la barra de notificaciones, lee el tiempo dos veces y compara la diferencia |
+| T02-C2 | Pausar, seguir y reiniciar desde la notificación hace lo mismo que en la app | Android: pulsa cada botón y compara los dos cronómetros |
+| T02-C3 | Si Android cierra la app, al volver el tiempo es el correcto, con un segundo de margen como mucho | Android: cierra el proceso, espera y vuelve a abrir |
+| T02-C4 | Cambiar la hora del móvil o reiniciarlo no estropea el tiempo | Reglas: relojes simulados con saltos y reinicios |
+| T02-C5 | Sin permiso de notificaciones, la app lo explica y el cronómetro sigue funcionando dentro | Android: quita el permiso y repite el recorrido |
+| T02-C6 | En la web, al volver a la pestaña el tiempo es correcto | Navegador: reloj simulado con la pestaña oculta |
+
+### T03 · Control de la música desde la app · [#3](https://github.com/DavidVerduin/gym-tracker/issues/3)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T03-C1 | Se ve lo que suena y los cuatro botones lo controlan | Android: una app de música de prueba recibe cada orden |
+| T03-C2 | Funciona sin conexión, sin cuenta y sin claves | Android: el mismo recorrido en modo avión |
+| T03-C3 | Con dos apps de música abiertas, controla la que está sonando | Android: dos reproductores de prueba |
+| T03-C4 | Sin permiso, explica cómo darlo, ofrece «Abrir Spotify» y el resto de la app no se resiente | Android: recorrido con el permiso quitado |
+| T03-C5 | Nunca lee ni guarda el contenido de las notificaciones | Android: un test falla si el servicio implementa su lectura |
+
+### Pruebas manuales de la fase 1 · [#19](https://github.com/DavidVerduin/gym-tracker/issues/19)
+
+| Id | Prueba | Se da por buena si |
+|---|---|---|
+| M1.1 | Instalar la APK | Se abre y enseña el cronómetro. |
+| M1.2 | Diez minutos en otra app | La diferencia con el otro reloj es de un segundo como mucho y la notificación no ha desaparecido. |
+| M1.3 | Pausar y reiniciar con el móvil bloqueado | La app marca lo mismo que la notificación. |
+| M1.4 | Dar el permiso de la música | La app enseña lo que está sonando. |
+| M1.5 | Controlar Spotify | Cada botón responde en un segundo y el título siempre es el correcto. |
+
+## Fase 2 · Datos que no se pierden
+
+**Cumplida cuando:** lo apuntado sin conexión en un dispositivo aparece en el otro al reconectar, sin duplicados ni pérdidas.
+
+### T04 · Motor de datos del dispositivo · [#4](https://github.com/DavidVerduin/gym-tracker/issues/4)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T04-C1 | Cerrar la app a mitad de un guardado no deja datos a medias | Reglas: corta el guardado en cada paso posible |
+| T04-C2 | Dos dispositivos que cambian cosas sin conexión acaban iguales, en cualquier orden | Reglas: miles de casos aleatorios |
+| T04-C3 | Una serie apuntada en el móvil y otra en la web, en el mismo ejercicio, se conservan las dos | Reglas: caso concreto y variantes aleatorias |
+| T04-C4 | Cualquier cambio se deshace y deja todo como estaba | Reglas: aplica y deshace operaciones aleatorias |
+| T04-C5 | Un valor imposible, como un peso negativo o media repetición, se rechaza | Reglas: valores límite de cada campo |
+
+### T05 · Servidor: cuenta, sincronización y copias · [#5](https://github.com/DavidVerduin/gym-tracker/issues/5)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T05-C1 | Enviar lo mismo dos veces, por ejemplo tras un corte, no duplica nada | Servidor: repite envíos y pierde respuestas a propósito |
+| T05-C2 | Una cuenta nunca ve ni cambia datos de otra | Servidor: intenta cada petición con la cuenta equivocada |
+| T05-C3 | La llave de un dispositivo retirado deja de valer al momento, y lo pendiente no se pierde | Servidor: retira la llave con cambios en la cola |
+| T05-C4 | Solo aceptan cambios la web propia y la APK, con límite de intentos de contraseña | Servidor: orígenes ajenos y contraseñas en serie |
+| T05-C5 | «N por subir» llega a cero solo cuando el servidor lo confirma | Navegador: corta la red antes de la confirmación |
+| T05-C6 | Una copia se restaura en un contenedor nuevo con todos los datos | CI: copia, borra, restaura y compara |
+
+### T06 · Catálogo de ejercicios con imagen · [#6](https://github.com/DavidVerduin/gym-tracker/issues/6)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T06-C1 | Cada ejercicio tiene nombre en español sin repetir, al menos un músculo principal y una forma de medir | Reglas: recorre el catálogo entero |
+| T06-C2 | Se encuentra un ejercicio sin escribir tildes, por músculo o por material | Reglas: búsquedas de ejemplo con su resultado |
+| T06-C3 | Un ejercicio propio con foto, creado sin conexión, aparece en el otro dispositivo al reconectar | Navegador: dos navegadores y un corte de red |
+| T06-C4 | Ni el repositorio ni la imagen de Docker contienen fotos de la base externa | CI: busca en ambos |
+| T06-C5 | Sin fotos descargadas, cada ejercicio enseña un dibujo de su grupo muscular | Navegador: recorrido con la carpeta vacía |
+| T06-C6 | Si se corta la descarga de fotos, repetirla continúa donde estaba | CI: servidor de prueba que falla a la mitad |
+
+### Pruebas manuales de la fase 2 · [#20](https://github.com/DavidVerduin/gym-tracker/issues/20)
+
+| Id | Prueba | Se da por buena si |
+|---|---|---|
+| M2.1 | Activar HTTPS en Tailscale | La dirección de la app abre con candado. Sirve también para Ogaspendio. |
+| M2.2 | Sincronizar con cobertura real | El contador llega a cero y el ejercicio sale en el ordenador una sola vez. |
+| M2.3 | Revisar los nombres en español | Encuentras todos los tuyos a la primera. |
+| M2.4 | Ver las fotos | Reconoces cada uno sin leer el nombre. |
+
+## Fase 3 · La sesión en el gimnasio
+
+**Cumplida cuando:** haces un entrenamiento real completo sin salir de la app y sin cobertura. **Desde aquí ya se puede usar a diario.**
+
+### T07 · Base visual y temas de colores · [#7](https://github.com/DavidVerduin/gym-tracker/issues/7)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T07-C1 | El tema elegido se mantiene al cerrar y llega a los demás dispositivos | Navegador: elige, recarga y mira en otro navegador |
+| T07-C2 | «Automático» sigue el modo claro u oscuro del móvil | Navegador: cambia el modo del sistema con la app abierta |
+| T07-C3 | Todos los textos se leen bien en los seis temas (contraste AA) | Reglas: calcula el contraste de cada par de colores |
+| T07-C4 | El nombre del ejercicio se lee sobre cualquier foto | Navegador: mide el contraste con una foto blanca, el peor caso |
+| T07-C5 | Cada pantalla cumple accesibilidad, con botones de 44 px y texto al 200 % sin cortes | Navegador: comprobación común a todas las pantallas |
+
+### T08 · Panel de sesión · [#8](https://github.com/DavidVerduin/gym-tracker/issues/8)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T08-C1 | Al desplazar la lista, el cronómetro y la música no se mueven | Navegador: móviles de 360×640, 393×852 y 412×915 |
+| T08-C2 | El tiempo ocupa al menos tres cuartas partes del ancho | Navegador: mide las cifras en los tres tamaños |
+| T08-C3 | Un solo toque apunta la siguiente serie, con el peso y las repeticiones de la última vez | Navegador: cuenta los toques y revisa lo guardado |
+| T08-C4 | «Deshacer» deja la sesión exactamente como estaba | Navegador: compara los datos de antes y después |
+| T08-C5 | Con 2 series de 4, el borde está a la mitad; completo, cambia de color y añade una marca | Navegador: mide el borde en cada paso |
+| T08-C6 | El orden nuevo se conserva al cerrar y en el otro dispositivo | Navegador: ordena, recarga y compara |
+| T08-C7 | Apuntar una serie no toca el cronómetro, y reiniciarlo no toca las series ni la duración de la sesión | Navegador: compara ambos antes y después |
+
+### T09 · Ficha para apuntar el ejercicio · [#9](https://github.com/DavidVerduin/gym-tracker/issues/9)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T09-C1 | Con la ficha abierta se siguen viendo el cronómetro y la música | Navegador: los tres tamaños de móvil |
+| T09-C2 | Un ejercicio completo igual que la última vez se apunta en tres toques como mucho | Navegador: cuenta los toques |
+| T09-C3 | «Todas» cambia todas las series; un número, solo esa | Navegador: cambia y compara cada serie |
+| T09-C4 | Se puede escribir «57,5» o «57.5» y se guarda lo mismo; un texto sin sentido no borra lo que había | Navegador: escribe valores válidos y no válidos |
+| T09-C5 | Una plancha pide segundos, y una dominada no obliga a poner peso | Navegador: un ejercicio de cada tipo |
+| T09-C6 | El histórico enseña las últimas sesiones de ese ejercicio, de la más nueva a la más antigua | Navegador: datos preparados con resultado conocido |
+
+### T10 · Empezar, terminar y recuperar la sesión · [#10](https://github.com/DavidVerduin/gym-tracker/issues/10)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T10-C1 | Cerrar la app en cualquier momento y volver deja la misma sesión, con las mismas series y el mismo tiempo | Navegador: cierra tras cada paso del recorrido |
+| T10-C2 | Al terminar, el resumen dice la duración, lo hecho y lo que quedó sin hacer, y lo no hecho no cuenta | Navegador: sesión a medias con resultado conocido |
+| T10-C3 | Una sesión terminada por error se vuelve a abrir como estaba | Navegador: termina, reabre y compara |
+| T10-C4 | Solo hay una sesión en marcha, y se ve igual en los dos dispositivos | Navegador: dos navegadores a la vez |
+| T10-C5 | Una sesión olvidada no se guarda con horas de más | Reglas: reloj simulado |
+
+### T11 · Sesión completa dentro de la APK · [#11](https://github.com/DavidVerduin/gym-tracker/issues/11)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T11-C1 | El panel y la notificación marcan siempre el mismo tiempo | Android: lee los dos tras pausar, seguir y reiniciar desde cada lado |
+| T11-C2 | La pantalla no se apaga durante la sesión y vuelve a lo normal al terminar | Android: consulta el estado de la ventana al sistema |
+| T11-C3 | Una sesión entera en modo avión, con imágenes y saliendo a otra app, llega completa al servidor al volver la red | Android: recorrido completo de principio a fin |
+| T11-C4 | «Atrás» cierra la ficha, no la app, y nunca pierde lo apuntado | Android: pulsa «Atrás» en cada pantalla |
+| T11-C5 | Sin nada sonando, la barra de música lo dice y ofrece abrir Spotify | Android: panel sin reproductor activo |
+
+### T12 · Instalar y actualizar · [#12](https://github.com/DavidVerduin/gym-tracker/issues/12)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T12-C1 | La web instalada se abre sin conexión | Navegador: instala, corta la red y recarga |
+| T12-C2 | Cada fusión publica una APK con número de versión mayor y firmada con la clave de siempre | CI: verifica la firma y la versión antes de publicar |
+| T12-C3 | La app avisa de la versión nueva, pero nunca con una sesión en marcha | Navegador: servidor de prueba con versión superior |
+| T12-C4 | Una APK antigua sincroniza con un servidor nuevo, o pide actualizar sin perder lo pendiente | Servidor: envíos grabados de cada versión publicada |
+
+### Pruebas manuales de la fase 3 · [#21](https://github.com/DavidVerduin/gym-tracker/issues/21)
+
+| Id | Prueba | Se da por buena si |
+|---|---|---|
+| M3.1 | Un entrenamiento real entero | No has tenido que abrir otra app para entrenar y todo lo hecho está apuntado. |
+| M3.2 | Leer el cronómetro de lejos | Lees el tiempo y distingues si está en marcha o parado. |
+| M3.3 | Sesión sin cobertura | Se ven las imágenes, y al reconectar todo aparece en la web. |
+| M3.4 | Batería | Gasta un 15 % como mucho. |
+| M3.5 | Lector de pantalla | Se entiende qué se ha apuntado sin mirar. |
+| M3.6 | Actualizar encima | Conserva los datos, la cuenta y los permisos. |
+| M3.7 | Cuenta de distribución limitada | La APK se instala sin avisos de desarrollador sin verificar. |
+
+## Fase 4 · Preparar la semana
+
+**Cumplida cuando:** preparas tu semana real y el aviso de grupos que faltan acierta.
+
+### T13 · Preparar una sesión · [#13](https://github.com/DavidVerduin/gym-tracker/issues/13)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T13-C1 | Los ejercicios ya usados salen antes que las recomendaciones | Reglas: historial preparado con orden conocido |
+| T13-C2 | Las recomendaciones empiezan por los grupos menos trabajados esta semana | Reglas: semanas de ejemplo |
+| T13-C3 | Un ejercicio ya hecho entra con las series, el peso y las repeticiones de la última vez | Navegador: lo añade y revisa los valores |
+| T13-C4 | Una sesión solo aparece como «lista sin conexión» cuando tiene todas sus imágenes | Navegador: corta la red a mitad de la descarga |
+| T13-C5 | Lo preparado en el ordenador se empieza en el móvil | Navegador: dos navegadores |
+| T13-C6 | Cambiar una sesión preparada no altera las ya hechas | Reglas: compara el histórico antes y después |
+
+### T14 · Grupos de sesiones · [#14](https://github.com/DavidVerduin/gym-tracker/issues/14)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T14-C1 | Al empezar propone la siguiente del grupo | Reglas: secuencias de ejemplo |
+| T14-C2 | Hacer otra distinta, o saltarse una semana, no descoloca el orden | Reglas: secuencias con saltos |
+| T14-C3 | Borrar un grupo no borra las sesiones hechas con él | Reglas: borra y compara el histórico |
+| T14-C4 | Crear un grupo de tres sesiones a partir de otras ya hechas no obliga a repetir ningún dato | Navegador: recorrido completo |
+
+### T15 · Mapa muscular y aviso semanal · [#15](https://github.com/DavidVerduin/gym-tracker/issues/15)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T15-C1 | Los 17 músculos del catálogo tienen su zona en el dibujo | Reglas: recorre todos los músculos |
+| T15-C2 | Añadir o quitar un ejercicio cambia los colores al momento, y el texto dice lo mismo | Navegador: compara dibujo, texto y cuenta |
+| T15-C3 | La cuenta semanal es correcta, también en domingo a medianoche y con el cambio de hora | Reglas: semanas de ejemplo y fechas límite |
+| T15-C4 | Al aceptar, el aviso nombra los grupos que faltan y deja continuar con un toque | Navegador: semana incompleta con resultado conocido |
+| T15-C5 | El lunes, con el resto de la semana ya planificada, no avisa de lo que harás otro día | Reglas: grupo Empuje, Tirón y Pierna día a día |
+| T15-C6 | Con la semana completa no sale ningún aviso | Navegador: semana completa |
+
+### Pruebas manuales de la fase 4 · [#22](https://github.com/DavidVerduin/gym-tracker/issues/22)
+
+| Id | Prueba | Se da por buena si |
+|---|---|---|
+| M4.1 | Preparar tu semana | Está todo y no has tenido que repetir ningún dato en el móvil. |
+| M4.2 | El aviso acierta | No avisa de nada que ya tuvieras previsto ni se calla algo que faltaba. |
+| M4.3 | Entender el dibujo | Coincides con el texto. |
+
+## Fase 5 · Progreso y calidad
+
+**Cumplida cuando:** los números coinciden con los calculados a mano y las observaciones te resultan útiles.
+
+### T16 · Progreso por ejercicio · [#16](https://github.com/DavidVerduin/gym-tracker/issues/16)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T16-C1 | Peso máximo, volumen y repetición máxima estimada salen exactos | Reglas: casos calculados a mano |
+| T16-C2 | La estimación dice que lo es y no se calcula con más de 12 repeticiones | Reglas: series en el límite |
+| T16-C3 | Corregir una serie antigua corrige la gráfica | Navegador: cambia un dato y compara |
+| T16-C4 | Con tres años de datos, la pantalla abre en menos de un segundo | Navegador: unas 450 sesiones generadas |
+| T16-C5 | La gráfica también se puede leer como tabla | Navegador: comprobación de accesibilidad |
+
+### T17 · Metas · [#17](https://github.com/DavidVerduin/gym-tracker/issues/17)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T17-C1 | El avance de cada tipo de meta se calcula solo a partir de lo apuntado | Reglas: casos de cada tipo |
+| T17-C2 | Al cumplirla queda la fecha, y sale en el resumen de la sesión | Navegador: sesión que la cumple |
+| T17-C3 | Si se deshace la serie que la cumplió, vuelve a estar pendiente | Reglas: cumple, deshace y compara |
+| T17-C4 | Una meta vencida se puede ampliar o cerrar, sin borrar lo conseguido | Navegador: reloj simulado |
+
+### T18 · Análisis de calidad · [#18](https://github.com/DavidVerduin/gym-tracker/issues/18)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T18-C1 | Cada observación sale cuando debe y no sale cuando no debe | Reglas: semanas de ejemplo con sus observaciones esperadas |
+| T18-C2 | Con menos de dos semanas de datos lo dice, en lugar de sacar conclusiones | Reglas: historial corto |
+| T18-C3 | Usa la misma cuenta de series que el mapa muscular | Reglas: un test falla si hay dos cálculos |
+| T18-C4 | Cambiar el objetivo de series cambia el análisis, y el valor inicial explica de dónde sale | Navegador: cambia el ajuste y compara |
+
+### Pruebas manuales de la fase 5 · [#23](https://github.com/DavidVerduin/gym-tracker/issues/23)
+
+| Id | Prueba | Se da por buena si |
+|---|---|---|
+| M5.1 | Los números cuadran | Coinciden. |
+| M5.2 | El análisis sirve de algo | Ninguna equivocada y al menos la mitad útiles. |
+| M5.3 | Una meta de verdad | El avance ha sido correcto y el aviso ha salido al terminar la sesión. |

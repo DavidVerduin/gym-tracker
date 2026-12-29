@@ -1,0 +1,147 @@
+# Plan de Gym Tracker
+
+Aplicación propia para entrenar en el gimnasio sin salir de ella: cronómetro, ejercicios y música en una pantalla. Estado: **propuesto el 2026-12-29, pendiente de aprobación**. «Gym Tracker» es un nombre provisional.
+
+- Qué se pide y de dónde sale cada cosa: `requisitos.md`.
+- Cuándo se da algo por hecho: `condiciones.md`. Lo que se comprueba a mano: `pruebas-manuales.md`.
+- Por dónde va: `progreso.md`.
+
+## Objetivos
+1. Entrenar una sesión entera sin abrir otra app para el tiempo, la música o las notas.
+2. Apuntar una serie con un toque, o todo el ejercicio de golpe al terminarlo.
+3. No perder nunca nada: sin cobertura, si Android cierra la app o si se toca sin querer.
+4. Saber qué falta por entrenar esta semana y si se progresa.
+
+**Fuera de alcance por ahora:** iPhone, reloj inteligente, Google Play, compartir con otras personas, estiramientos y cardio, nutrición, y entrenamientos generados automáticamente.
+
+## Vocabulario
+- **Serie:** un peso y unas repeticiones, o un tiempo.
+- **Sesión:** un entrenamiento, con sus ejercicios y series.
+- **Sesión preparada:** la que se configura antes de ir.
+- **Grupo de sesiones:** una rutina repartida en días, por ejemplo Empuje, Tirón y Pierna.
+
+## Cómo está hecha
+```
+shared/     reglas comunes: datos, sincronización, cuentas de músculos y progreso
+backend/    servidor: cuenta, sincronización, imágenes y copias
+frontend/   la interfaz, la misma en la web y en la APK
+android/    la APK: cronómetro en la notificación, música y pantalla encendida
+```
+
+| Pieza | Decisión | Motivo |
+|---|---|---|
+| Base | Node 22, Express 5, SQLite, Angular 22 y Docker, como Ogaspendio | Se reutilizan su sincronización, sus temas, su CI y el publicador de la wiki |
+| APK | Capacitor 8, con dos piezas propias en Kotlin | La misma interfaz que la web. Solo es nativo lo que una web no puede hacer |
+| Cronómetro | Se guarda cuándo empezó. En la notificación, el tiempo lo dibuja Android | Sigue siendo exacto aunque el sistema cierre la app |
+| Música | Permiso de acceso a notificaciones de Android, en lugar de la API de Spotify | Sirve para cualquier reproductor, sin conexión, sin claves y sin límite de usuarios |
+| Datos | Cada cambio es una operación con inversa que se guarda en el móvil y luego se envía | Funciona sin red, se puede deshacer y dos dispositivos no se pisan |
+| Pesos | Gramos enteros | Sin errores de redondeo |
+| Acceso de la APK | Una llave por dispositivo, que se puede retirar | La cookie de Ogaspendio solo sirve dentro de su propia web |
+| Conexión | HTTPS con Tailscale, sin abrir nada a internet | Como el resto del ecosistema |
+| Ejercicios | Datos de [free-exercise-db](https://github.com/yuhonas/free-exercise-db), con nombres propios en español | 897 ejercicios con sus músculos, de dominio público. Entran los 741 de fuerza, potencia y saltos |
+| Fotos | Se descargan en el servidor y nunca van en el repositorio | La propia base avisa de que pueden tener derechos, y este repositorio es público |
+| Puerto | 4600 | Libre |
+
+### Qué hace cada versión
+| | APK | Web |
+|---|---|---|
+| Preparar sesiones, histórico, progreso y metas | Sí | Sí |
+| Apuntar una sesión | Sí | Sí |
+| Funcionar sin conexión | Sí | Sí, instalada y con HTTPS |
+| Cronómetro visible fuera de la app | Sí | No: se recalcula al volver |
+| Controlar la música y mantener la pantalla encendida | Sí | No |
+
+## Fases y tareas
+Una issue, una rama y un PR por tarea. Las pruebas manuales de cada fase tienen su propia issue. Hay un hito de GitHub por fase.
+
+### Fase 1 · Viabilidad en el móvil
+
+Comprobar cuanto antes lo único que podría obligar a cambiar el diseño: el cronómetro fuera de la app y el control de la música.
+
+**Cumplida cuando:** El cronómetro no pierde el tiempo al cambiar de app o bloquear el móvil, y la música se controla sin abrir Spotify.
+
+| Tarea | Qué | Depende de | Issue |
+|---|---|---|---|
+| T01 | Base: web, servidor, APK y CI | — | [#1](https://github.com/DavidVerduin/gym-tracker/issues/1) |
+| T02 | Cronómetro que sigue fuera de la app | T01 | [#2](https://github.com/DavidVerduin/gym-tracker/issues/2) |
+| T03 | Control de la música desde la app | T01 | [#3](https://github.com/DavidVerduin/gym-tracker/issues/3) |
+| M1.1–M1.5 | Pruebas manuales de la fase | Todas las anteriores | [#19](https://github.com/DavidVerduin/gym-tracker/issues/19) |
+
+### Fase 2 · Datos que no se pierden
+
+Guardar al instante, funcionar sin conexión y sincronizar. Va antes que las pantallas porque todas dependen de ello.
+
+**Cumplida cuando:** Lo apuntado sin conexión en un dispositivo aparece en el otro al reconectar, sin duplicados ni pérdidas.
+
+| Tarea | Qué | Depende de | Issue |
+|---|---|---|---|
+| T04 | Motor de datos del dispositivo | T01 | [#4](https://github.com/DavidVerduin/gym-tracker/issues/4) |
+| T05 | Servidor: cuenta, sincronización y copias | T04 | [#5](https://github.com/DavidVerduin/gym-tracker/issues/5) |
+| T06 | Catálogo de ejercicios con imagen | T05 | [#6](https://github.com/DavidVerduin/gym-tracker/issues/6) |
+| M2.1–M2.4 | Pruebas manuales de la fase | Todas las anteriores | [#20](https://github.com/DavidVerduin/gym-tracker/issues/20) |
+
+### Fase 3 · La sesión en el gimnasio
+
+El panel de la maqueta elegida, funcionando de verdad dentro de la APK.
+
+**Cumplida cuando:** Haces un entrenamiento real completo sin salir de la app y sin cobertura. **Desde aquí ya se puede usar a diario.**
+
+| Tarea | Qué | Depende de | Issue |
+|---|---|---|---|
+| T07 | Base visual y temas de colores | T05 | [#7](https://github.com/DavidVerduin/gym-tracker/issues/7) |
+| T08 | Panel de sesión | T06, T07 | [#8](https://github.com/DavidVerduin/gym-tracker/issues/8) |
+| T09 | Ficha para apuntar el ejercicio | T08 | [#9](https://github.com/DavidVerduin/gym-tracker/issues/9) |
+| T10 | Empezar, terminar y recuperar la sesión | T08 | [#10](https://github.com/DavidVerduin/gym-tracker/issues/10) |
+| T11 | Sesión completa dentro de la APK | T02, T03, T09, T10 | [#11](https://github.com/DavidVerduin/gym-tracker/issues/11) |
+| T12 | Instalar y actualizar | T05, T11 | [#12](https://github.com/DavidVerduin/gym-tracker/issues/12) |
+| M3.1–M3.7 | Pruebas manuales de la fase | Todas las anteriores | [#21](https://github.com/DavidVerduin/gym-tracker/issues/21) |
+
+### Fase 4 · Preparar la semana
+
+Configurar sesiones y grupos de sesiones, y ver qué músculos quedan sin trabajar.
+
+**Cumplida cuando:** Preparas tu semana real y el aviso de grupos que faltan acierta.
+
+| Tarea | Qué | Depende de | Issue |
+|---|---|---|---|
+| T13 | Preparar una sesión | T06, T10 | [#13](https://github.com/DavidVerduin/gym-tracker/issues/13) |
+| T14 | Grupos de sesiones | T13 | [#14](https://github.com/DavidVerduin/gym-tracker/issues/14) |
+| T15 | Mapa muscular y aviso semanal | T13, T14 | [#15](https://github.com/DavidVerduin/gym-tracker/issues/15) |
+| M4.1–M4.3 | Pruebas manuales de la fase | Todas las anteriores | [#22](https://github.com/DavidVerduin/gym-tracker/issues/22) |
+
+### Fase 5 · Progreso y calidad
+
+Sacar partido a lo apuntado: evolución, metas y análisis.
+
+**Cumplida cuando:** Los números coinciden con los calculados a mano y las observaciones te resultan útiles.
+
+| Tarea | Qué | Depende de | Issue |
+|---|---|---|---|
+| T16 | Progreso por ejercicio | T09 | [#16](https://github.com/DavidVerduin/gym-tracker/issues/16) |
+| T17 | Metas | T16 | [#17](https://github.com/DavidVerduin/gym-tracker/issues/17) |
+| T18 | Análisis de calidad | T14, T15, T16 | [#18](https://github.com/DavidVerduin/gym-tracker/issues/18) |
+| M5.1–M5.3 | Pruebas manuales de la fase | Todas las anteriores | [#23](https://github.com/DavidVerduin/gym-tracker/issues/23) |
+
+La fase 1 va primero porque es la que puede cambiar el resto. T02 y T03 se pueden hacer a la vez.
+
+## Cómo se comprueba cada cambio
+En cada PR el CI ejecuta las pruebas de reglas, de servidor, de navegador (móvil y ordenador, con accesibilidad) y de la imagen. Las de Android usan un móvil emulado y tardan más: se ejecutan cuando el cambio afecta a la APK o a la interfaz, y siempre antes de publicar una versión.
+
+- Todo fallo corregido empieza por un test que lo reproduce.
+- Cobertura mínima: 90 %, y 95 % en `shared/`, como en Ogaspendio.
+- Una condición que solo se pueda comprobar a mano pasa a automática en cuanto haya forma de hacerlo.
+
+**Fusión:** cada PR se abre en borrador y lo fusiona el propietario, según la norma del ecosistema, salvo que autorice aquí la fusión automática con el CI en verde.
+
+**Wiki:** proyecto `gym-tracker`, con estos documentos y una entrada de historial por cada PR fusionado.
+
+## Riesgos
+| Riesgo | Cómo se reduce |
+|---|---|
+| Google [extiende en 2027](https://developer.android.com/developer-verification) la verificación de desarrolladores a las apps instaladas fuera de la tienda | [Cuenta gratuita de distribución limitada](https://developer.android.com/developer-verification/guides/limited-distribution), hasta 50 dispositivos y sin documento de identidad (M3.7). Si no, el modo avanzado de Android o la instalación por cable |
+| Android restringe el permiso de la música en apps de fuera de la tienda | Se comprueba en la fase 1, con guía paso a paso. Si no se puede, queda un botón que abre Spotify |
+| El ahorro de batería de algunas marcas cierra apps | El tiempo no depende de que la app siga viva. Se comprueba en M1.2 |
+| Perder la clave de firma obligaría a desinstalar para actualizar | Copia en poder del propietario desde la T01 |
+| Sin Tailscale activo no se sincroniza | Lo pendiente se queda en el móvil y el contador lo enseña siempre |
+| La sincronización es la parte más delicada | Se parte de un motor ya probado y va antes que las pantallas |
+| La repetición máxima y los objetivos de series son estimaciones | La app lo dice, enseña de dónde salen y deja cambiarlos |

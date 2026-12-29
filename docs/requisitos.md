@@ -1,0 +1,71 @@
+# Requisitos de Gym Tracker
+
+Cada requisito dice de dónde sale: **pedido** por el propietario, **aceptado** (propuesto y aprobado por él, también al elegir la maqueta) o **propuesto**, que está en el plan pero aún puede quitarse o cambiarse.
+
+## En la sesión
+| Id | Requisito | Origen | Tarea |
+|---|---|---|---|
+| R01 | Cronómetro, ejercicios y música en un solo panel, sin tener que salir a otra app | Pedido | T08, T11 |
+| R02 | Cronómetro como el de Android: iniciar, pausar y reiniciar | Pedido | T02, T08 |
+| R03 | El cronómetro sigue al cambiar a otra app | Pedido | T02 |
+| R04 | Cifras muy grandes, legibles de lejos, y pantalla encendida durante la sesión | Aceptado | T08, T11 |
+| R05 | La app no mide series ni descansos: se calculan mirando el cronómetro | Pedido | T02, T08 |
+| R06 | La duración de la sesión va aparte y no se pierde al reiniciar el cronómetro | Aceptado | T10 |
+| R07 | Pausar y reiniciar desde la notificación | Propuesto | T02 |
+| R08 | Cada ejercicio es una pastilla con su imagen de fondo, fundido lateral a negro y su nombre | Pedido | T08 |
+| R09 | Solo se desplaza la lista de ejercicios; lo demás queda fijo | Pedido | T08 |
+| R10 | Cambiar el orden de los ejercicios | Pedido | T08 |
+| R11 | Un toque en un botón apunta una serie | Pedido | T08 |
+| R12 | El borde de la pastilla se llena con las series hechas | Pedido | T08 |
+| R13 | Al tocar un ejercicio se apuntan peso, repeticiones y descanso | Pedido | T09 |
+| R14 | Cambiar todas las series a la vez o solo una | Aceptado | T09 |
+| R15 | Ejercicios por tiempo y sin peso | Aceptado | T09 |
+| R16 | Histórico del ejercicio desde su detalle | Pedido | T09, T16 |
+| R17 | Música en la parte de abajo, pensada para Spotify | Pedido | T03, T11 |
+
+## Datos
+| Id | Requisito | Origen | Tarea |
+|---|---|---|---|
+| R18 | Guardado inmediato | Pedido | T04, T10 |
+| R19 | Uso sin conexión, y sincronización al recuperarla | Pedido | T04, T05 |
+| R20 | APK de Android con Capacitor y versión web en el servidor, con los mismos datos | Pedido | T01, T05, T12 |
+| R21 | Reutilizar la sincronización de Ogaspendio | Pedido | T04, T05 |
+| R22 | Imágenes descargadas para verlas sin cobertura | Pedido | T06, T13 |
+| R23 | Aviso de versión nueva de la APK | Propuesto | T12 |
+
+## Fuera de la sesión
+| Id | Requisito | Origen | Tarea |
+|---|---|---|---|
+| R24 | Configurar la próxima sesión añadiendo ejercicios | Pedido | T13 |
+| R25 | Base de ejercicios con imagen. Primero salen los ya usados y después las recomendaciones | Pedido | T06, T13 |
+| R26 | Ejercicios propios con foto propia | Propuesto | T06 |
+| R27 | Cuerpo humano que se colorea con los músculos entrenados | Pedido | T15 |
+| R28 | Aviso al aceptar la sesión con los grupos musculares que faltan, contando la semana | Pedido | T15 |
+| R29 | No avisar de lo que ya cubren las sesiones que quedan esa semana | Propuesto | T15 |
+| R30 | Grupos de sesiones | Pedido | T14 |
+| R31 | Consultar el progreso de cada ejercicio | Pedido | T16 |
+| R32 | Metas | Pedido | T17 |
+| R33 | Análisis de calidad | Pedido | T18 |
+| R34 | El análisis da observaciones con sus datos, sin una nota global | Propuesto | T18 |
+| R35 | Temas de colores | Pedido | T07 |
+
+## Decisiones por defecto
+Se han tomado para poder avanzar. Cualquiera se puede cambiar antes de empezar su tarea.
+
+| Decisión | Tarea |
+|---|---|
+| Los temas son los seis de Ogaspendio, más «Automático» | T07 |
+| Un músculo secundario cuenta media serie; la semana empieza el lunes | T15 |
+| El descanso es uno por ejercicio, no por serie | T09 |
+| El histórico se conserva entero | T04 |
+| Una sesión sin actividad durante cuatro horas se considera olvidada | T10 |
+| Metas de tres tipos: marca en un ejercicio, sesiones por semana y series por músculo | T17 |
+
+## Descartado
+- Medir series y descansos automáticamente.
+- Cuadrados unidos con flechas cuando hay muchos ejercicios.
+- Panel sin ningún desplazamiento.
+- Aviso de músculos en cada sesión, sin contar la semana.
+- Las cinco pantallas alternativas a la maqueta elegida.
+
+La maqueta elegida está en `docs/maqueta/sesion.html`. Se abre con cualquier navegador; sus datos, música y dibujos son de ejemplo.
