@@ -20,7 +20,7 @@ Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 | T10 | Empezar, terminar y recuperar la sesión | Hecha |
 | T11 | Sesión completa dentro de la APK | Hecha |
 | T12 | Instalar y actualizar | Hecha |
-| T19 | Fondo de la app | Pendiente |
+| T19 | Fondo de la app | Hecha |
 | F3 | Pruebas manuales de la fase 3 | Pendiente |
 | T13 | Preparar una sesión | Pendiente |
 | T14 | Grupos de sesiones | Pendiente |

@@ -56,7 +56,7 @@ Se han tomado para poder avanzar. Cualquiera se puede cambiar antes de empezar s
 | Decisión | Tarea |
 |---|---|
 | Los temas son los seis de Ogaspendio, más «Automático» | T07 |
-| El fondo tiene una versión para cada tema. Si la licencia de la imagen original no permite publicarla, se dibuja una propia del mismo estilo | T19 |
+| El fondo es la imagen original (Android la publica con licencia Apache 2.0), con una versión para cada tema. Con el cronómetro parado, las cifras van directamente sobre él; en marcha, la banda tiene color propio para distinguirlo de lejos | T19 |
 | Un músculo secundario cuenta media serie; la semana empieza el lunes | T15 |
 | El descanso es uno por ejercicio, no por serie | T09 |
 | El histórico se conserva entero | T04 |

@@ -10,7 +10,7 @@ RULES = [('ruta del servidor', re.compile(r'(?:/home/[\w.-]+|/mnt/[\w.-]+|~/\.ss
 IP = re.compile(r'(?<![\w.-])(?:\d{1,3}\.){3}\d{1,3}(?![\w.-]|\.\d)')
 # Las que no dicen nada de ningún equipo: la propia máquina, el móvil emulado, los rangos reservados para ejemplos y los extremos de los rangos privados.
 HARMLESS = re.compile(r'^(?:127\.|0\.0\.0\.0$|255\.|10\.0\.2\.2$|192\.0\.2\.|198\.51\.100\.|203\.0\.113\.|1\.1\.1\.1$|(?:10|172\.\d+|192\.168|100\.\d+)(?:\.\d+)*\.0$)')
-SKIP = re.compile(r'package-lock\.json$|\.(?:png|jpg|jar|woff2?|svg)$')
+SKIP = re.compile(r'package-lock\.json$|\.(?:png|jpg|webp|jar|woff2?|svg)$')
 
 
 def problems(files):

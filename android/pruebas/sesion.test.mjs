@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { after, before, test } from 'node:test';
-import { adb, airplane, APP, helper, home, kill, online, open, photo, pixel, reset, screen, sh, shade, sleep, touch, unlock, until, web } from './movil.mjs';
+import { themeOf } from '../../shared/src/themes.js';
+import { adb, airplane, alike, APP, helper, home, kill, online, open, photo, pixels, reset, screen, sh, shade, sleep, touch, unlock, until, web } from './movil.mjs';
 import { createServer, type } from './servidor.mjs';
 import { inApp, inNotice, near } from './tiempo.mjs';
 
@@ -61,9 +62,10 @@ test('T11-C4 · «Atrás» cierra la ficha, no la aplicación, y nunca pierde lo
 });
 
 test('detrás de las barras del móvil hay el color de la aplicación, no una franja oscura', async () => {
-  const app = await fresh(), color = (k) => app.eval(`getComputedStyle(document.documentElement).getPropertyValue('--${k}').trim()`), both = (what, top, bottom) => until(what, async () => { const now = [pixel(4, 60), pixel(4, -8)], want = [await color(top), bottom ?? await color('surface')]; return now.join() === want.join() || Promise.reject(new Error(`${now} y no ${want}`)); });
-  await app.tap('Ajustes'); for (const t of ['Coral', 'Bosque']) { await app.tap(t); await both(t, 'bg'); } await app.tap('Menta'); await app.tap('Sesión');
-  await begin(app, ['Dominadas']); await both('en la sesión, la música va en negro', 'raised', '#000000'); await app.eval('window.saltos = 0; addEventListener("resize", () => saltos++)'); await app.tap('Iniciar'); await both('con el cronómetro en marcha', 'accent', '#000000'); assert.equal(await app.eval('saltos'), 0, 'la interfaz no se mueve al cambiar de color'); photo('33-barras'); app.close();
+  const app = await fresh(), color = (k) => app.eval(`getComputedStyle(document.documentElement).getPropertyValue('--${k}').trim()`), sky = async () => themeOf(await app.eval('document.documentElement.dataset.theme'), true).art[2];
+  const both = (what, top, bottom) => until(what, async () => { const now = pixels([4, 60], [4, -8]), want = [top ? await color(top) : await sky(), bottom ?? await color('surface')]; return now.every((c, i) => alike(c, want[i])) || Promise.reject(new Error(`${now} y no ${want}`)); });
+  await app.tap('Ajustes'); for (const t of ['Coral', 'Bosque']) { await app.tap(t); await both(t); } await app.tap('Menta'); await app.tap('Sesión');
+  await begin(app, ['Dominadas']); await both('en la sesión, la música va en negro', null, '#000000'); await app.eval('window.saltos = 0; addEventListener("resize", () => saltos++)'); await app.tap('Iniciar'); await both('con el cronómetro en marcha', 'accent', '#000000'); assert.equal(await app.eval('saltos'), 0, 'la interfaz no se mueve al cambiar de color'); photo('33-barras'); app.close();
 });
 
 test('T11-C5 · sin nada sonando, la barra de música lo dice y ofrece abrir Spotify', async () => {

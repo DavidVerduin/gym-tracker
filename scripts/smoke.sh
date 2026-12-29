@@ -32,7 +32,8 @@ docker exec "$GYM_NAME" sh -c 'touch /app/x' 2>/dev/null && fallo "se puede escr
 grep -q "GYM_PORT:-4600" docker-compose.yml || fallo "el puerto por defecto no es 4600"
 
 prueba T06-C4 ni el repositorio ni la imagen llevan fotos de la base externa
-found=$(git ls-files | grep -iE '\.(jpe?g|webp|gif|avif|heic)$' || true)$(docker exec "$GYM_NAME" sh -c "find /app /data /copias /home /srv /opt -iregex '.*\.\(jpe?g\|webp\|gif\|avif\|heic\)' -not -path '*/node_modules/*' 2>/dev/null" || true)
+# Las únicas imágenes son las del fondo de la aplicación, con su licencia al lado.
+found=$(git ls-files | grep -v '^frontend/public/fondo/' | grep -iE '\.(jpe?g|webp|gif|avif|heic)$' || true)$(docker exec "$GYM_NAME" sh -c "find /app /data /copias /home /srv /opt -iregex '.*\.\(jpe?g\|webp\|gif\|avif\|heic\)' -not -path '*/node_modules/*' -not -path '*/fondo/*' 2>/dev/null" || true)
 [ -z "$found" ] || fallo "hay fotos: $found"
 [ -z "$(docker exec "$GYM_NAME" sh -c 'ls -A /data/catalogo 2>/dev/null' || true)" ] || fallo "la imagen trae el catálogo de fotos"
 
