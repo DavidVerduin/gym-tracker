@@ -56,7 +56,7 @@ test('T09-C5 · una plancha pide segundos, y una dominada no obliga a poner peso
 test('T09-C6 · el histórico enseña las últimas sesiones de ese ejercicio, de la más nueva a la más antigua', async ({ page }, info) => {
   await page.goto('/'); const day = (d: number) => new Date(2026, 4, d, 19).getTime(); for (const [id, d, plan] of [['ses-old', 4, '55000:10:;55000:9:'], ['ses-new', 18, '60000:10:;60000:8:;62500:6:'], ['ses-mid', 11, '57500:10:']] as const) await begin(page, [[BENCH, plan, 9], ['c-plank', '::30', 1]], { id, start: day(d), end: day(d) + 3_600_000 });
   await begin(page, [[BENCH, '62500:8:', 1], ['c-pullups', ':8:']]); await open(page, 'Press de banca'); await expect(sheet(page)).toContainText('Última vez: 60 kg × 10, 8 · 62,5 kg × 6'); await sheet(page).getByRole('button', { name: 'Histórico' }).click();
-  expect((await sheet(page).getByRole('list', { name: 'Últimas sesiones' }).getByRole('listitem').allTextContents()).map((t) => t.trim())).toEqual(['18 may60 kg × 10, 8 · 62,5 kg × 6', '11 may57,5 kg × 10', '4 may55 kg × 10, 9']); await shot(page, info, '63-historico');
+  await expect(sheet(page).getByRole('list', { name: 'Últimas sesiones' }).getByRole('listitem')).toHaveText(['18 may60 kg × 10, 8 · 62,5 kg × 6', '11 may57,5 kg × 10', '4 may55 kg × 10, 9']); await shot(page, info, '63-historico');
   await sheet(page).getByRole('button', { name: 'Cerrar' }).click(); await open(page, 'Dominadas'); await expect(sheet(page)).toContainText('Es la primera vez que lo haces');
 });
 
