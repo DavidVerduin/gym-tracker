@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { after, test } from 'node:test';
-import { APP, open, photo, reset, screen, sh, sleep, until } from './movil.mjs';
+import { after, before, test } from 'node:test';
+import { APP, helper, open, photo, reset, screen, sh, sleep, until } from './movil.mjs';
 
-after(() => sh('am force-stop com.android.camera2'));
+before(helper); after(() => sh('am force-stop com.android.camera2'));
 
 test('la foto de un ejercicio propio se hace con la cámara del móvil', async () => {
   reset(); sh('pm grant com.android.camera2 android.permission.CAMERA'); let app = await open(); await app.tap('Preparar'); await app.tap('Busca entre'); await app.see('741 ejercicios'); await app.tap('Nuevo ejercicio'); await app.see('Hacer foto');

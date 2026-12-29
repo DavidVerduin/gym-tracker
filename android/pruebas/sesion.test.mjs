@@ -52,7 +52,7 @@ test('T11-C3 · una sesión entera en modo avión, con imágenes y saliendo a ot
 });
 
 test('T11-C4 · «Atrás» cierra la ficha, no la aplicación, y nunca pierde lo apuntado', async () => {
-  let app = await fresh(); await begin(app, ['Dominadas', 'Plancha']); const closed = async (what) => { await back(); await until(what, async () => (await dialogs(app)) === 0); assert.ok(inFront(), what); };
+  let app = await fresh(); await begin(app, ['Dominadas', 'Plancha']); const closed = async (what) => { await until(`se abre ${what}`, async () => (await dialogs(app)) > 0); await back(); await until(what, async () => (await dialogs(app)) === 0); assert.ok(inFront(), what); };
   await app.tap('Dominadas'); await app.tap('Más repeticiones'); await app.tap('Marcar todas hechas'); await app.see('Todas hechas'); await closed('la ficha'); assert.match(await card(app, 'Dominadas'), /3 de 3 series\s+11 repeticiones/); await app.tap('Dominadas'); await app.tap('Histórico'); await closed('el histórico');
   await app.tap('Añadir ejercicio'); await closed('el buscador'); await app.tap('Añadir ejercicio'); await app.tap('Nuevo ejercicio'); await until('sale el teclado', keyboard); await back(); await until('primero se va el teclado', () => !keyboard()); assert.equal(await dialogs(app), 2); await back(); await until('solo se cierra el formulario', async () => (await dialogs(app)) === 1); await closed('y después el buscador');
   await app.tap('Cómo se activa'); await closed('la guía de la música'); await app.tap('Preparar'); await app.tap('Busca entre'); await app.see('741 ejercicios'); await app.tap('Crunch abdominal'); await closed('el detalle'); await back(); await app.see('Busca entre'); await back(); assert.match(await card(app, 'Dominadas'), /3 de 3/);
@@ -63,7 +63,7 @@ test('T11-C4 · «Atrás» cierra la ficha, no la aplicación, y nunca pierde lo
 test('detrás de las barras del móvil hay el color de la aplicación, no una franja oscura', async () => {
   const app = await fresh(), color = (k) => app.eval(`getComputedStyle(document.documentElement).getPropertyValue('--${k}').trim()`), both = (what, top, bottom) => until(what, async () => { const now = [pixel(4, 60), pixel(4, -8)], want = [await color(top), bottom ?? await color('surface')]; return now.join() === want.join() || Promise.reject(new Error(`${now} y no ${want}`)); });
   await app.tap('Ajustes'); for (const t of ['Coral', 'Bosque']) { await app.tap(t); await both(t, 'bg'); } await app.tap('Menta'); await app.tap('Sesión');
-  await begin(app, ['Dominadas']); await both('en la sesión, la música va en negro', 'raised', '#000000'); await app.tap('Iniciar'); await both('con el cronómetro en marcha', 'accent', '#000000'); photo('33-barras'); app.close();
+  await begin(app, ['Dominadas']); await both('en la sesión, la música va en negro', 'raised', '#000000'); await app.eval('window.saltos = 0; addEventListener("resize", () => saltos++)'); await app.tap('Iniciar'); await both('con el cronómetro en marcha', 'accent', '#000000'); assert.equal(await app.eval('saltos'), 0, 'la interfaz no se mueve al cambiar de color'); photo('33-barras'); app.close();
 });
 
 test('T11-C5 · sin nada sonando, la barra de música lo dice y ofrece abrir Spotify', async () => {

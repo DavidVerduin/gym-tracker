@@ -40,7 +40,7 @@ test('T02-C3 · si Android cierra la aplicación, al volver el tiempo es el corr
 test('T02-C5 · sin permiso de notificaciones lo explica y el cronómetro sigue funcionando', async () => {
   reset(); const app = await open(); await app.tap('Iniciar');
   await touch(/^(No permitir|Don.t allow)$/i); await app.see('el tiempo solo se ve aquí dentro'); photo('04-sin-permiso');
-  const a = await inApp(app); await sleep(3000); near((await inApp(app)) - a, 3, 1.5, 'dentro'); await app.tap('Pausa'); await app.see('Seguir'); await app.tap('Reiniciar'); assert.equal(await inApp(app), 0);
+  const a = await inApp(app); await sleep(3000); near((await inApp(app)) - a, 3, 1.5, 'dentro'); await app.tap('Pausa'); await app.see('Seguir'); await app.tap('Reiniciar'); await until('a cero', async () => (await inApp(app)) === 0);
   assert.equal(sh(`dumpsys notification --noredact | grep -c "pkg=${APP} " || true`), '0');
   await app.tap('Iniciar'); await app.tap('Permitir'); await touch(/^(Permitir|Allow)$/i); await until('el aviso desaparece', async () => !/aquí dentro/.test(await app.text())); await shade(true); await inNotice(); app.close();
 });

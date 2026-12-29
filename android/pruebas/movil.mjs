@@ -10,11 +10,13 @@ export const adb = (...a) => run(a);
 export const sh = (cmd) => run(['shell', cmd]).replaceAll('\r', '').trim();
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+let failed = 0;
 /** Repite `fn` hasta que devuelva algo. Con lo último que ha pasado en el mensaje si no lo consigue. */
 export async function until(what, fn, ms = 20_000, every = 250) {
   let last;
   for (const end = Date.now() + ms; Date.now() < end; await sleep(every)) { try { const r = await fn(); if (r) return r; last = r; } catch (e) { last = e.message; } }
-  throw new Error(`no se cumple: ${what}. Lo último: ${JSON.stringify(last)}`);
+  const name = `fallo-${++failed}`; try { photo(name); } catch { /* sin móvil no hay captura */ }
+  throw new Error(`no se cumple: ${what}. Lo último: ${JSON.stringify(last)}. Captura: ${name}`);
 }
 
 export const apk = (code) => `test-results/apk/gym-debug-${code}.apk`;
@@ -60,9 +62,11 @@ export async function web() {
     see: (what) => until(`se ve «${what}»`, async () => { const t = await page.text(); return typeof what === 'string' ? t.includes(what) : what.test(t); }),
     /** Toca un botón, enlace o casilla por su nombre accesible, como un dedo: falla si algo lo tapa. */
     async tap(name) {
-      const at = await until(`se puede tocar «${name}»`, () => page.eval(`(() => { const w = ${JSON.stringify(name)}, l = [...document.querySelectorAll('button,a,input,label:has(input[type=file],input[type=checkbox],input[type=radio]),[role=button],[role=radio]')].filter((e) => e.getClientRects().length && !e.disabled);
+      const where = () => page.eval(`(() => { const w = ${JSON.stringify(name)}, l = [...document.querySelectorAll('button,a,input,label:has(input[type=file],input[type=checkbox],input[type=radio]),[role=button],[role=radio]')].filter((e) => e.getClientRects().length && !e.disabled);
         const e = l.find((e) => (e.getAttribute('aria-label') ?? e.innerText ?? '').trim() === w) ?? l.find((e) => (e.getAttribute('aria-label') ?? e.innerText ?? '').includes(w)); if (!e) return null;
-        e.scrollIntoView({ block: 'nearest' }); const b = e.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, top = document.elementFromPoint(x, y); return top && (e.contains(top) || top.contains(e)) ? { x, y } : null; })()`));
+        e.scrollIntoView({ block: 'nearest' }); const b = e.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, top = document.elementFromPoint(x, y); return top && (e.contains(top) || top.contains(e)) ? { x, y } : null; })()`);
+      // Quieto: nada más abrir, la interfaz aún se está colocando entre las barras del móvil y el dedo caería en otro sitio.
+      const at = await until(`se puede tocar «${name}»`, async () => { const a = await where(); if (!a) return null; await sleep(120); const b = await where(); return b && a.x === b.x && a.y === b.y ? b : null; });
       await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] }); await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       await sleep(80);
     },
@@ -80,9 +84,9 @@ export function screen() {
   return JSON.parse(json);
 }
 export const helper = () => adb('install', '-r', 'test-results/apk/ayudante.apk');
-/** Toca algo de fuera de la aplicación: un botón de una notificación, un aviso del sistema… Sin mirar mayúsculas: según el móvil, Android las cambia. */
+/** Toca algo de fuera de la aplicación, aunque ella tenga un botón que se llame igual: un botón de una notificación, un aviso del sistema… Sin mirar mayúsculas: según el móvil, Android las cambia. */
 export async function touch(text) {
-  const at = await until(`se lee «${text}»`, () => screen().find((n) => (typeof text === 'string' ? n.text.toLowerCase() === text.toLowerCase() : text.test(n.text))));
+  const at = await until(`se lee «${text}»`, () => screen().find((n) => n.from !== APP && (typeof text === 'string' ? n.text.toLowerCase() === text.toLowerCase() : text.test(n.text))));
   sh(`input tap ${at.x} ${at.y}`); await sleep(400);
 }
 export const shade = (on) => { sh(`cmd statusbar ${on ? 'expand-notifications' : 'collapse'}`); return sleep(700); };
