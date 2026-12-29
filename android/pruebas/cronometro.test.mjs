@@ -1,18 +1,9 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { APP, helper, home, kill, lock, open, photo, reset, screen, seconds, sh, shade, sleep, touch, unlock, until, web } from './movil.mjs';
+import { APP, helper, home, kill, lock, open, photo, reset, sh, shade, sleep, touch, unlock, until, web } from './movil.mjs';
+import { inApp, inNotice, near } from './tiempo.mjs';
 
 const allow = (yes) => sh(`pm ${yes ? 'grant' : 'revoke'} ${APP} android.permission.POST_NOTIFICATIONS`);
-const inApp = async (app) => seconds(await app.eval('document.querySelector("[role=timer]").getAttribute("aria-label")'));
-/** El tiempo que se lee en la notificación. */
-const inNotice = () => until('se lee el tiempo en la notificación', () => {
-  const l = screen().filter((n) => n.from === 'com.android.systemui' || n.from === APP), i = l.findIndex((n) => /^Cronómetro en marcha$|· en pausa$/.test(n.text));
-  if (i < 0) return null;
-  const paused = /^([\d:]+) · en pausa$/.exec(l[i].text)?.[1], t = paused ?? l.slice(Math.max(0, i - 6), i + 7).find((n) => /^(\d+:)?\d\d:\d\d$/.test(n.text))?.text;
-  return t ? { at: seconds(t), running: !paused, read: Date.now() } : null; // leer la pantalla tarda: se cuenta desde que se ha leído
-});
-const near = (a, b, margin, what) => assert.ok(Math.abs(a - b) <= margin, `${what}: ${a} s y ${b} s`);
-
 before(() => { helper(); });
 after(async () => { await shade(false); await unlock(); });
 
@@ -49,7 +40,7 @@ test('T02-C3 · si Android cierra la aplicación, al volver el tiempo es el corr
 test('T02-C5 · sin permiso de notificaciones lo explica y el cronómetro sigue funcionando', async () => {
   reset(); const app = await open(); await app.tap('Iniciar');
   await touch(/^(No permitir|Don.t allow)$/i); await app.see('el tiempo solo se ve aquí dentro'); photo('04-sin-permiso');
-  const a = await inApp(app); await sleep(3000); near((await inApp(app)) - a, 3, 1.5, 'dentro'); await app.tap('Pausa'); await app.see('Seguir'); await app.tap('Reiniciar'); assert.equal(await inApp(app), 0);
+  const a = await inApp(app); await sleep(3000); near((await inApp(app)) - a, 3, 1.5, 'dentro'); await app.tap('Pausa'); await app.see('Seguir'); await app.tap('Reiniciar'); await until('a cero', async () => (await inApp(app)) === 0);
   assert.equal(sh(`dumpsys notification --noredact | grep -c "pkg=${APP} " || true`), '0');
   await app.tap('Iniciar'); await app.tap('Permitir'); await touch(/^(Permitir|Allow)$/i); await until('el aviso desaparece', async () => !/aquí dentro/.test(await app.text())); await shade(true); await inNotice(); app.close();
 });

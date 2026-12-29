@@ -52,7 +52,7 @@ export class Data {
     }
     void this.scheduler.now();
   }
-  async run(changes: Change[]) { const r = await this.engine!.run(changes); this.sync(); return r; }
+  async run(changes: Change[]) { await this.open(); const r = await this.engine!.run(changes); this.sync(); return r; }
   async undo(group: string) { const r = await this.engine!.undoGroup(group); this.sync(); if (r.clash.length) throw new Error('No se puede deshacer: ha cambiado después'); }
   problems() { return this.engine!.problems(); }
   dismiss(group: string) { return this.engine!.dismiss(group); }

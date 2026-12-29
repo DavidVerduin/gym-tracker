@@ -5,6 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 type="${1:?debug o release}" code="${2:?código}" name="${3:-desarrollo}"
 [ -f frontend/dist/frontend/browser/index.html ] || { echo "falta construir la interfaz: npm run build en frontend"; exit 1; }
+new=$(find frontend/src shared/src -type f -newer frontend/dist/frontend/browser/index.html | head -1)
+[ -z "$new" ] || { echo "la interfaz construida es anterior a $new: npm run build en frontend"; exit 1; }
 (cd frontend && npx cap sync android >/dev/null)
 (cd android && ./gradlew -q --console=plain ":app:assemble${type^}" -PversionCode="$code" -PversionName="$name")
 mkdir -p test-results/apk

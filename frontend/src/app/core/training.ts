@@ -46,6 +46,7 @@ export class Training {
   act(build: () => Change[], text?: string | (() => string)) { const r = this.last.then(() => this.save(build, text)); this.last = r; return r; }
   private async save(build: () => Change[], say?: string | (() => string)) {
     try {
+      await this.data.open(); // un toque nada más abrir espera a saber qué hay guardado
       const text = typeof say === 'function' ? say() : say, r = await this.data.run(build()); if (!r) return null;
       if (text) this.toast.show(text, false, { name: 'Deshacer', run: () => void this.toast.try(() => this.data.undo(r.group)) });
       return r;
