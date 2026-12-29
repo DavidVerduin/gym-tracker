@@ -9,6 +9,7 @@ class MainActivity : BridgeActivity() {
         registerPlugin(TimerPlugin::class.java)
         registerPlugin(MusicPlugin::class.java)
         registerPlugin(ScreenPlugin::class.java)
+        registerPlugin(VersionPlugin::class.java)
         super.onCreate(savedInstanceState)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) { override fun handleOnBackPressed() = back() })
     }

@@ -65,6 +65,7 @@ No se puede instalar Spotify en el CI.
 Solo puede hacerlo el dueño de la cuenta.
 
 1. En la consola de Tailscale, apartado DNS, activa «HTTPS Certificates».
+2. En el servidor, sigue el punto «HTTPS» del `README.md`.
 
 - **Bien si:** La dirección de la app abre con candado. Sirve también para Ogaspendio.
 - **Si falla:** La app sigue funcionando sin sincronizar hasta que esté activo.
@@ -162,7 +163,7 @@ Confirma en tu móvil lo que ya prueba el emulador.
 
 Requiere tu cuenta de Google, con verificación en dos pasos y un perfil de pagos.
 
-1. Crea la cuenta gratuita de distribución limitada siguiendo la guía de la wiki.
+1. Crea la cuenta gratuita de distribución limitada: la página «instalar» de la wiki dice qué pide y enlaza la guía de Google.
 2. Autoriza tu móvil.
 
 - **Bien si:** La APK se instala sin avisos de desarrollador sin verificar.

@@ -10,7 +10,7 @@ Entorno: WIKI_URL (def. http://localhost:4200), WIKI_API_TOKEN (def. se lee del 
 import json, os, re, subprocess, sys, urllib.error, urllib.request
 
 REPO, SLUG = 'DavidVerduin/gym-tracker', 'gym-tracker'
-PAGES = [('explicacion', 'wiki/explicacion.md', 'public'), ('tecnica', 'wiki/tecnica.md', 'public'),
+PAGES = [('explicacion', 'wiki/explicacion.md', 'public'), ('tecnica', 'wiki/tecnica.md', 'public'), ('instalar', 'wiki/instalar.md', 'public'),
          *((n, f'docs/{n}.md', 'private') for n in ('plan', 'requisitos', 'condiciones', 'pruebas-manuales', 'progreso'))]
 
 

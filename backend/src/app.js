@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
-import { PROTOCOL } from '../../shared/src/version.js';
+import { OLDEST, PROTOCOL } from '../../shared/src/version.js';
 import { createAuth } from './auth.js';
 import { fail } from './lib/util.js';
 import { createPhotos } from './photos.js';
@@ -34,6 +34,8 @@ export function createApp({ db, config, log = console, now, oldest }) {
   app.use((req, res, next) => (heavy(req) ? auth.requireUser(req, res, () => large(req, res, next)) : small(req, res, next)));
   app.use((req, _res, next) => { if (!req.body || typeof req.body !== 'object') req.body = {}; next(); });
   app.get('/api/health', (_req, res) => { db.get('SELECT 1'); res.json({ status: 'ok', protocol: PROTOCOL }); });
+  // Sin cuenta a propósito: quien tiene que actualizar puede no poder entrar. No dice nada que no esté en GitHub.
+  app.get('/api/version', (_req, res) => res.json({ protocol: PROTOCOL, oldest: oldest ?? OLDEST, apk: config.apk || null }));
   app.use('/api/auth', auth.router);
   app.use('/api', auth.requireUser, createSync({ db, now, oldest }), createPhotos({ db, config, now }));
   app.use('/api', () => fail(404, 'No existe'));

@@ -3,11 +3,12 @@ import { recent, type Session } from '@shared/src/training.js';
 import { ago } from '@shared/src/when.js';
 import { Training } from '../core/training';
 import { Icon } from './icon';
+import { NewVersion } from './new-version';
 
 /** Sin sesión en marcha: empezar una, repitiendo alguna de las últimas o desde cero. */
 @Component({
-  selector: 'ui-start', imports: [Icon], changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<h1>¿Qué toca hoy?</h1>
+  selector: 'ui-start', imports: [Icon, NewVersion], changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<new-version/><h1>¿Qué toca hoy?</h1>
     @if (again().length) { <section aria-labelledby="again"><h2 id="again">Repetir</h2>@for (s of again(); track s.id) { <button type="button" class="panel row" (click)="t.repeat(s)"><ui-icon name="play"/><span><b>{{ s.name }}</b><small>{{ about(s) }}</small></span><ui-icon name="go"/></button> }</section> }
     @else { <p class="muted">Empieza una sesión y añade los ejercicios que vayas a hacer. La próxima vez podrás repetirla con un toque.</p> }
     <button type="button" class="btn" [class.primary]="!again().length" (click)="t.start()"><ui-icon name="plus"/>Empezar una sesión vacía</button>`,
