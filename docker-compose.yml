@@ -1,0 +1,25 @@
+# Arranque sin configuración: `docker compose up` (puerto 4600).
+# El CI publica la imagen en GHCR en cada push a main y Watchtower (de media-server) la actualiza.
+# GYM_IMAGE permite fijar otra imagen (p. ej. `gym-tracker:dev`, construida en local desde una rama).
+services:
+  gym-tracker:
+    image: ${GYM_IMAGE:-ghcr.io/davidverduin/gym-tracker:latest}
+    build: .
+    container_name: ${GYM_NAME:-gym-tracker}
+    ports: ["0.0.0.0:${GYM_PORT:-4600}:4600"] # solo IPv4: en IPv6 no hay router que lo tape
+    environment:
+      - TRUST_PROXY=${GYM_TRUST_PROXY:-}
+      - TZ=${TZ:-Europe/Madrid}
+    volumes: ["data:/data"]
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    pids_limit: 100
+    logging: {driver: json-file, options: {max-size: 10m, max-file: "3"}}
+
+volumes:
+  data:
+    name: ${GYM_VOLUME:-gym-tracker-data}

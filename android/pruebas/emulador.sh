@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Crea y arranca el móvil emulado, sin pantalla, y espera a que se pueda usar.
+set -euo pipefail
+image="system-images;android-36;default;x86_64"
+export ANDROID_AVD_HOME="${ANDROID_AVD_HOME:-$HOME/.android/avd}"
+mkdir -p "$ANDROID_AVD_HOME"
+echo no | avdmanager create avd -n gym -k "$image" -d pixel_6 --force >/dev/null
+nohup emulator -avd gym -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect -memory 2048 -cores 2 >"${TMPDIR:-/tmp}/emulador.log" 2>&1 &
+adb wait-for-device
+for _ in $(seq 240); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 1; done
+[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] || { echo "el móvil emulado no arranca"; tail -30 "${TMPDIR:-/tmp}/emulador.log"; exit 1; }
+for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global "$s" 0; done
+adb shell settings put system screen_off_timeout 1800000
+adb shell input keyevent 82
+echo "móvil emulado en marcha: Android $(adb shell getprop ro.build.version.release | tr -d '\r')"

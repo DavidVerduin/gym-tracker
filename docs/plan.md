@@ -1,6 +1,6 @@
 # Plan de Gym Tracker
 
-Aplicación propia para entrenar en el gimnasio sin salir de ella: cronómetro, ejercicios y música en una pantalla. Estado: **propuesto el 2026-12-29, pendiente de aprobación**. «Gym Tracker» es un nombre provisional.
+Aplicación propia para entrenar en el gimnasio sin salir de ella: cronómetro, ejercicios y música en una pantalla. Estado: **aprobado el 2026-12-29**. «Gym Tracker» es un nombre provisional.
 
 - Qué se pide y de dónde sale cada cosa: `requisitos.md`.
 - Cuándo se da algo por hecho: `condiciones.md`. Lo que se comprueba a mano: `pruebas-manuales.md`.
@@ -131,7 +131,9 @@ En cada PR el CI ejecuta las pruebas de reglas, de servidor, de navegador (móvi
 - Cobertura mínima: 90 %, y 95 % en `shared/`, como en Ogaspendio.
 - Una condición que solo se pueda comprobar a mano pasa a automática en cuanto haya forma de hacerlo.
 
-**Fusión:** cada PR se abre en borrador y lo fusiona el propietario, según la norma del ecosistema, salvo que autorice aquí la fusión automática con el CI en verde.
+**Fusión:** cada PR se fusiona solo cuando el CI está en verde. Lo autorizó el propietario el 2026-12-29 para este repositorio.
+
+**Pruebas manuales:** el propietario ha pedido dejarlas para el final. Por eso una fase empieza aunque falten las manuales de la anterior; hasta que se hagan, ninguna se da por cumplida.
 
 **Wiki:** proyecto `gym-tracker`, con estos documentos y una entrada de historial por cada PR fusionado.
 
@@ -141,7 +143,7 @@ En cada PR el CI ejecuta las pruebas de reglas, de servidor, de navegador (móvi
 | Google [extiende en 2027](https://developer.android.com/developer-verification) la verificación de desarrolladores a las apps instaladas fuera de la tienda | [Cuenta gratuita de distribución limitada](https://developer.android.com/developer-verification/guides/limited-distribution), hasta 50 dispositivos y sin documento de identidad (M3.7). Si no, el modo avanzado de Android o la instalación por cable |
 | Android restringe el permiso de la música en apps de fuera de la tienda | Se comprueba en la fase 1, con guía paso a paso. Si no se puede, queda un botón que abre Spotify |
 | El ahorro de batería de algunas marcas cierra apps | El tiempo no depende de que la app siga viva. Se comprueba en M1.2 |
-| Perder la clave de firma obligaría a desinstalar para actualizar | Copia en poder del propietario desde la T01 |
+| Perder la clave de firma obligaría a desinstalar para actualizar | Está en el servidor, fuera del repositorio, y como secreto de GitHub. El propietario debe guardar otra copia |
 | Sin Tailscale activo no se sincroniza | Lo pendiente se queda en el móvil y el contador lo enseña siempre |
 | La sincronización es la parte más delicada | Se parte de un motor ya probado y va antes que las pantallas |
 | La repetición máxima y los objetivos de series son estimaciones | La app lo dice, enseña de dónde salen y deja cambiarlos |

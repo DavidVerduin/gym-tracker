@@ -2,11 +2,11 @@
 
 Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 
-**Ahora:** plan propuesto, a la espera de aprobación. Lo siguiente es la T01.
+**Ahora:** plan aprobado el 2026-12-29. Los PR se fusionan solos con el CI en verde y las pruebas manuales se dejan para el final.
 
 | Tarea | Qué | Estado |
 |---|---|---|
-| T01 | Base: web, servidor, APK y CI | Pendiente |
+| T01 | Base: web, servidor, APK y CI | Hecha |
 | T02 | Cronómetro que sigue fuera de la app | Pendiente |
 | T03 | Control de la música desde la app | Pendiente |
 | F1 | Pruebas manuales de la fase 1 | Pendiente |
@@ -33,7 +33,7 @@ Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 En ese orden. T02 y T03 se pueden hacer a la vez.
 
 ## Pendiente del propietario
-- Aprobar el plan, y decir si los PR se fusionan solos con el CI en verde.
-- Revisar los requisitos marcados como «propuesto» y las decisiones por defecto de `requisitos.md`.
-- Antes de la fase 2: activar «HTTPS Certificates» en Tailscale (M2.1).
-- Antes de terminar la fase 3: crear la cuenta de distribución limitada de Google (M3.7).
+- Las pruebas manuales de cada fase: issues #19 a #23.
+- Guardar fuera del servidor una copia de la clave de firma de la APK. Sin ella no se podría actualizar la app sin desinstalarla.
+- Activar «HTTPS Certificates» en Tailscale (M2.1).
+- Crear la cuenta de distribución limitada de Google (M3.7).
