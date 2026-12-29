@@ -64,3 +64,26 @@ export async function web() {
   await until('la interfaz ha cargado', () => page.eval('document.readyState === "complete" && document.querySelector("app-root")?.innerText.length > 0'));
   return page;
 }
+
+const HELPER = 'io.github.davidverduin.gymtracker.ayudante';
+/** Lo que se lee en toda la pantalla, no solo en la aplicación: [{ text, from, x, y }]. */
+export function screen() {
+  const out = sh(`am instrument -w ${HELPER}/ayudante.Screen`), json = /INSTRUMENTATION_RESULT: screen=(.*)/.exec(out)?.[1];
+  if (!json) throw new Error(`no se puede leer la pantalla: ${out.slice(0, 400)}`);
+  return JSON.parse(json);
+}
+export const helper = () => adb('install', '-r', 'test-results/apk/ayudante.apk');
+/** Toca algo de fuera de la aplicación: un botón de una notificación, un aviso del sistema… Sin mirar mayúsculas: según el móvil, Android las cambia. */
+export async function touch(text) {
+  const at = await until(`se lee «${text}»`, () => screen().find((n) => (typeof text === 'string' ? n.text.toLowerCase() === text.toLowerCase() : text.test(n.text))));
+  sh(`input tap ${at.x} ${at.y}`); await sleep(400);
+}
+export const shade = (on) => { sh(`cmd statusbar ${on ? 'expand-notifications' : 'collapse'}`); return sleep(700); };
+export const home = () => { sh('input keyevent KEYCODE_HOME'); return sleep(500); };
+/** Apaga la pantalla y la vuelve a encender: queda en la pantalla de bloqueo. */
+export async function lock() { sh('input keyevent KEYCODE_SLEEP'); await sleep(1500); sh('input keyevent KEYCODE_WAKEUP'); await sleep(1200); }
+export const unlock = () => { sh('wm dismiss-keyguard'); return sleep(700); };
+/** El sistema cierra la aplicación sin avisarla, como cuando le falta memoria. */
+export async function kill() { sh(`run-as ${APP} kill -9 ${pid()}`); await until('la aplicación se ha cerrado', () => !pid()); }
+/** «1:02:03» o «12:34» en segundos. */
+export const seconds = (t) => t.split(':').reduce((a, x) => a * 60 + Number(x), 0);

@@ -2,11 +2,11 @@
 """Comprueba que cada condición automática de una tarea terminada tiene un test que la nombra, y que ningún test nombra una condición que no existe.
 
 Terminada es la que en docs/progreso.md pone «Hecha». Vale como test: el título de un `test(...)`, el nombre de un método `test_T01_C5_...`
-de Python y la línea `prueba T01-C1 ...` de un script. Una mención en un comentario no cuenta."""
+de Python, el de un `@Test` de Kotlin y la línea `prueba T01-C1 ...` de un script. Una mención en un comentario no cuenta."""
 import pathlib, re, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-TITLES = [(r'\.(?:test\.m?js|spec\.ts)$', r'\btest(?:\.\w+)?\(\s*([\'"`])(.*?)\1\s*,'), (r'test_\w+\.py$', r'()def (test_\w+)'), (r'\.sh$', r'()(?m:^\s*prueba (.*)$)')]
+TITLES = [(r'\.(?:test\.m?js|spec\.ts)$', r'\btest(?:\.\w+)?\(\s*([\'"`])(.*?)\1\s*,'), (r'Test\.kt$', r'@Test fun ()`([^`]*)`'), (r'test_\w+\.py$', r'()def (test_\w+)'), (r'\.sh$', r'()(?m:^\s*prueba (.*)$)')]
 ID = re.compile(r'(T\d\d)[-_](C\d+)')
 
 
