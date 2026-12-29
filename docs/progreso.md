@@ -26,7 +26,7 @@ Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 | T14 | Grupos de sesiones | Hecha |
 | T15 | Mapa muscular y aviso semanal | Hecha |
 | F4 | Pruebas manuales de la fase 4 | Pendiente |
-| T16 | Progreso por ejercicio | Pendiente |
+| T16 | Progreso por ejercicio | Hecha |
 | T17 | Metas | Pendiente |
 | T18 | Análisis de calidad | Pendiente |
 | F5 | Pruebas manuales de la fase 5 | Pendiente |

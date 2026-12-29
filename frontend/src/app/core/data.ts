@@ -40,7 +40,7 @@ export class Data {
       for (const e of ['online', 'offline', 'focus', 'pageshow']) addEventListener(e, () => this.sync());
       document.addEventListener('visibilitychange', () => { if (!document.hidden) this.sync(); });
       navigator.storage?.persist?.().catch(() => {}); // que el navegador no los borre para hacer sitio
-      await this.photos.start(); this.ready.set(true); this.sync();
+      await this.photos.start(); this.ready.set(true); this.sync(); setTimeout(() => void engine.pack().catch(() => {}), 8000); // si falla, la próxima vez abre más despacio y ya está
     })());
   }
   /** Sube y baja lo que haya, si hay cuenta. */

@@ -4,6 +4,7 @@
  */
 import { createClock, msOf } from '../src/hlc.js';
 import { applyOp, createOp, deleteOp, editOp, invert, isAlive, restoreOp, validateOp, view } from '../src/ops.js';
+import { pack, readAll, touch } from './block.js';
 import { openDb, req } from './db.js';
 
 /** @typedef {import('../src/ops.js').Op} Op */
@@ -14,7 +15,7 @@ import { openDb, req } from './db.js';
 /** @typedef {{ field: string, current: any, target: any, id: string }} Clash */
 /** @typedef {import('./db.js').Stores} Stores */
 
-const ALL = ['meta', 'recs', 'server', 'ops', 'queue'];
+const ALL = ['meta', 'recs', 'block', 'server', 'ops', 'queue'];
 const KEEP = 100;
 
 export const randomId = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(36).padStart(2, '0')).join('').slice(0, 24);
@@ -29,13 +30,15 @@ function upgrade(db, from) {
     ops.createIndex('group', 'group'); ops.createIndex('entityId', 'entityId'); ops.createIndex('stamp', 'stamp');
     db.createObjectStore('queue', { keyPath: 'n', autoIncrement: true });
   }
+  // Al subir de versión, una pestaña que siga con la anterior suelta la base: si no, cambiaría datos sin avisar a la copia.
+  if (from < 2) db.createObjectStore('block');
 }
 
 /**
  * @param {{ name: string, idb?: IDBFactory, now?: () => number, channel?: { postMessage: (m: any) => void, onmessage: ((e: any) => void) | null, close: () => void } | null }} o
  */
 export async function openEngine({ name, idb = indexedDB, now = () => Date.now(), channel = null }) {
-  const db = await openDb(idb, name, 1, upgrade);
+  const db = await openDb(idb, name, 2, upgrade);
   /** @type {Map<string, Rec>} */
   const mem = new Map();
   /** @type {Set<(ids: string[]) => void>} */
@@ -56,7 +59,7 @@ export async function openEngine({ name, idb = indexedDB, now = () => Date.now()
   /** Relee de la base lo que ha cambiado y avisa. Sin `ids`, todo. @param {string[] | null} ids */
   async function refresh(ids) {
     await db.tx(ALL, 'readonly', async (s) => {
-      if (!ids) { mem.clear(); for (const r of await req(s.recs.getAll())) mem.set(r.id, r); }
+      if (!ids) { const all = await readAll(s); mem.clear(); for (const [id, r] of all) mem.set(id, r); }
       else for (const id of ids) { const r = await req(s.recs.get(id)); if (r) mem.set(id, r); else mem.delete(id); }
       await readState(s);
     });
@@ -94,6 +97,7 @@ export async function openEngine({ name, idb = indexedDB, now = () => Date.now()
     });
     if (!ops.length) return null;
     for (const r of touched.values()) s.recs.put(r);
+    await touch(s, touched.keys());
     for (const op of ops) s.ops.put(entry(op, 'pending'));
     s.queue.add({ group, ops });
     await setMeta(s, 'last', ops[ops.length - 1].stamp);
@@ -205,6 +209,8 @@ export async function openEngine({ name, idb = indexedDB, now = () => Date.now()
     }),
     /** @returns {Promise<Queued[]>} */
     queue: () => db.tx(['queue'], 'readonly', (s) => req(s.queue.getAll())),
+    /** Prepara la próxima apertura para que sea rápida. Sin prisa: mejor cuando la aplicación ya se está usando. @param {number} [least] @param {number} [behind] */
+    pack: (least, behind) => pack(db, least, behind),
     /** Borra los datos de este dispositivo. */
     async destroy() { channel?.close(); db.close(); await req(idb.deleteDatabase(name)); },
     close() { channel?.close(); db.close(); },

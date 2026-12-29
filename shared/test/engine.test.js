@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { IDBFactory } from 'fake-indexeddb';
 import fc from 'fast-check';
+import { openDb, req } from '../client/db.js';
 import { openEngine, randomId } from '../client/engine.js';
 
 const M = { start: 1200, name: 'Empuje' };
@@ -74,7 +75,7 @@ test('propiedad: tras cualquier secuencia, deshacer todo vuelve al principio y r
 
 test('una pestaña con versión más nueva no se queda bloqueada', async () => {
   const idb = new IDBFactory(), e = await open(idb); await add(e);
-  await new Promise((ok, ko) => { const r = idb.open('x', 2); r.onsuccess = ok; r.onerror = ko; r.onblocked = () => ko(new Error('bloqueada')); }); await assert.rejects(add(e));
+  await new Promise((ok, ko) => { const r = idb.open('x', 3); r.onsuccess = ok; r.onerror = ko; r.onblocked = () => ko(new Error('bloqueada')); }); await assert.rejects(add(e));
   await assert.rejects(open(idb), { name: 'VersionError' });
 });
 test('sin canal ni identificador dado, cada dispositivo es distinto', () => { const l = new Set(Array.from({ length: 200 }, randomId)); assert.equal(l.size, 200); for (const x of l) assert.match(x, /^[0-9a-z]{24}$/); });
@@ -90,4 +91,23 @@ test('«set» crea, cambia o recupera según lo que haya', async () => {
 test('lo que no hace la persona a propósito se guarda y se envía, pero «Deshacer» no lo ve', async () => {
   const e = await open(), set = (/** @type {any} */ fields, /** @type {any} */ o) => e.run([{ do: 'set', entity: 'prefs', id: 'preferencias', fields }], o); await set({ theme: 'menta' }); const pending = e.pending; await set({ awake: true }, { track: false }); assert.equal(e.pending, pending + 1);
   await e.undo(); assert.deepEqual([e.get('preferencias'), e.canUndo], [null, false]);
+});
+
+/** Qué hay en la copia en bloque: cuántos datos y cuáles han cambiado después. */
+const block = async (idb) => { const db = await openDb(idb, 'x', 2, () => {}), r = await db.tx(['block'], 'readonly', async (s) => [(await req(s.block.get('recs')))?.length ?? null, await req(s.block.get('loose')) ?? null]); db.close(); return r; };
+test('la copia en bloque: se abre con ella y con lo que ha cambiado después, y se rehace o se tira cuando toca', async () => {
+  const idb = new IDBFactory(), e = await open(idb), [a, b, c] = [await add(e), await add(e), await add(e)], same = async () => { const f = await open(idb), by = (x) => x.all('session').sort((p, q) => (p.id < q.id ? -1 : 1)); assert.deepEqual(by(f), by(e)); f.close(); };
+  assert.equal(await e.pack(), false, 'con pocos datos no hace falta'); assert.deepEqual(await block(idb), [null, null]); assert.equal(await e.pack(3), true); assert.deepEqual(await block(idb), [3, []]); await same();
+  await e.run([{ do: 'edit', id: a, changes: { start: 7 } }]); await e.run([{ do: 'edit', id: a, changes: { start: 8 } }]); await e.run([{ do: 'delete', id: b }]); const d = await add(e); assert.deepEqual(await block(idb), [3, [a, b, d]]); await same();
+  assert.equal(await e.pack(3, 4), false, 'aún no se ha quedado atrás'); assert.equal(await e.pack(3, 3), true); assert.deepEqual(await block(idb), [4, []]); await same(); await e.undo(); await e.undo(); assert.deepEqual(await block(idb), [4, [d, b]]); await same();
+  await e.run(Array.from({ length: 1100 }, (_, i) => ({ do: 'create', entity: 'session', id: `n${1000 + i}`, fields: M }))); assert.deepEqual(await block(idb), [null, null], 'con tantos cambios ya no ahorra nada'); await same(); assert.equal(await e.pack(), true); assert.equal((await block(idb))[0], 1104); await same(); assert.equal(e.get(c).start, 1200);
+  // Si un cambio falla a medias, tampoco queda apuntado en la copia.
+  await assert.rejects(e.run([{ do: 'edit', id: c, changes: { start: 5 } }, { do: 'edit', id: 'no-existe', changes: { start: 5 } }])); assert.deepEqual((await block(idb))[1], []); e.close(); await assert.rejects(e.pack());
+});
+test('los datos de una versión anterior, sin copia en bloque, siguen ahí', async () => {
+  const idb = new IDBFactory(), e = await open(idb), id = await add(e); e.close(); const old = new IDBFactory(), from = await openDb(idb, 'x', 2, () => {}), names = ['meta', 'recs', 'server', 'ops', 'queue'], rows = await from.tx(names, 'readonly', async (s) => Promise.all(names.map(async (n) => [await req(s[n].getAllKeys()), await req(s[n].getAll())]))); from.close();
+  const v1 = await openDb(old, 'x', 1, (db) => { db.createObjectStore('meta'); db.createObjectStore('recs', { keyPath: 'id' }); db.createObjectStore('server', { keyPath: 'id' }); const ops = db.createObjectStore('ops', { keyPath: 'id' }); for (const k of ['group', 'entityId', 'stamp']) ops.createIndex(k, k); db.createObjectStore('queue', { keyPath: 'n', autoIncrement: true }); });
+  await v1.tx(names, 'readwrite', async (s) => { names.forEach((n, i) => rows[i][1].forEach((v, k) => (n === 'meta' ? s[n].put(v, rows[i][0][k]) : s[n].put(v)))); });
+  // La pestaña que sigue abierta con la versión anterior suelta la base.
+  const f = await open(old); assert.equal(f.get(id).name, 'Empuje'); assert.equal(f.pending, 1); assert.equal(f.device, e.device); await assert.rejects(v1.tx(['recs'], 'readwrite', async () => {})); await f.run([{ do: 'edit', id, changes: { name: 'Nuevo' } }]); assert.equal(await f.pack(1), true); f.close(); assert.equal((await open(old)).get(id).name, 'Nuevo');
 });

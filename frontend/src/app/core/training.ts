@@ -4,6 +4,7 @@ import type { Exercise } from '@shared/src/exercises.js';
 import { isReady, loadText } from '@shared/src/load.js';
 import type { Done } from '@shared/src/plan.js';
 import { activeOf, add, begin, cardsOf, drop, endOf, isForgotten, isFull, joinOpen, log, move, pastOf, planFor, setsOf, type Card, type Item, type Session, type Todo } from '@shared/src/training.js';
+import { doneOf } from '@shared/src/progress.js';
 import { duration } from '@shared/src/when.js';
 import { Data } from './data';
 import { Exercises } from './exercises';
@@ -40,8 +41,9 @@ export class Training {
     effect(() => { if (this.sessions().filter((s) => !s.end).length > 1) untracked(() => void this.act(() => joinOpen(this.sessions(), this.items(), this.sets()))); });
   }
   cardsOf(session: string) { return cardsOf(session, this.items(), this.sets()).map((c) => this.view(c)); }
+  exercise(id: string) { return this.exercises.get(id) ?? unknown(id); }
   view(c: Card): View {
-    const x = this.exercises.get(c.item.exercise) ?? unknown(c.item.exercise), row = c.rows.find((r) => !r.id) ?? c.rows.at(-1)!;
+    const x = this.exercise(c.item.exercise), row = c.rows.find((r) => !r.id) ?? c.rows.at(-1)!;
     return { ...c, x, full: isFull(c), next: loadText(row, x.measure), ready: isReady(row, x.measure) };
   }
 
@@ -82,7 +84,7 @@ export class Training {
   /** Lo que se hizo en una sesión, en una línea. */
   about(id: string) { return listed(this.cardsOf(id).filter((c) => c.done)); }
   card(id: string) { return this.cards().find((c) => c.item.id === id) ?? null; }
-  private readonly by = computed(() => setsOf(this.sets()));
+  private readonly by = computed(() => setsOf(this.sets())); /** Los ejercicios hechos alguna vez, del más reciente al más antiguo. */ readonly done = computed(() => doneOf(this.sessions(), this.items(), this.by()));
   /** Lo hecho de un ejercicio antes de la sesión en marcha, de lo más nuevo a lo más antiguo. */
   past(exercise: string) { return pastOf(exercise, this.sessions(), this.items(), this.by(), this.active()?.id); }
 }

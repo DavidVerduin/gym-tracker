@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import fc from 'fast-check';
+import { openEngine } from '../../shared/client/engine.js';
 import { createSync } from '../../shared/client/sync.js';
 import { stampOf } from '../../shared/src/hlc.js';
 import { applyOp, createOp, editOp } from '../../shared/src/ops.js';
@@ -23,18 +24,20 @@ test('T05-C1 · respuesta perdida o envío repetido: nada se duplica', async (t)
 });
 test('T05-C1 · propiedad: tres dispositivos, red mala y acciones al azar acaban iguales, sin duplicar ni perder nada', async (t) => {
   const s = await start(t); let n = 0;
-  const step = fc.record({ d: fc.nat(2), what: fc.constantFrom('add', 'add', 'edit', 'edit', 'edit', 'delete', 'undo', 'redo', 'sync', 'sync', 'bad'), i: fc.nat(9), v: fc.integer({ min: 1, max: 9 }), net: fc.constantFrom('ok', 'ok', 'down', 'lost', 'twice') });
+  const step = fc.record({ d: fc.nat(2), what: fc.constantFrom('add', 'add', 'edit', 'edit', 'edit', 'delete', 'undo', 'redo', 'sync', 'sync', 'bad', 'pack'), i: fc.nat(9), v: fc.integer({ min: 1, max: 9 }), net: fc.constantFrom('ok', 'ok', 'down', 'lost', 'twice') });
   await fc.assert(fc.asyncProperty(fc.array(step, { minLength: 5, maxLength: 40 }), async (steps) => {
     const c = await s.enter(`azar${++n}`); let clock = Date.now(); const devs = await Promise.all([0, -4000, 4000].map((skew) => device(c, { now: () => clock + skew }))), created = new Set(), removed = new Set();
     for (const x of steps) {
       const d = devs[x.d]; clock += 7; const l = d.engine.all('session').map((m) => m.id).sort(), id = l[x.i % (l.length || 1)];
-      if (x.what === 'add') created.add(await d.add({ start: x.v })); else if (x.what === 'bad') await d.add({ template: 'no-existe' });
+      if (x.what === 'add') created.add(await d.add({ start: x.v })); else if (x.what === 'bad') await d.add({ template: 'no-existe' }); else if (x.what === 'pack') await d.engine.pack(0, x.i);
       else if (x.what === 'sync') { d.net.mode = x.net; await d.sync().catch((e) => { if (e.status !== 0) throw e; }); }
       else if (x.what === 'undo' || x.what === 'redo') { await d.engine[x.what]({ force: x.v > 5 }); for (const k of created) removed.add(k); }
       else if (id) { if (x.what === 'edit') await d.edit(id, x.v % 2 ? { start: x.v } : { note: `n${x.v}`, start: x.v }); else { await d.engine.run([{ do: 'delete', id }]); removed.add(id); } }
     }
     for (const d of devs) d.net.mode = 'ok'; for (let i = 0; i < 2; i++) for (const d of devs) await d.sync();
     server(s, c.user.id); for (const d of devs) { assert.equal(d.engine.pending, 0); assert.deepEqual(all(d.engine), all(devs[0].engine)); }
+    // Al reabrir, la copia en bloque con lo que ha cambiado después da lo mismo que los datos sueltos.
+    for (const d of devs) { const again = await openEngine({ name: 'x', idb: d.idb }); assert.deepEqual(all(again), all(d.engine)); again.close(); }
     for (const k of created) if (!removed.has(k)) assert.ok(devs[0].get(k), 'lo que nadie borró sigue ahí'); for (const d of devs) d.engine.close();
   }), { includeErrorInReport: true, numRuns: Number(process.env.FC_RUNS ?? 40), ...(process.env.FC_SEED ? { seed: Number(process.env.FC_SEED) } : {}) });
 });
