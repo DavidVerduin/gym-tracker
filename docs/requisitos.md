@@ -48,6 +48,7 @@ Cada requisito dice de dónde sale: **pedido** por el propietario, **aceptado** 
 | R33 | Análisis de calidad | Pedido | T18 |
 | R34 | El análisis da observaciones con sus datos, sin una nota global | Propuesto | T18 |
 | R35 | Temas de colores | Pedido | T07 |
+| R36 | De fondo, la mancha azul sobre negro de la pantalla de bloqueo de Android | Pedido | T19 |
 
 ## Decisiones por defecto
 Se han tomado para poder avanzar. Cualquiera se puede cambiar antes de empezar su tarea.
@@ -55,6 +56,7 @@ Se han tomado para poder avanzar. Cualquiera se puede cambiar antes de empezar s
 | Decisión | Tarea |
 |---|---|
 | Los temas son los seis de Ogaspendio, más «Automático» | T07 |
+| El fondo tiene una versión para cada tema. Si la licencia de la imagen original no permite publicarla, se dibuja una propia del mismo estilo | T19 |
 | Un músculo secundario cuenta media serie; la semana empieza el lunes | T15 |
 | El descanso es uno por ejercicio, no por serie | T09 |
 | El histórico se conserva entero | T04 |

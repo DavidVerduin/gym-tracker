@@ -1,6 +1,6 @@
 # Condiciones de cumplimiento
 
-Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **95 condiciones con prueba automática y 22 pruebas manuales**. Las manuales son solo las que ningún test puede sustituir; sus pasos están en `pruebas-manuales.md`.
+Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **99 condiciones con prueba automática y 22 pruebas manuales**. Las manuales son solo las que ningún test puede sustituir; sus pasos están en `pruebas-manuales.md`.
 
 - **Una tarea está terminada** cuando todas sus condiciones tienen un test en verde. Cada test lleva en el nombre el identificador de la condición, por ejemplo `T08-C3`, y el CI falla si falta alguno.
 - **Una fase está cumplida** cuando sus tareas están fusionadas y sus pruebas manuales, hechas. El propietario ha pedido dejar las manuales para el final: las fases avanzan sin esperar por ellas, pero ninguna se da por cumplida hasta que se hagan.
@@ -169,6 +169,15 @@ Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **95 cond
 | T12-C2 | Cada fusión publica una APK con número de versión mayor y firmada con la clave de siempre | CI: verifica la firma y la versión antes de publicar |
 | T12-C3 | La app avisa de la versión nueva, pero nunca con una sesión en marcha | Navegador: servidor de prueba con versión superior |
 | T12-C4 | Una APK antigua sincroniza con un servidor nuevo, o pide actualizar sin perder lo pendiente | Servidor: envíos grabados de cada versión publicada |
+
+### T19 · Fondo de la app · [#27](https://github.com/DavidVerduin/gym-tracker/issues/27)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T19-C1 | El fondo se ve en todas las pantallas, cubre móvil y PC, y no se mueve al desplazar la lista | Navegador: recorre las pantallas en varios tamaños y desplaza la lista |
+| T19-C2 | Los textos que van sobre el fondo se leen bien (contraste AA) en todos los temas | Navegador: mide el contraste con el punto más desfavorable de la imagen |
+| T19-C3 | El fondo se ve sin conexión desde la primera vez en la APK | Móvil: instala, activa el modo avión y abre |
+| T19-C4 | El fondo no pesa más de 200 KB | Reglas: mide los ficheros que se publican |
 
 ### Pruebas manuales de la fase 3 · [#21](https://github.com/DavidVerduin/gym-tracker/issues/21)
 

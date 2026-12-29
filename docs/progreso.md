@@ -7,7 +7,7 @@ Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 | Tarea | Qué | Estado |
 |---|---|---|
 | T01 | Base: web, servidor, APK y CI | Hecha |
-| T02 | Cronómetro que sigue fuera de la app | Pendiente |
+| T02 | Cronómetro que sigue fuera de la app | Hecha |
 | T03 | Control de la música desde la app | Pendiente |
 | F1 | Pruebas manuales de la fase 1 | Pendiente |
 | T04 | Motor de datos del dispositivo | Pendiente |
@@ -20,6 +20,7 @@ Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 | T10 | Empezar, terminar y recuperar la sesión | Pendiente |
 | T11 | Sesión completa dentro de la APK | Pendiente |
 | T12 | Instalar y actualizar | Pendiente |
+| T19 | Fondo de la app | Pendiente |
 | F3 | Pruebas manuales de la fase 3 | Pendiente |
 | T13 | Preparar una sesión | Pendiente |
 | T14 | Grupos de sesiones | Pendiente |
