@@ -1,0 +1,65 @@
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { openEngine, type Change, type Engine } from '@shared/client/engine.js';
+import { createScheduler } from '@shared/client/scheduler.js';
+import { createSync, SyncError } from '@shared/client/sync.js';
+import { Account, ApiError, deviceName } from './account';
+
+/** `local`: sin cuenta, solo en este dispositivo. `login`: el servidor ya no reconoce a este dispositivo. */
+export type SyncState = 'local' | 'ok' | 'busy' | 'offline' | 'login' | 'update' | 'error';
+const NAME = 'gym';
+
+/** Puerta de la interfaz a los datos: señales para leer y `run` para cambiar. Nunca espera a la red. */
+@Injectable({ providedIn: 'root' })
+export class Data {
+  private readonly account = inject(Account);
+  private engine?: Engine; private opening?: Promise<void>; private scheduler?: ReturnType<typeof createScheduler>;
+  private readonly tick = signal(0); private readonly net = signal<{ busy: boolean; error: any }>({ busy: false, error: null });
+
+  /** Cambios que el servidor aún no ha confirmado. */
+  readonly pending = computed(() => { this.tick(); return this.engine?.pending ?? 0; });
+  /** Cambios que el servidor no ha aceptado. */
+  readonly rejected = computed(() => { this.tick(); return this.engine?.rejected ?? 0; });
+  readonly state = computed<SyncState>(() => {
+    const { busy, error } = this.net();
+    if (!this.account.user()) return 'local';
+    return error ? (({ 0: 'offline', 401: 'login', 426: 'update' } as Record<number, SyncState>)[error.status] ?? 'error') : busy ? 'busy' : 'ok';
+  });
+
+  open() {
+    return (this.opening ??= (async () => {
+      const engine = (this.engine = await openEngine({ name: NAME, channel: 'BroadcastChannel' in window ? new BroadcastChannel(NAME) : null }));
+      engine.subscribe(() => this.tick.update((n) => n + 1)); this.tick.update((n) => n + 1);
+      for (const e of ['online', 'offline', 'focus', 'pageshow']) addEventListener(e, () => this.sync());
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) this.sync(); });
+      navigator.storage?.persist?.().catch(() => {}); // que el navegador no los borre para hacer sitio
+      this.sync();
+    })());
+  }
+  /** Sube y baja lo que haya, si hay cuenta. */
+  sync() {
+    const user = this.account.user(), engine = this.engine;
+    if (!user || !engine) return;
+    if (!this.scheduler) {
+      const send = (body: unknown) => this.account.send('POST', '/sync', body).catch((e: ApiError) => { throw new SyncError(e.status, e.message); });
+      const s = createSync({ engine, user: user.id, label: deviceName(), send, lock: (fn) => (navigator.locks ? (navigator.locks.request(`${NAME}-sync`, fn) as Promise<void>) : fn()) });
+      // Mientras reintenta se sigue enseñando el último fallo: si no, el aviso parpadearía.
+      this.scheduler = createScheduler({ sync: () => s.sync(), onState: ({ busy, error }) => this.net.update((o) => ({ busy, error: busy ? o.error : error })) });
+    }
+    void this.scheduler.now();
+  }
+  async run(changes: Change[]) { const r = await this.engine!.run(changes); this.sync(); return r; }
+  problems() { return this.engine!.problems(); }
+  dismiss(group: string) { return this.engine!.dismiss(group); }
+
+  /** Entra en la cuenta. Lo apuntado sin cuenta se sube a ella. Si lo de aquí es de otra cuenta, `replace` decide si se borra. Falso si no se entra. */
+  async enter(server: string, username: string, password: string, replace: (old: string, pending: number) => boolean) {
+    await this.open();
+    const next = await this.account.login(server, username, password), old = this.account.user(), other = !!old && old.id !== next.user.id;
+    if (other && !replace(old.username, this.pending())) { await this.account.logout(next); this.sync(); return false; }
+    if (other) return this.leave(next);
+    this.account.keep(next); this.sync(); return true;
+  }
+  async logout() { await this.account.logout(); await this.leave(null); }
+  /** Borra los datos de este dispositivo y vuelve a empezar, con otra cuenta o sin ninguna. */
+  private async leave(next: Parameters<Account['keep']>[0]) { this.scheduler?.stop(); await this.engine?.destroy(); this.account.keep(next); location.reload(); return true; }
+}

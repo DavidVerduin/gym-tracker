@@ -2,8 +2,10 @@ import { expect, Page, test } from '@playwright/test';
 import { errorsOf, fits, shot } from './helpers';
 
 const time = (page: Page) => page.getByRole('timer');
-/** El reloj de la prueba no se para (la comprobación de accesibilidad lo necesita), así que se admiten dos segundos de más. */
-const reads = (page: Page, from: number) => expect.poll(async () => { const s = (await time(page).getAttribute('aria-label'))!.split(':').reduce((a, x) => a * 60 + Number(x), 0); return s >= from && s <= from + 2 ? 'bien' : s; }, { message: `${from} segundos` }).toBe('bien');
+let since = 0;
+const install = async (page: Page) => { since = Date.now(); await page.clock.install({ time: new Date('2026-06-01T10:00:00') }); await page.goto('/'); };
+/** El reloj de la prueba no se para (la comprobación de accesibilidad lo necesita), así que se admite de más lo que haya durado la prueba. */
+const reads = (page: Page, from: number) => expect.poll(async () => { const s = (await time(page).getAttribute('aria-label'))!.split(':').reduce((a, x) => a * 60 + Number(x), 0); return s >= from && s <= from + 2 + (Date.now() - since) / 1000 ? 'bien' : s; }, { message: `${from} segundos` }).toBe('bien');
 /** La pestaña se oculta y deja de ejecutarse, como al cambiar de aplicación, y vuelve al cabo de `ms`. */
 async function away(page: Page, ms: number) {
   const hide = (hidden: boolean) => page.evaluate((h) => { Object.defineProperty(document, 'hidden', { value: h, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }, hidden);
@@ -11,7 +13,7 @@ async function away(page: Page, ms: number) {
 }
 
 test('iniciar, pausar, seguir y reiniciar', async ({ page }, info) => {
-  const errors = errorsOf(page); await page.clock.install({ time: new Date('2026-06-01T10:00:00') }); await page.goto('/');
+  const errors = errorsOf(page); await install(page);
   await expect(time(page)).toHaveAccessibleName('00:00'); await shot(page, info, '01-parado');
   await page.getByRole('button', { name: 'Iniciar', exact: true }).click(); await page.clock.runFor(65_000); await reads(page, 65); await shot(page, info, '02-en-marcha');
   await page.getByRole('button', { name: 'Pausa' }).click(); const paused = (await time(page).getAttribute('aria-label'))!; await page.clock.runFor(30_000); await expect(time(page)).toHaveAccessibleName(paused);
@@ -21,7 +23,7 @@ test('iniciar, pausar, seguir y reiniciar', async ({ page }, info) => {
 });
 
 test('T02-C6 · al volver a la pestaña el tiempo es correcto, y también al recargar', async ({ page }) => {
-  await page.clock.install({ time: new Date('2026-06-01T10:00:00') }); await page.goto('/');
+  await install(page);
   await page.getByRole('button', { name: 'Iniciar', exact: true }).click(); await away(page, 12 * 60_000 + 34_000); await reads(page, 754);
   await page.reload(); await page.clock.runFor(1_000); await reads(page, 755);
   await page.clock.setSystemTime(new Date('2026-06-01T08:00:00')); await page.clock.runFor(2_000); await reads(page, 757); // le atrasan la hora

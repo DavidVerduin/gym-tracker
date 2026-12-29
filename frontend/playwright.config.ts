@@ -21,6 +21,6 @@ export default defineConfig({
   webServer: {
     command: 'rm -rf /tmp/gym-e2e && node --disable-warning=ExperimentalWarning ../backend/src/server.js',
     url: `http://localhost:${PORT}/api/health`, reuseExistingServer: false,
-    env: { PORT: String(PORT), DATA_DIR: '/tmp/gym-e2e', STATIC_DIR: 'dist/frontend/browser' },
+    env: { PORT: String(PORT), DATA_DIR: '/tmp/gym-e2e', LOGIN_MAX_ATTEMPTS: '1000', STATIC_DIR: 'dist/frontend/browser' },
   },
 });

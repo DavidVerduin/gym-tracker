@@ -12,8 +12,12 @@ export async function native(page: Page, plugins: Record<string, Record<string, 
       orders, CapacitorCustomPlatform: { name: 'android' },
       tell: (plugin: string, data: Record<string, unknown>) => { now[plugin]['get'] = data; heard[plugin]?.forEach((f) => f(data)); },
       Capacitor: {
-        PluginHeaders: Object.entries(all).map(([name, m]) => ({ name, methods: [...Object.keys(m).map((x) => ({ name: x, rtype: 'promise' })), { name: 'addListener', rtype: 'callback' }] })),
-        nativePromise: async (plugin: string, method: string) => { orders.push(`${plugin}.${method}`); return structuredClone(now[plugin][method]); },
+        PluginHeaders: Object.entries({ ...all, CapacitorHttp: { request: null } }).map(([name, m]) => ({ name, methods: [...Object.keys(m).map((x) => ({ name: x, rtype: 'promise' })), { name: 'addListener', rtype: 'callback' }] })),
+        nativePromise: async (plugin: string, method: string, o: { url: string; method: string; headers: Record<string, string>; data?: unknown }) => {
+          // Las peticiones de la APK sí salen: hablan con el servidor de la prueba.
+          if (plugin === 'CapacitorHttp') { const r = await fetch(o.url, { method: o.method, headers: o.headers, body: o.data === undefined ? undefined : JSON.stringify(o.data) }); return { status: r.status, data: await r.json() }; }
+          orders.push(`${plugin}.${method}`); return structuredClone(now[plugin][method]);
+        },
         nativeCallback: async (plugin: string, _m: string, _o: unknown, f: (d: unknown) => void) => { (heard[plugin] ??= []).push(f); return 'id'; },
       },
     });

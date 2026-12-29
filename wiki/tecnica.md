@@ -5,4 +5,7 @@
 - **Música:** maneja la sesión de sonido que Android tenga abierta, sea de la aplicación que sea, sin la API de Spotify. Android exige para eso el acceso a las notificaciones: el servicio está vacío y pide que no se le entregue ninguna.
 - **Servidor:** Node, Express y SQLite en un contenedor sin privilegios.
 - **Datos:** cada cambio se guarda primero en el dispositivo, se puede deshacer y se fusiona con los de los demás.
+- **Cuenta:** no hay registro. La primera se crea sola al arrancar y las contraseñas nuevas se ponen con una orden en el servidor. La web entra con una cookie; la aplicación de Android, con una llave propia de cada móvil que se puede retirar.
+- **Sincronización:** el dispositivo envía lo pendiente y no lo borra de su cola hasta que el servidor lo confirma. Repetir un envío no duplica nada, y cada envío dice de qué cuenta es.
+- **Copias:** un contenedor aparte, sin red, guarda la base cada día donde la aplicación no llega. El CI borra los datos y los restaura desde una copia en cada cambio.
 - **Pruebas:** cada condición de cumplimiento tiene un test que la nombra. Lo que ningún test puede sustituir se comprueba a mano, en una issue por fase.
