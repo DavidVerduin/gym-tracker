@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, signa
 import { stepOf } from '@shared/src/load.js';
 import { MUSCLES } from '@shared/src/muscles.js';
 import { bestOf, daysOf, metricsOf, pointsOf } from '@shared/src/progress.js';
+import { TARGET } from '@shared/src/quality.js';
 import { Goals, type Goal } from '../core/goals';
 import { Plans } from '../core/plans';
 import { Prefs } from '../core/prefs';
@@ -36,7 +37,7 @@ export class GoalForm {
     this.kind(goal?.type ?? (exercise || this.known().length ? 'mark' : 'sessions')); this.muscle.set(goal?.muscle ?? 'chest'); if (goal?.count) this.count.set(goal.count); this.due.set(more ? iso(new Date(now.getFullYear(), now.getMonth() + 1, now.getDate())) : goal?.due ?? '');
     this.choose(goal?.exercise ?? exercise ?? ''); if (goal) { this.weight.set(goal.weight ?? null); this.reps.set(goal.reps ?? null); this.secs.set(goal.secs ?? null); } this.box().nativeElement.showModal();
   }
-  kind(type: Goal['type']) { this.type.set(type); this.count.set(type === 'muscle' ? this.prefs.all().target ?? 10 : this.programs.active()?.perWeek ?? 3); }
+  kind(type: Goal['type']) { this.type.set(type); this.count.set(type === 'muscle' ? this.prefs.all().target ?? TARGET : this.programs.active()?.perWeek ?? 3); }
   /** Propone un poco más que la mejor marca. */
   choose(id: string) {
     this.exercise.set(id); const x = this.x(); if (!x) return; const days = daysOf(this.t.past(id)), top = bestOf(pointsOf(days, metricsOf(x.measure, days)[0]));

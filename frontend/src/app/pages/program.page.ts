@@ -23,7 +23,7 @@ import { Stepper } from '../ui/stepper';
           @else { <a class="panel" [routerLink]="['/preparar', x.id]"><plan-row [id]="x.id" [name]="x.name" [about]="plans.about(x.id)" [next]="active() && next()?.id === x.id"><ui-icon name="go"/></plan-row></a> }</li> }</ol> }
         @else { <p class="muted">Ponlas en el orden en que las haces. Al empezar te propondrá la siguiente, aunque te saltes días.</p> }
         <button type="button" class="btn" [class.primary]="!g.list().length" (click)="added.set([]); box.showModal()"><ui-icon name="plus"/>Añadir sesión</button></section>
-      @if (g.list().length) { <button type="button" class="btn" (click)="twin()"><ui-icon name="copy"/>Duplicar grupo</button> } }
+      @if (g.list().length) { <button type="button" class="btn" (click)="twin()"><ui-icon name="copy"/>Duplicar grupo</button><a class="btn" routerLink="/analisis" [queryParams]="{ grupo: id() }"><ui-icon name="chart"/>Analizar el grupo</a> } }
     @else if (data.ready()) { <p class="muted">Este grupo no está en este dispositivo.</p> }</main>
     <dialog #box aria-labelledby="add"><h2 id="add">Añadir sesión</h2>
       <button type="button" class="pick row" (click)="fresh()"><ui-icon name="plus"/><span><b>Nueva</b><small>Eliges tú los ejercicios</small></span><ui-icon name="go"/></button>

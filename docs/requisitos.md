@@ -73,6 +73,11 @@ Se han tomado para poder avanzar. Cualquiera se puede cambiar antes de empezar s
 | Metas de tres tipos: marca en un ejercicio, sesiones por semana y series por músculo | T17 |
 | Una marca se consigue una vez. Las metas semanales empiezan de cero cada lunes y cuentan las semanas conseguidas | T17 |
 | La sesión en marcha no cuenta para las metas hasta que se termina | T17 |
+| El objetivo inicial son 10 series por músculo y semana. Es una referencia (Schoenfeld, Ogborn y Krieger, 2017), no una regla, y se cambia en el propio análisis | T18 |
+| El análisis usa las últimas cuatro semanas completas, de siete en siete días. Las semanas sin entrenar no bajan la media | T18 |
+| Un ejercicio está estancado si en tres semanas y tres sesiones no mejora en nada: ni peso, ni repeticiones, ni volumen | T18 |
+| Se avisa del desequilibrio cuando un lado, empujar o tirar, hace al menos la mitad más de series y la diferencia es de cuatro o más | T18 |
+| Un grupo también se puede analizar tal como está preparado, sin esperar a tener datos | T18 |
 
 ## Descartado
 - Medir series y descansos automáticamente.
