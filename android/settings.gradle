@@ -1,5 +1,5 @@
 include ':app'
-include ':ayudante' // solo para las pruebas: no va dentro de la aplicación
+include ':ayudante', ':musica' // solo para las pruebas: no van dentro de la aplicación
 include ':capacitor-cordova-android-plugins'
 project(':capacitor-cordova-android-plugins').projectDir = new File('./capacitor-cordova-android-plugins/')
 

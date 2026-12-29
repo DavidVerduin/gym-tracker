@@ -1,0 +1,20 @@
+// Reproductores de mentira para las pruebas: enseñan canciones a Android y apuntan cada orden que reciben, sin sonar. Nunca se publican.
+apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
+
+android {
+    namespace = 'musica'
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 1
+    }
+    flavorDimensions = ['app']
+    productFlavors {
+        uno { applicationId 'io.github.davidverduin.gymtracker.uno'; resValue 'string', 'app', 'Uno' }
+        dos { applicationId 'io.github.davidverduin.gymtracker.dos'; resValue 'string', 'app', 'Dos' }
+        spotify { applicationId 'com.spotify.music'; resValue 'string', 'app', 'Spotify de prueba' } // ocupa su sitio en el móvil emulado para comprobar que se abre
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_21; targetCompatibility JavaVersion.VERSION_21 }
+}
