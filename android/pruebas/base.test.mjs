@@ -8,7 +8,7 @@ test('T01-C2 · se instala y se abre sin conexión', async () => {
   reset(1); airplane(true);
   const app = await open();
   await until('la interfaz sabe que no hay red', async () => (await app.eval('navigator.onLine')) === false);
-  await app.see('Gym Tracker'); assert.equal(await app.eval('Capacitor.isNativePlatform()'), true); photo('01-inicio');
+  await app.see('¿Qué toca hoy?'); assert.equal(await app.eval('Capacitor.isNativePlatform()'), true); photo('01-inicio');
   app.close(); airplane(false);
 });
 

@@ -1,9 +1,10 @@
 /** Qué cambios hay que guardar en cada paso de una sesión. Aquí no se guarda nada: solo se calcula, igual en la web y en la APK. */
-import { rowsOf } from './plan.js';
+import { decodePlan, encodePlan, MAX_SETS, rowsOf } from './plan.js';
 
 /** @typedef {import('../client/engine.js').Change} Change */
 /** @typedef {import('./plan.js').Done} Done */
 /** @typedef {import('./plan.js').Row} Row */
+/** @typedef {import('./plan.js').Load} Load */
 /** @typedef {{ id: string, name: string, start: number, end?: number | null, template?: string | null, note?: string }} Session */
 /** @typedef {{ id: string, session: string, exercise: string, order: number, rest?: number | null, plan: string }} Item */
 /** Un ejercicio de la sesión, con sus series en orden. @typedef {{ item: Item, rows: Row[], done: number }} Card */
@@ -28,3 +29,76 @@ export function move(cards, from, to) {
   const l = cards.map((c) => c.item); l.splice(to, 0, ...l.splice(from, 1));
   return l.flatMap(({ id, order }, i) => (order === i ? [] : [{ do: 'edit', id, changes: { order: i } }]));
 }
+
+const load = (/** @type {Load} */ { weight, reps, secs }) => ({ weight, reps, secs });
+/** El plan con sitio para cada serie, también para las que se apuntaron de más. @param {Card} c */
+function planOf({ item, rows }) { const p = decodePlan(item.plan); for (const r of rows) while (p.length <= r.slot) p.push(load(r)); return p; }
+/** @param {Card} c @param {Load[]} p @returns {Change[]} */
+const edit = ({ item }, p) => { const plan = encodePlan(p); return plan === item.plan ? [] : [{ do: 'edit', id: item.id, changes: { plan } }]; };
+
+/** Desmarca series. Lo que se apuntó en ellas queda como previsto, para no tener que escribirlo otra vez. @param {Card} c @param {Row[]} rows @returns {Change[]} */
+export function unlog(c, rows) {
+  const p = planOf(c), gone = rows.filter((r) => r.id); for (const r of gone) p[r.slot] = load(r);
+  return [...edit(c, p), ...gone.map((r) => /** @type {Change} */ ({ do: 'delete', id: r.id }))];
+}
+/** Cambia un dato en unas series: en las hechas, lo que se hizo; en las demás, lo previsto. @param {Card} c @param {Row[]} rows @param {keyof Load} field @param {(v: number | null) => number | null} to @returns {Change[]} */
+export function change(c, rows, field, to) {
+  const p = decodePlan(c.item.plan); for (const r of rows) if (!r.id) p[r.slot] = { ...p[r.slot], [field]: to(r[field]) };
+  return [...edit(c, p), ...rows.filter((r) => r.id).map((r) => /** @type {Change} */ ({ do: 'edit', id: r.id, changes: { [field]: to(r[field]) } }))];
+}
+/** Una serie más, igual que la última. @param {Card} c @returns {Change[]} */
+export function addRow(c) { const p = planOf(c); return p.length < MAX_SETS ? edit(c, [...p, load(c.rows[c.rows.length - 1])]) : []; }
+/** Quita una serie y recoloca las siguientes. @param {Card} c @param {Row} row @returns {Change[]} */
+export function removeRow(c, row) {
+  /** @type {Change[]} */
+  const gone = row.id ? [{ do: 'delete', id: row.id }] : [];
+  if (c.rows.some((r) => r !== row && r.slot === row.slot)) return gone; // dos dispositivos apuntaron a la vez la misma: basta con quitar esa
+  const p = planOf(c); p.splice(row.slot, 1);
+  return [...edit(c, p), ...gone, ...c.rows.filter((r) => r.id && r.slot > row.slot).map((r) => /** @type {Change} */ ({ do: 'edit', id: r.id, changes: { slot: r.slot - 1 } }))];
+}
+
+/** Lo hecho de un ejercicio en cada sesión, de la más nueva a la más antigua. `plan` son todas sus series, también las que quedaron sin hacer. @typedef {{ session: Session, item: Item, rows: Row[], plan: string }} Past */
+/** @param {string} exercise @param {Session[]} sessions @param {Item[]} items @param {Map<string, Done[]>} by @param {string} [skip] sesión que no cuenta @returns {Past[]} */
+export function pastOf(exercise, sessions, items, by, skip) {
+  const names = new Map(sessions.map((s) => [s.id, s])), out = [];
+  for (const item of items) { const session = names.get(item.session), sets = by.get(item.id); if (item.exercise === exercise && session && sets && session.id !== skip) { const rows = rowsOf(item, sets); out.push({ session, item, rows: rows.filter((r) => r.id), plan: encodePlan(rows) }); } }
+  return out.sort((a, b) => b.session.start - a.session.start || byOrder(a.item, b.item));
+}
+
+/** Sin apuntar nada en este tiempo, la sesión se da por olvidada. */
+export const IDLE = 4 * 3_600_000;
+/** Cuándo se hizo algo por última vez. @param {Session} s @param {Done[]} sets las suyas */
+const lastOf = (s, sets) => sets.reduce((a, x) => Math.max(a, x.at), s.start);
+/** @param {Session} s @param {Done[]} sets @param {number} now */
+export const isForgotten = (s, sets, now) => now - lastOf(s, sets) > IDLE;
+/** Cuándo termina una sesión que se cierra ahora. Si se quedó olvidada, en su última serie: así no se guarda con horas de más. @param {Session} s @param {Done[]} sets @param {number} now */
+export const endOf = (s, sets, now) => (isForgotten(s, sets, now) ? lastOf(s, sets) : Math.max(now, s.start));
+
+/** Lo que se va a hacer de un ejercicio: lo de la última vez o, si no hay, lo dado o tres series por rellenar. @param {Past | undefined} past @param {import('./exercises.js').Measure} measure @param {string} [plan] */
+export const planFor = (past, measure, plan) => past?.plan ?? plan ?? Array(3).fill(measure === 'time' ? '::30' : ':10:').join(';');
+/** @typedef {{ exercise: string, plan: string, rest?: number | null }} Todo */
+/** Empieza una sesión. @param {{ id: string, name: string, start: number, template?: string | null }} s @param {Todo[]} todo @returns {Change[]} */
+export const begin = ({ id, name, start, template }, todo) => [{ do: 'create', entity: 'session', id, fields: { name, start, ...(template ? { template } : {}) } }, ...add(id, todo, 0)];
+/** @param {string} session @param {Todo[]} todo @param {number} order a partir de qué puesto @returns {Change[]} */
+export const add = (session, todo, order) => todo.map(({ exercise, plan, rest }, i) => ({ do: 'create', entity: 'item', fields: { session, exercise, order: order + i, plan, ...(rest == null ? {} : { rest }) } }));
+/** Quita un ejercicio con sus series, o una sesión entera. @param {Card[]} cards @param {string} [session] @returns {Change[]} */
+export const drop = (cards, session) => [...cards.flatMap((c) => [...c.rows.flatMap((r) => (r.id ? [r.id] : [])), c.item.id]), ...(session ? [session] : [])].map((id) => ({ do: 'delete', id }));
+
+/**
+ * Deja una sola sesión en marcha cuando dos dispositivos empezaron la suya sin conexión: lo hecho en la otra pasa a la que sigue.
+ * Si la otra era de otro rato, se cierra en su última serie. @param {Session[]} sessions @param {Item[]} items @param {Done[]} sets @returns {Change[]}
+ */
+export function joinOpen(sessions, items, sets) {
+  const main = activeOf(sessions); if (!main) return [];
+  /** @type {Change[]} */
+  const out = []; let order = Math.max(-1, ...items.filter((i) => i.session === main.id).map((i) => i.order)) + 1, start = main.start;
+  for (const s of sessions.filter((x) => !x.end && x !== main).sort((a, b) => a.start - b.start || (a.id < b.id ? -1 : 1))) {
+    const cards = cardsOf(s.id, items, sets), done = cards.filter((c) => c.done), mine = done.flatMap((c) => sets.filter((x) => x.item === c.item.id));
+    if (!done.length) out.push(...drop(cards, s.id));
+    else if (isForgotten(s, mine, main.start)) out.push({ do: 'edit', id: s.id, changes: { end: lastOf(s, mine) } });
+    else { start = Math.min(start, s.start); out.push(...done.map((c) => /** @type {Change} */ ({ do: 'edit', id: c.item.id, changes: { session: main.id, order: order++ } })), ...drop(cards.filter((c) => !c.done), s.id)); }
+  }
+  return start < main.start ? [...out, { do: 'edit', id: main.id, changes: { start } }] : out;
+}
+/** Las últimas sesiones terminadas para repetir, sin repetir nombre. @param {Session[]} l @param {number} max */
+export function recent(l, max) { const seen = new Set(); return l.filter((s) => s.end).sort((a, b) => b.start - a.start).filter((s) => !seen.has(s.name) && seen.add(s.name)).slice(0, max); }

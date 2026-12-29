@@ -4,6 +4,7 @@ import { Data } from './core/data';
 import { Look } from './core/look';
 import { Toast } from './core/toast';
 import { AccountPage } from './pages/account.page';
+import { DonePage } from './pages/done.page';
 import { ExercisesPage } from './pages/exercises.page';
 import { PlanPage } from './pages/plan.page';
 import { ProgressPage } from './pages/progress.page';
@@ -13,6 +14,7 @@ import { Toasts } from './ui/toasts';
 
 export const routes: Routes = [
   { path: '', component: SessionPage, title: 'Gym Tracker' },
+  { path: 'hecha/:id', component: DonePage, title: 'Resumen · Gym Tracker' },
   { path: 'preparar', component: PlanPage, title: 'Preparar · Gym Tracker' },
   { path: 'progreso', component: ProgressPage, title: 'Progreso · Gym Tracker' },
   { path: 'ajustes', component: SettingsPage, title: 'Ajustes · Gym Tracker' },

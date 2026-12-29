@@ -22,7 +22,7 @@ export async function run(page: Page, changes: Change[]) {
     const r = await e.run(list); await new Promise((ok) => setTimeout(ok, 50)); e.close(); return r.created as string[];
   }, changes);
 }
-export const session = (name: string): Change => ({ do: 'create', entity: 'session', fields: { name, start: 1000 } });
+export const session = (name: string): Change => ({ do: 'create', entity: 'session', fields: { name, start: 1000, end: 2000 } });
 /** Las sesiones que hay guardadas en este navegador. */
 export const sessions = (page: Page) => page.evaluate(async () => {
   const { openEngine } = await import('/shared/client/engine.js' as string), e = await openEngine({ name: 'gym' }), l = e.all('session').map((x: { name: string }) => x.name).sort(); e.close(); return l as string[];

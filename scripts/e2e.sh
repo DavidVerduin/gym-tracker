@@ -6,8 +6,9 @@ set -uo pipefail
 cd "$(dirname "$0")/.." || exit
 mkdir -p test-results
 if [ "${1:-}" = -n ]; then shift; else scripts/dev.sh frontend sh -c 'npm run -s lint && npm run -s build' >test-results/web.log 2>&1 || { tail -40 test-results/web.log; exit 1; }; fi
-pids=()
-for p in movil pc webkit; do DEV_ARGS="-e PW_OUT=test-results/$p -e PW_TIMEOUT=90000" scripts/dev.sh frontend npm run -s e2e -- "$@" --project "$p" >"test-results/$p.log" 2>&1 & pids+=("$!"); done
+# Sin memoria de sobra (o con el móvil emulado en marcha) van de uno en uno: juntos dejarían sin ella a lo demás del equipo.
+free=$(awk '/^MemAvailable/ {print int($2 / 1024)}' /proc/meminfo); pids=()
+for p in movil pc webkit; do DEV_ARGS="-e PW_OUT=test-results/$p -e PW_TIMEOUT=90000" scripts/dev.sh frontend npm run -s e2e -- "$@" --project "$p" >"test-results/$p.log" 2>&1 & pids+=("$!"); [ "$free" -gt 4500 ] || wait "$!" || true; done
 bad=0; i=0
 for p in movil pc webkit; do
   if wait "${pids[$i]}"; then echo "bien  $p: $(grep -E ' passed' "test-results/$p.log" | tr -s ' ')"

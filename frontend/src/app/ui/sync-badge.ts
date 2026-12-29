@@ -19,7 +19,7 @@ export class SyncBadge {
       case 'login': return up ? `Vuelve a entrar · ${up}` : 'Vuelve a entrar';
       case 'update': return up ? `Actualiza la app · ${up}` : 'Actualiza la app';
       case 'error': return up || 'No se ha podido sincronizar';
-      default: return up || 'Al día';
+      default: return up || (this.d.ready() ? 'Al día' : 'Abriendo…');
     }
   });
   readonly icon = computed(() => (this.d.rejected() ? 'alert' : { local: 'device', offline: 'offline', login: 'user', update: 'alert', error: 'alert', busy: 'cloud', ok: 'cloud' }[this.d.state()]));
