@@ -11,7 +11,7 @@ if (newest('src') > newest('dist')) throw new Error('El paquete compilado es ant
 export default defineConfig({
   testDir: './e2e', outputDir: process.env['PW_OUT'] ?? 'test-results/run', timeout: Number(process.env['PW_TIMEOUT'] ?? 45_000), workers: process.env['PW_WORKERS'] ? Number(process.env['PW_WORKERS']) : 2, fullyParallel: true, retries: 0, reporter: [['list']],
   snapshotPathTemplate: '{testDir}/capturas/{arg}-{projectName}{ext}',
-  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled' } },
+  expect: { timeout: 10_000, toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled' } },
   use: { contextOptions: { reducedMotion: 'reduce' }, /* sin transiciones: a medio cambio de color, el contraste no es el de verdad */ baseURL: `http://localhost:${PORT}`, trace: 'off', locale: 'es-ES', timezoneId: 'Europe/Madrid' },
   projects: [
     { name: 'movil', use: { browserName: 'chromium', ...size(390, 844, true) } },

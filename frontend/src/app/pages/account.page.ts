@@ -1,18 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { serverUrl } from '@shared/src/server.js';
 import { Account, type Device } from '../core/account';
 import { Data } from '../core/data';
 import { Toast } from '../core/toast';
+import { Back } from '../ui/back';
 import { Icon } from '../ui/icon';
 
 const when = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 /** Entrar en la cuenta y, ya dentro, ver si todo está subido, qué dispositivos tienen acceso y cambiar la contraseña. */
 @Component({
-  selector: 'page-account', imports: [FormsModule, RouterLink, Icon], changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<header class="bar"><a class="btn icon" routerLink="/" aria-label="Volver"><ui-icon name="back"/></a><h1>Cuenta</h1></header><main class="page">
+  selector: 'page-account', imports: [FormsModule, Back, Icon], changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<header class="bar"><ui-back to="/ajustes"/><h1>Cuenta</h1></header><main class="page">
   @if (!a.user() || d.state() === 'login') { <form class="panel" (ngSubmit)="enter()">
     <h2>{{ a.user() ? 'Vuelve a entrar' : 'Entrar' }}</h2>
     <p class="muted">{{ a.user() ? 'El servidor ya no reconoce este dispositivo. Lo que tienes apuntado sigue aquí y se subirá al entrar.' : 'Ahora lo que apuntas se guarda solo en este dispositivo. Al entrar se sube a tu servidor y lo ves también en los demás.' }}</p>

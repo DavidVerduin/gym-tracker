@@ -1,4 +1,4 @@
-import { ArrowLeft, Camera, CircleHelp, CircleUserRound, Cloud, CloudOff, Image, Music2, Pause, Play, Plus, RefreshCw, RotateCcw, SkipBack, SkipForward, Smartphone, TriangleAlert, type IconNode } from 'lucide';
+import { ArrowLeft, Camera, ChartColumn, Check, ChevronRight, CircleHelp, CircleUserRound, Cloud, CloudOff, Dumbbell, Image, List, Music2, Pause, Play, Plus, RefreshCw, RotateCcw, Settings, SkipBack, SkipForward, Smartphone, TriangleAlert, type IconNode } from 'lucide';
 
 /** Iconos de la interfaz. Solo entran en el paquete los que están aquí. */
-export const ICONS: Record<string, IconNode> = { alert: TriangleAlert, back: ArrowLeft, camera: Camera, 'circle-help': CircleHelp, cloud: Cloud, device: Smartphone, image: Image, music: Music2, next: SkipForward, offline: CloudOff, pause: Pause, play: Play, plus: Plus, previous: SkipBack, reset: RotateCcw, sync: RefreshCw, user: CircleUserRound };
+export const ICONS: Record<string, IconNode> = { alert: TriangleAlert, back: ArrowLeft, camera: Camera, chart: ChartColumn, check: Check, 'circle-help': CircleHelp, cloud: Cloud, device: Smartphone, dumbbell: Dumbbell, go: ChevronRight, image: Image, list: List, music: Music2, next: SkipForward, offline: CloudOff, pause: Pause, play: Play, plus: Plus, previous: SkipBack, reset: RotateCcw, settings: Settings, sync: RefreshCw, user: CircleUserRound };

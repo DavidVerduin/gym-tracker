@@ -14,7 +14,7 @@ Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 | T05 | Servidor: cuenta, sincronización y copias | Hecha |
 | T06 | Catálogo de ejercicios con imagen | Hecha |
 | F2 | Pruebas manuales de la fase 2 | Pendiente |
-| T07 | Base visual y temas de colores | Pendiente |
+| T07 | Base visual y temas de colores | Hecha |
 | T08 | Panel de sesión | Pendiente |
 | T09 | Ficha para apuntar el ejercicio | Pendiente |
 | T10 | Empezar, terminar y recuperar la sesión | Pendiente |

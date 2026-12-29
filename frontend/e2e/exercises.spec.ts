@@ -26,7 +26,7 @@ test('buscar y ver un ejercicio', async ({ page }, info) => {
 });
 
 test('T06-C3 · un ejercicio propio con foto, creado sin conexión, aparece en el otro dispositivo al reconectar', async ({ page, context, browser }, info) => {
-  const account = await enter(page), other = await (await browser.newContext()).newPage(); await enter(other, account); await page.getByRole('link', { name: 'Volver' }).click(); await page.getByRole('link', { name: 'Ver los ejercicios' }).click(); const file = await picture(page); await context.setOffline(true);
+  const account = await enter(page), other = await (await browser.newContext()).newPage(); await enter(other, account); await page.getByRole('link', { name: 'Volver' }).click(); await page.getByRole('link', { name: 'Preparar' }).click(); await page.getByRole('link', { name: 'Ejercicios' }).click(); const file = await picture(page); await context.setOffline(true);
   await page.getByRole('button', { name: 'Nuevo ejercicio' }).click(); await page.getByRole('button', { name: 'Guardar' }).click(); await expect(page.getByRole('dialog')).toBeVisible();
   await page.getByLabel('Nombre').fill('Press en la máquina roja'); await page.getByRole('button', { name: 'Guardar' }).click(); await expect(page.getByRole('alert')).toHaveText('Elige el músculo principal');
   await page.getByLabel('Músculo principal').selectOption({ label: 'Pecho' }); await page.getByRole('dialog').getByRole('button', { name: 'Tríceps' }).click(); await page.getByLabel('Elegir foto').setInputFiles({ name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('esto no es una foto') }); await expect(page.getByRole('alert')).toContainText('no es una foto');

@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { GEAR, MEASURES } from '@shared/src/exercises.js';
 import { MUSCLES } from '@shared/src/muscles.js';
 import { Data } from '../core/data';
 import { Exercises } from '../core/exercises';
 import { Toast } from '../core/toast';
+import { Back } from '../ui/back';
 import { ExerciseForm } from '../ui/exercise-form';
 import { ExerciseList } from '../ui/exercise-list';
 import { ExercisePhoto } from '../ui/exercise-photo';
@@ -12,8 +12,8 @@ import { Icon } from '../ui/icon';
 
 /** Todos los ejercicios: buscar, ver uno, y crear o cambiar los propios. */
 @Component({
-  selector: 'page-exercises', imports: [RouterLink, Icon, ExerciseList, ExerciseForm, ExercisePhoto], changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<header class="bar"><a class="btn icon" routerLink="/" aria-label="Volver"><ui-icon name="back"/></a><h1>Ejercicios</h1><button type="button" class="btn icon" aria-label="Nuevo ejercicio" (click)="form.open()"><ui-icon name="plus"/></button></header>
+  selector: 'page-exercises', imports: [Back, Icon, ExerciseList, ExerciseForm, ExercisePhoto], changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<header class="bar"><ui-back to="/preparar"/><h1>Ejercicios</h1><button type="button" class="btn icon" aria-label="Nuevo ejercicio" (click)="form.open()"><ui-icon name="plus"/></button></header>
     <main class="page"><exercise-list (pick)="id.set($event.id); box.showModal()"/></main>
     <dialog #box aria-labelledby="detail-title">@if (x(); as x) { <exercise-photo [x]="x"/><h2 id="detail-title">{{ x.name }}</h2>
       <dl><dt>Trabaja</dt><dd>{{ names(x.muscles) }}</dd>@if (x.secondary.length) { <dt>También</dt><dd>{{ names(x.secondary) }}</dd> }<dt>Material</dt><dd>{{ gear[x.gear] ?? x.gear }}</dd><dt>Se apunta</dt><dd>{{ measures[x.measure] }}</dd></dl>
