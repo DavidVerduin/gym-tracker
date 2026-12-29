@@ -1,6 +1,24 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { search } from '@shared/src/exercises.js';
+import { ago } from '@shared/src/when.js';
+import { Data } from '../core/data';
+import { Training } from '../core/training';
+import { ExercisePhoto } from '../ui/exercise-photo';
+import { Icon } from '../ui/icon';
 import { Nav } from '../ui/nav';
 
 /** Cómo va lo entrenado. */
-@Component({ selector: 'page-progress', imports: [Nav], changeDetection: ChangeDetectionStrategy.OnPush, template: `<header class="bar"><h1>Progreso</h1></header><main class="page"><p class="muted">Todavía no hay nada que enseñar. Aquí saldrá lo que vayas entrenando.</p></main><ui-nav/>` })
-export class ProgressPage {}
+@Component({
+  selector: 'page-progress', imports: [ExercisePhoto, Icon, Nav, RouterLink], changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<header class="bar"><h1>Progreso</h1></header><main class="page">@if (all().length) {
+    <section aria-labelledby="mine"><h2 id="mine">Tus ejercicios</h2>@if (all().length > 8) { <input type="search" aria-label="Buscar ejercicio" placeholder="Nombre, músculo o material" autocomplete="off" enterkeyhint="search" [value]="query()" (input)="query.set($any($event.target).value)"> }
+      @for (e of shown(); track e.x.id) { <a class="panel row" [routerLink]="['/progreso', e.x.id]"><exercise-photo [x]="e.x"/><span><b>{{ e.x.name }}</b><small>{{ e.about }}</small></span><ui-icon name="go"/></a> } @empty { <p class="muted">No has hecho ninguno que se llame así.</p> }</section> }
+    @else if (data.ready()) { <p class="muted">Todavía no hay nada que enseñar. Aquí saldrá lo que vayas entrenando.</p> }</main><ui-nav/>`,
+  styles: `section{display:grid;gap:10px} input{min-height:52px;padding:8px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);min-width:0} a.panel{padding:12px 16px 12px 12px} exercise-photo{width:56px;height:56px;border-radius:14px}`,
+})
+export class ProgressPage {
+  readonly data = inject(Data); private readonly t = inject(Training); readonly query = signal('');
+  readonly all = computed(() => this.t.done().map(({ exercise, times, last }) => ({ x: this.t.exercise(exercise), about: `${ago(last, Date.now())} · ${times === 1 ? '1 sesión' : `${times} sesiones`}` })));
+  readonly shown = computed(() => { const l = this.all(); if (!this.query().trim()) return l; const fits = new Set(search(l.map((e) => e.x), this.query()).map((x) => x.id)); return l.filter((e) => fits.has(e.x.id)); });
+}

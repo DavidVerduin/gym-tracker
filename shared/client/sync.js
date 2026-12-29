@@ -2,6 +2,7 @@
 import { createClock } from '../src/hlc.js';
 import { applyOp, restamp } from '../src/ops.js';
 import { PROTOCOL } from '../src/version.js';
+import { touch } from './block.js';
 import { req } from './db.js';
 import { entry } from './engine.js';
 
@@ -93,6 +94,7 @@ export function createSync({ engine, user, send, label = '', lock = (fn) => fn()
       for (const op of by.get(id) ?? []) rec = applyOp(rec, op);
       if (rec) s.recs.put(rec); else s.recs.delete(id);
     }
+    await touch(s, ids);
   }
 
   /** El reloj de este equipo iba adelantado: se rehacen las marcas de lo que aún no se ha enviado. @param {number} server */

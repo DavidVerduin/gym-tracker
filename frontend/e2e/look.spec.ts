@@ -6,7 +6,7 @@ import { music, native, timer } from './native';
 
 const theme = (p: Page) => expect.poll(() => p.evaluate(() => document.documentElement.dataset['theme']));
 /** Todas las pantallas. Una nueva se añade aquí y ya pasa las mismas comprobaciones. */
-const SCREENS: [string, string][] = [['sesion', '/'], ['preparar', '/preparar'], ['preparar-una', '/preparar/borrador?nueva=1'], ['grupo', '/grupo/borrador?nuevo=1'], ['ejercicios', '/ejercicios'], ['progreso', '/progreso'], ['ajustes', '/ajustes'], ['cuenta', '/cuenta']];
+const SCREENS: [string, string][] = [['sesion', '/'], ['preparar', '/preparar'], ['preparar-una', '/preparar/borrador?nueva=1'], ['grupo', '/grupo/borrador?nuevo=1'], ['ejercicios', '/ejercicios'], ['progreso', '/progreso'], ['ejercicio', '/progreso/c-barbell-squat'], ['ajustes', '/ajustes'], ['cuenta', '/cuenta']];
 
 test('T07-C1 · el tema elegido se mantiene al cerrar y llega a los demás dispositivos', async ({ page, browser }, info) => {
   const errors = errorsOf(page), account = await enter(page), other = await (await browser.newContext({ colorScheme: 'light' })).newPage(); await enter(other, account); await theme(other).toBe('menta');
