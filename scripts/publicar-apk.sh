@@ -3,7 +3,7 @@
 # No publica si no va firmada con la clave de siempre (android/firma.sha256) o si su número no es mayor que el de la última: Android rechazaría instalarla encima.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-published() { gh release list --limit 50 --json tagName -q '[.[].tagName | select(startswith("apk-")) | ltrimstr("apk-") | tonumber] | max // 0'; }
+published() { gh release list --exclude-drafts --limit 50 --json tagName -q '[.[].tagName | select(startswith("apk-")) | ltrimstr("apk-") | tonumber] | max // 0'; }
 [ "${1:-}" != --ultima ] || { published; exit; }
 apk="${1:?apk}"; last=$(published); tools=$(find "${ANDROID_HOME:?}/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -1)
 info=$("$tools/aapt2" dump badging "$apk")
@@ -14,4 +14,9 @@ grep -q application-debuggable <<<"$info" && { echo "la APK es de pruebas"; exit
 [ "$code" -gt "$last" ] || { echo "la versión $code no es mayor que la última, $last"; exit 1; }
 echo "APK correcta: versión $name, código $code"
 cp "$apk" "${TMPDIR:-/tmp}/gym-tracker.apk"
-gh release create "apk-$code" "${TMPDIR:-/tmp}/gym-tracker.apk" --target "$(git rev-parse HEAD)" --title "Versión $name" --notes "APK de Android. Se instala encima de la anterior y conserva los datos."
+# Si GitHub falla a medias deja la versión en borrador: se borra y se repite.
+for wait in 10 30 0; do
+  gh release create "apk-$code" "${TMPDIR:-/tmp}/gym-tracker.apk" --target "$(git rev-parse HEAD)" --title "Versión $name" --notes "APK de Android. Se instala encima de la anterior y conserva los datos." && exit 0
+  gh release delete "apk-$code" --yes 2>/dev/null || true; sleep "$wait"
+done
+exit 1
