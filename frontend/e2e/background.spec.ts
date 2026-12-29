@@ -4,7 +4,7 @@ import { errorsOf } from './helpers';
 import { begin, DAY } from './session';
 
 /** Todas las pantallas, y las que se abren sobre la sesión, con algo que se lee en ellas directamente sobre el fondo. Las de sesión necesitan una en marcha y otra terminada. */
-const PATHS: [string, string][] = [['/', 'Ordenar'], ['/?anadir=1', '741 ejercicios'], ['/hecha/vieja', 'Resumen'], ['/preparar', 'Preparar'], ['/ejercicios', '741 ejercicios'], ['/progreso', 'Progreso'], ['/ajustes', 'Ajustes'], ['/cuenta', 'Cuenta']];
+const PATHS: [string, string][] = [['/', 'Ordenar'], ['/?anadir=1', '741 ejercicios'], ['/hecha/vieja', 'Resumen'], ['/preparar', 'Preparar'], ['/preparar/borrador?nueva=1', 'Añade los ejercicios'], ['/ejercicios', '741 ejercicios'], ['/progreso', 'Progreso'], ['/ajustes', 'Ajustes'], ['/cuenta', 'Cuenta']];
 async function data(page: Page) { await page.goto('/'); await begin(page, DAY.slice(0, 2), { id: 'vieja', end: Date.now() - 86_400_000, start: Date.now() - 90_000_000 }); await begin(page, DAY); }
 async function go(page: Page, path: string, text: string) { await page.goto(path); await expect(page.locator('h1:not(.sr), p, button').filter({ hasText: text }).first()).toBeVisible(); await page.evaluate(async () => { const i = new Image(); i.src = getComputedStyle(document.documentElement).getPropertyValue('--art').slice(4, -1).replace(/["']/g, ''); await i.decode(); await document.fonts.ready; }); }
 /** El fondo sin nada delante. El color liso de debajo se cambia por uno que no existe en la aplicación: si asoma, el fondo no cubre. */
@@ -56,7 +56,7 @@ for (const t of THEMES) test(`T19-C2 · en el tema ${t.name} se lee todo lo que 
   test.slow(); await data(page); await page.evaluate((id) => localStorage.setItem('gym.tema', id), t.id);
   for (const [path, text] of PATHS) {
     await go(page, path, text); expect(await page.evaluate(() => document.documentElement.dataset['theme'])).toBe(t.id); const l = await readable(page);
-    expect(l.filter(([, r]) => r < 4.5).map(([s, r]) => `${s} ${r.toFixed(2)}`), `${path}: textos que no se leen`).toEqual([]); expect(l.map(([s]) => s).join(), `${path}: lo medido`).toContain(`«${text}»`);
+    expect(l.filter(([, r]) => r < 4.5).map(([s, r]) => `${s} ${r.toFixed(2)}`), `${path}: textos que no se leen`).toEqual([]); expect(l.map(([s]) => s).join(), `${path}: lo medido`).toContain(`«${text}`);
     await page.screenshot({ path: `test-results/shots/90-${t.id}-${path.replace(/\W+/g, '-')}-${info.project.name}.png` });
   }
 });

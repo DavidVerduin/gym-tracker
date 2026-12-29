@@ -5,7 +5,7 @@ import { isCatalog } from '@shared/src/schema.js';
 import { Account, ApiError } from './account';
 
 interface Row { id: string; data: ArrayBuffer; sent: boolean }
-const NAME = 'gym-fotos', SIDE = 1000, AT_ONCE = 4;
+const NAME = 'gym-fotos', NONE = 'gym.sin-foto', SIDE = 1000, AT_ONCE = 4;
 
 /** Fotos de los ejercicios. Cada una se pide una vez y se queda en el dispositivo, para verla sin cobertura. */
 @Injectable({ providedIn: 'root' })
@@ -14,16 +14,21 @@ export class Photos {
   private readonly urls = new Map<string, WritableSignal<string | null>>();
   /** Las del catálogo que el servidor no tiene: no se vuelven a pedir hasta abrir otra vez la aplicación. */
   private readonly missing = new Set<string>(); private readonly busy = new Set<string>(); private readonly queue: (() => Promise<void>)[] = []; private running = 0;
+  /** Las que ya están en este dispositivo, y las que se sabe que no existen: esas se enseñan con el dibujo. */
+  private readonly have = signal<ReadonlySet<string>>(new Set()); private readonly none = signal<ReadonlySet<string>>(new Set(JSON.parse(localStorage.getItem(NONE) ?? '[]')));
   /** Fotos propias que el servidor aún no ha confirmado. */
   readonly pending = signal(0);
 
   private open() { return (this.db ??= openDb(indexedDB, NAME, 1, (db) => { db.createObjectStore('photos', { keyPath: 'id' }); })); }
   private async tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => Promise<T>) { return (await this.open()).tx(['photos'], mode, (s) => fn(s['photos'])); }
   private read(id: string) { return this.tx('readonly', (s) => req<Row | undefined>(s.get(id))); }
-  private save(r: Row) { return this.tx('readwrite', (s) => req(s.put(r))); }
+  private async save(r: Row) { await this.tx('readwrite', (s) => req(s.put(r))); if (!this.have().has(r.id)) this.have.update((l) => new Set(l).add(r.id)); this.exists(r.id, true); }
+  private exists(id: string, yes: boolean) { if (this.none().has(id) !== yes) return; const l = new Set(this.none()); if (yes) l.delete(id); else l.add(id); this.none.set(l); localStorage.setItem(NONE, JSON.stringify([...l])); }
   /** Recorre todas de una en una: juntas ocuparían demasiada memoria. */
   private async unsent() { return this.tx('readonly', async (s) => { const out: string[] = [], r = s.openCursor(); for (let c = await req(r); c; c = await req(r)) { if (!(c.value as Row).sent) out.push(c.value.id); c.continue(); } return out; }); }
-  async start() { this.pending.set((await this.unsent()).length); }
+  async start() { this.have.set(new Set((await this.tx('readonly', (s) => req(s.getAllKeys()))) as string[])); this.pending.set((await this.unsent()).length); }
+  /** Cuántas de estas ya están aquí, sin contar las que no existen. Nulo sin cuenta: no hay de dónde traerlas. */
+  count(ids: string[]) { if (!this.account.user()) return null; const l = ids.filter((id) => !this.none().has(id)); return { have: l.filter((id) => this.have().has(id)).length, total: l.length }; }
 
   /** Dirección para enseñarla, o nulo mientras no esté. */
   url(id: string): Signal<string | null> {
@@ -39,13 +44,13 @@ export class Photos {
   pull(ids: string[]) {
     if (!this.account.user()) return;
     for (const id of ids) {
-      if (this.missing.has(id) || this.busy.has(id)) continue;
+      if (this.missing.has(id) || this.busy.has(id) || (this.have().has(id) && !this.urls.has(id))) continue;
       this.busy.add(id);
       this.queue.push(async () => {
         try {
           if (await this.read(id)) return;
           const data = await this.account.photo(id);
-          if (data) { await this.save({ id, data, sent: true }); if (this.urls.has(id)) await this.show(id); } else if (isCatalog(id)) this.missing.add(id);
+          if (data) { await this.save({ id, data, sent: true }); if (this.urls.has(id)) await this.show(id); } else if (isCatalog(id)) { this.missing.add(id); this.exists(id, false); }
         } catch { /* sin conexión: se vuelve a pedir tras la próxima sincronización */ } finally { this.busy.delete(id); }
       });
     }
@@ -71,6 +76,6 @@ export class Photos {
     }
     this.pull([...own, ...[...this.urls].filter(([, s]) => !s()).map(([id]) => id)]);
   }
-  async clear() { (await this.db)?.close(); await req(indexedDB.deleteDatabase(NAME)); }
+  async clear() { (await this.db)?.close(); await req(indexedDB.deleteDatabase(NAME)); localStorage.removeItem(NONE); }
 }
 function base64(b: ArrayBuffer) { let t = ''; const u = new Uint8Array(b); for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(t); }

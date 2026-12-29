@@ -2,7 +2,7 @@
  * Datos en el dispositivo. La interfaz lee de memoria y escribe aquí; nunca espera a la red.
  * Cada cambio guarda en UNA transacción el dato, la operación, su sitio en la cola de envío y la pila de deshacer.
  */
-import { createClock } from '../src/hlc.js';
+import { createClock, msOf } from '../src/hlc.js';
 import { applyOp, createOp, deleteOp, editOp, invert, isAlive, restoreOp, validateOp, view } from '../src/ops.js';
 import { openDb, req } from './db.js';
 
@@ -189,6 +189,8 @@ export async function openEngine({ name, idb = indexedDB, now = () => Date.now()
     get device() { return state.device; },
     /** @param {string} id */
     get: (id) => view(mem.get(id)),
+    /** Cuándo se cambió un campo por última vez, o 0. @param {string} id @param {string} field */
+    when: (id, field) => { const s = mem.get(id)?.stamps[field]; return s ? msOf(s) : 0; },
     /** @param {string} entity @returns {any[]} */
     all: (entity) => { const out = []; for (const r of mem.values()) if (r.entity === entity) { const v = view(r); if (v) out.push(v); } return out; },
     /** Avisa tras cada cambio, también si lo hizo otra pestaña. Devuelve cómo dejar de escuchar. @param {(ids: string[]) => void} f */

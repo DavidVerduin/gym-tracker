@@ -3,6 +3,8 @@ export const MUSCLES = {
   chest: 'Pecho', shoulders: 'Hombros', triceps: 'Tríceps', lats: 'Dorsales', 'middle-back': 'Espalda media', traps: 'Trapecios', biceps: 'Bíceps', forearms: 'Antebrazos', neck: 'Cuello',
   quadriceps: 'Cuádriceps', hamstrings: 'Isquiotibiales', glutes: 'Glúteos', calves: 'Gemelos', adductors: 'Aductores', abductors: 'Abductores', abdominals: 'Abdominales', 'lower-back': 'Lumbares',
 };
+/** Los que se tienen en cuenta si no se dice otra cosa, por importancia. Los demás se trabajan de paso con estos. */
+export const MAIN = ['chest', 'lats', 'quadriceps', 'shoulders', 'hamstrings', 'middle-back', 'glutes', 'triceps', 'biceps', 'abdominals', 'calves'];
 /** Se guardan como texto separado por comas: así dos listas iguales son el mismo valor. @param {string | null | undefined} t */
 export const muscleList = (t) => (t ? t.split(',') : []);
 /** @param {unknown} v */

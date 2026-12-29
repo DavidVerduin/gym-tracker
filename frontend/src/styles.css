@@ -25,7 +25,7 @@ button,input,select,textarea{font:inherit;color:inherit} ::placeholder{color:var
 /* Las fichas salen de abajo, donde llega el pulgar. */
 dialog{margin:auto auto 0;width:min(100%,560px);max-width:none;max-height:92dvh;border:0;border-radius:24px 24px 0 0;padding:22px 18px calc(18px + var(--bottom));background:var(--surface);color:var(--text);overflow-y:auto;overscroll-behavior:contain} dialog::backdrop{background:var(--veil)}
 .act{display:flex;gap:10px} .act .btn{flex:1;min-height:52px}
-:root:has(ui-nav:not(.inline)){--dock:62px}
+:root:has(ui-nav:not(.inline)){--dock:62px} :root:has(page-prepare footer){--dock:76px}
 /* Una pantalla dentro de `app-root`: el contenido empuja la barra de abajo hasta el final. */
 app-root>:not(router-outlet,ui-toasts){display:flex;flex-direction:column;min-height:100dvh} app-root>*>.page{flex:1;width:100%} app-root>*>.bar{width:100%}
 .row{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;color:inherit;text-decoration:none} .row :is(b,small){display:block;overflow-wrap:anywhere} .row small{color:var(--muted)}
