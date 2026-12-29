@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Training } from '../core/training';
@@ -36,8 +36,15 @@ export class SessionPage {
   go(queryParams: Record<string, string | number>) { this.pushed = true; void this.router.navigate([], { queryParams }); }
   async finish() { const id = await this.t.finish(); if (id) void this.router.navigate(['/hecha', id]); }
   hide() {
-    const i = this.t.cards().indexOf(this.open()!); if (this.pushed) this.location.back(); else void this.router.navigate([], { queryParams: {}, replaceUrl: true }); this.pushed = false;
-    setTimeout(() => this.host.querySelectorAll<HTMLElement>('session-card .open')[i]?.focus({ preventScroll: true }), 50);
+    if (this.pushed) this.location.back(); else void this.router.navigate([], { queryParams: {}, replaceUrl: true }); this.pushed = false;
+  }
+  /** Al cerrarse la ficha, también con «Atrás», el foco vuelve al ejercicio del que salió. */
+  private from = '';
+  constructor() {
+    effect(() => {
+      const c = this.open(), id = this.from; this.from = c?.item.id ?? ''; if (c || !id) return;
+      setTimeout(() => this.host.querySelectorAll<HTMLElement>('session-card .open')[this.t.cards().findIndex((x) => x.item.id === id)]?.focus({ preventScroll: true }));
+    });
   }
   /** Al recolocar la pastilla el navegador suelta el foco del botón: se le devuelve, o al otro si ya no se puede seguir. */
   async shift(i: number, by: number) {
