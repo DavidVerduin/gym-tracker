@@ -3,6 +3,7 @@ import { openEngine, type Change, type Engine } from '@shared/client/engine.js';
 import { createScheduler } from '@shared/client/scheduler.js';
 import { createSync, SyncError } from '@shared/client/sync.js';
 import { Account, ApiError, deviceName } from './account';
+import { Photos } from './photos';
 
 /** `local`: sin cuenta, solo en este dispositivo. `login`: el servidor ya no reconoce a este dispositivo. */
 export type SyncState = 'local' | 'ok' | 'busy' | 'offline' | 'login' | 'update' | 'error';
@@ -11,12 +12,14 @@ const NAME = 'gym';
 /** Puerta de la interfaz a los datos: señales para leer y `run` para cambiar. Nunca espera a la red. */
 @Injectable({ providedIn: 'root' })
 export class Data {
-  private readonly account = inject(Account);
+  private readonly account = inject(Account); private readonly photos = inject(Photos);
   private engine?: Engine; private opening?: Promise<void>; private scheduler?: ReturnType<typeof createScheduler>;
   private readonly tick = signal(0); private readonly net = signal<{ busy: boolean; error: any }>({ busy: false, error: null });
 
-  /** Cambios que el servidor aún no ha confirmado. */
-  readonly pending = computed(() => { this.tick(); return this.engine?.pending ?? 0; });
+  /** Lo que hay de un tipo de dato, siempre al día. */
+  list<T>(entity: string) { return computed(() => { this.tick(); return (this.engine?.all(entity) ?? []) as T[]; }); }
+  /** Cambios y fotos que el servidor aún no ha confirmado. */
+  readonly pending = computed(() => { this.tick(); return (this.engine?.pending ?? 0) + this.photos.pending(); });
   /** Cambios que el servidor no ha aceptado. */
   readonly rejected = computed(() => { this.tick(); return this.engine?.rejected ?? 0; });
   readonly state = computed<SyncState>(() => {
@@ -32,7 +35,7 @@ export class Data {
       for (const e of ['online', 'offline', 'focus', 'pageshow']) addEventListener(e, () => this.sync());
       document.addEventListener('visibilitychange', () => { if (!document.hidden) this.sync(); });
       navigator.storage?.persist?.().catch(() => {}); // que el navegador no los borre para hacer sitio
-      this.sync();
+      await this.photos.start(); this.sync();
     })());
   }
   /** Sube y baja lo que haya, si hay cuenta. */
@@ -43,7 +46,7 @@ export class Data {
       const send = (body: unknown) => this.account.send('POST', '/sync', body).catch((e: ApiError) => { throw new SyncError(e.status, e.message); });
       const s = createSync({ engine, user: user.id, label: deviceName(), send, lock: (fn) => (navigator.locks ? (navigator.locks.request(`${NAME}-sync`, fn) as Promise<void>) : fn()) });
       // Mientras reintenta se sigue enseñando el último fallo: si no, el aviso parpadearía.
-      this.scheduler = createScheduler({ sync: () => s.sync(), onState: ({ busy, error }) => this.net.update((o) => ({ busy, error: busy ? o.error : error })) });
+      this.scheduler = createScheduler({ sync: async () => { await s.sync(); await this.photos.push(engine.all('exercise').flatMap((x) => (x.photo ? [x.photo] : []))); }, onState: ({ busy, error }) => this.net.update((o) => ({ busy, error: busy ? o.error : error })) });
     }
     void this.scheduler.now();
   }
@@ -61,5 +64,5 @@ export class Data {
   }
   async logout() { await this.account.logout(); await this.leave(null); }
   /** Borra los datos de este dispositivo y vuelve a empezar, con otra cuenta o sin ninguna. */
-  private async leave(next: Parameters<Account['keep']>[0]) { this.scheduler?.stop(); await this.engine?.destroy(); this.account.keep(next); location.reload(); return true; }
+  private async leave(next: Parameters<Account['keep']>[0]) { this.scheduler?.stop(); await this.engine?.destroy(); await this.photos.clear(); this.account.keep(next); location.reload(); return true; }
 }

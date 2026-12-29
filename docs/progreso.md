@@ -12,7 +12,7 @@ Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 | F1 | Pruebas manuales de la fase 1 | Pendiente |
 | T04 | Motor de datos del dispositivo | Hecha |
 | T05 | Servidor: cuenta, sincronización y copias | Hecha |
-| T06 | Catálogo de ejercicios con imagen | Pendiente |
+| T06 | Catálogo de ejercicios con imagen | Hecha |
 | F2 | Pruebas manuales de la fase 2 | Pendiente |
 | T07 | Base visual y temas de colores | Pendiente |
 | T08 | Panel de sesión | Pendiente |

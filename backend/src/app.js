@@ -4,6 +4,7 @@ import express from 'express';
 import { PROTOCOL } from '../../shared/src/version.js';
 import { createAuth } from './auth.js';
 import { fail } from './lib/util.js';
+import { createPhotos } from './photos.js';
 import { createSync } from './sync.js';
 
 const CSP = Object.entries({
@@ -29,11 +30,12 @@ export function createApp({ db, config, log = console, now, oldest }) {
   });
   app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store'); if (!['GET', 'HEAD'].includes(req.method) && !trusted(req)) fail(403, 'Origen no permitido'); next(); });
   const auth = createAuth(db, config, now), small = express.json({ limit: '256kb' }), large = express.json({ limit: '20mb' });
-  app.use((req, res, next) => (req.path === '/api/sync' ? auth.requireUser(req, res, () => large(req, res, next)) : small(req, res, next)));
+  const heavy = (req) => req.path === '/api/sync' || (req.method === 'PUT' && req.path.startsWith('/api/photos/'));
+  app.use((req, res, next) => (heavy(req) ? auth.requireUser(req, res, () => large(req, res, next)) : small(req, res, next)));
   app.use((req, _res, next) => { if (!req.body || typeof req.body !== 'object') req.body = {}; next(); });
   app.get('/api/health', (_req, res) => { db.get('SELECT 1'); res.json({ status: 'ok', protocol: PROTOCOL }); });
   app.use('/api/auth', auth.router);
-  app.use('/api', auth.requireUser, createSync({ db, now, oldest }));
+  app.use('/api', auth.requireUser, createSync({ db, now, oldest }), createPhotos({ db, config, now }));
   app.use('/api', () => fail(404, 'No existe'));
 
   if (fs.existsSync(config.staticDir)) {

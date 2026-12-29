@@ -3,12 +3,14 @@ import { RouterOutlet, type Routes } from '@angular/router';
 import { Data } from './core/data';
 import { Toast } from './core/toast';
 import { AccountPage } from './pages/account.page';
+import { ExercisesPage } from './pages/exercises.page';
 import { SessionPage } from './pages/session.page';
 import { Toasts } from './ui/toasts';
 
 export const routes: Routes = [
   { path: '', component: SessionPage, title: 'Gym Tracker' },
   { path: 'cuenta', component: AccountPage, title: 'Cuenta · Gym Tracker' },
+  { path: 'ejercicios', component: ExercisesPage, title: 'Ejercicios · Gym Tracker' },
   { path: '**', redirectTo: '' },
 ];
 
