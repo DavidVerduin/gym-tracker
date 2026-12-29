@@ -2,6 +2,7 @@ import { computed, DOCUMENT, effect, inject, Injectable, signal, untracked } fro
 import { Capacitor, SystemBars, SystemBarsStyle, SystemBarType } from '@capacitor/core';
 import { AUTO, themeOf } from '@shared/src/themes.js';
 import { Prefs } from './prefs';
+import { Screen } from './screen';
 
 const KEY = 'gym.tema';
 /** Aplica los colores. El tema viaja con los ajustes, pero se recuerda también aquí para no cambiar de color al abrir. */
@@ -27,6 +28,8 @@ export class Look {
       if (!Capacitor.isNativePlatform()) return;
       // La tinta sobre el acento es la contraria a la del resto del tema.
       for (const [bar, white] of [[SystemBarType.StatusBar, top === 'accent' ? !t.dark : t.dark], [SystemBarType.NavigationBar, t.dark || this.black()]] as const) SystemBars.setStyle({ bar, style: style(white) }).catch(() => {});
+      // Con un WebView antiguo la interfaz no llega hasta las barras: detrás tiene que haber el mismo color.
+      Screen.paint({ top: t.vars[top], bottom: this.black() ? 'black' : t.vars.surface }).catch(() => {});
     });
   }
   private keep(id: string) { this.choice.set(id); localStorage.setItem(KEY, id); }

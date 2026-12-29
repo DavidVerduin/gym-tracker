@@ -18,7 +18,7 @@ Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 | T08 | Panel de sesión | Hecha |
 | T09 | Ficha para apuntar el ejercicio | Hecha |
 | T10 | Empezar, terminar y recuperar la sesión | Hecha |
-| T11 | Sesión completa dentro de la APK | Pendiente |
+| T11 | Sesión completa dentro de la APK | Hecha |
 | T12 | Instalar y actualizar | Pendiente |
 | T19 | Fondo de la app | Pendiente |
 | F3 | Pruebas manuales de la fase 3 | Pendiente |

@@ -59,3 +59,14 @@ test('una sesión sin nada apuntado no se guarda, y un ejercicio se quita con vu
   await page.goto('/'); await begin(page, DAY.slice(1, 3)); await card(page, 'Press de banca').locator('.open').click(); await button(page, 'Quitar ejercicio').click(); await expect(page.locator('session-card')).toHaveCount(1); await button(page, 'Deshacer').click(); await expect(card(page, 'Press de banca')).toContainText('2 de 4');
   await card(page, 'Press de banca').locator('.open').click(); await button(page, 'Quitar ejercicio').click(); await expect(page.locator('session-card')).toHaveCount(1); await button(page, 'Terminar sesión').click(); await expect(button(page, 'Empezar una sesión vacía')).toBeVisible(); expect((await state(page)).map((l) => l.length)).toEqual([0, 0, 0]); await button(page, 'Deshacer').click(); await expect(page.locator('session-card')).toHaveCount(1);
 });
+
+test('mientras se abre lo guardado no ofrece empezar otra sesión, y lo que se toca no se pierde', async ({ page }) => {
+  const errors = errorsOf(page); await page.goto('/'); await begin(page, DAY);
+  await page.addInitScript(() => { // un móvil lento: los datos tardan en abrirse
+    const p = Object.getOwnPropertyDescriptor(IDBRequest.prototype, 'onsuccess')!;
+    Object.defineProperty(IDBRequest.prototype, 'onsuccess', { ...p, set(this: IDBRequest, f: () => void) { p.set!.call(this, this instanceof IDBOpenDBRequest ? () => setTimeout(f, 2500) : f); } });
+  });
+  await page.reload(); await expect(page.getByRole('timer')).toBeVisible(); await expect(page.getByRole('heading', { name: '¿Qué toca hoy?' })).toHaveCount(0); await expect(page.locator('session-card')).toHaveCount(0); await expect(page.locator('session-card')).toHaveCount(8);
+  await page.goto('/ajustes'); await page.getByRole('radio', { name: 'Coral' }).check({ force: true }); await expect(page.locator('ui-toasts p')).toHaveCount(0);
+  await expect.poll(async () => (await dump(page, 'prefs'))[0].map((x) => x['theme'])).toEqual(['coral']); expect(errors).toEqual([]);
+});

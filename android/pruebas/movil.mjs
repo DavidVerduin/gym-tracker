@@ -30,6 +30,9 @@ export const online = () => until('hay red', () => /VALIDATED|CONNECTED/.test(sh
 
 export function photo(name) { fs.mkdirSync(OUT, { recursive: true }); fs.writeFileSync(`${OUT}/${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64e6 })); }
 
+/** Color de un punto de la pantalla, «#rrggbb». En negativo cuenta desde abajo. */
+export function pixel(x, y) { const b = execFileSync('adb', ['exec-out', 'screencap'], { maxBuffer: 64e6 }), w = b.readUInt32LE(0), h = b.readUInt32LE(4), at = b.length - w * h * 4 + ((y < 0 ? h + y : y) * w + x) * 4; return `#${b.subarray(at, at + 3).toString('hex')}`; }
+
 /** Con el móvil desbloqueado, abre la aplicación y se conecta a su interfaz. */
 export async function open() { await unlock(); sh(`am start -W -n ${APP}/.MainActivity`); return web(); }
 export async function web() {
@@ -57,7 +60,7 @@ export async function web() {
     see: (what) => until(`se ve «${what}»`, async () => { const t = await page.text(); return typeof what === 'string' ? t.includes(what) : what.test(t); }),
     /** Toca un botón, enlace o casilla por su nombre accesible, como un dedo: falla si algo lo tapa. */
     async tap(name) {
-      const at = await until(`se puede tocar «${name}»`, () => page.eval(`(() => { const w = ${JSON.stringify(name)}, l = [...document.querySelectorAll('button,a,input,label:has(input[type=file],input[type=checkbox]),[role=button],[role=radio]')].filter((e) => e.getClientRects().length && !e.disabled);
+      const at = await until(`se puede tocar «${name}»`, () => page.eval(`(() => { const w = ${JSON.stringify(name)}, l = [...document.querySelectorAll('button,a,input,label:has(input[type=file],input[type=checkbox],input[type=radio]),[role=button],[role=radio]')].filter((e) => e.getClientRects().length && !e.disabled);
         const e = l.find((e) => (e.getAttribute('aria-label') ?? e.innerText ?? '').trim() === w) ?? l.find((e) => (e.getAttribute('aria-label') ?? e.innerText ?? '').includes(w)); if (!e) return null;
         e.scrollIntoView({ block: 'nearest' }); const b = e.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, top = document.elementFromPoint(x, y); return top && (e.contains(top) || top.contains(e)) ? { x, y } : null; })()`));
       await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] }); await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
