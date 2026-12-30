@@ -21,6 +21,6 @@ export class Stepper {
   done(i: HTMLInputElement, text: string) { this.typing = false; i.value = text; this.shown.set(text); }
   private show(v: number | null) { const k = this.kind(); return k ? showLeg(v, this.field() as LegField, k) : showValue(v, this.field() as Field); }
   /** Al tocar la cifra se selecciona entera, para escribir encima. Un instante después: Safari, al levantar el dedo, quitaría la selección. */
-  all(i: HTMLInputElement) { i.select(); setTimeout(() => { if (document.activeElement === i && i.value === this.text()) i.select(); }); }
+  all(i: HTMLInputElement) { i.select(); setTimeout(() => { if (document.activeElement === i && !this.typing) i.select(); }); }
   read(i: HTMLInputElement) { const k = this.kind(), v = k ? readLeg(i.value, this.field() as LegField, k) : readValue(i.value, this.field() as Field); if (v === undefined || (v === null && !this.empty())) this.done(i, this.text()); else { this.done(i, this.show(v)); this.put.emit(v); } }
 }
