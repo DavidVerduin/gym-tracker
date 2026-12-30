@@ -5,6 +5,7 @@ Aplicación propia para entrenar en el gimnasio sin salir de ella.
 - **Apuntar cuesta un toque:** el botón «+1» guarda una serie con los valores de la última vez.
 - **La lista se ordena sola:** el ejercicio que empiezas se pone detrás de los terminados y a la vista; al completarlo, pasa al siguiente.
 - **Sin cobertura:** todo se guarda en el móvil y se sincroniza después.
+- **Se puede apuntar después:** si te dejaste el móvil en casa, guardas la sesión en su día, partiendo de una preparada o de otra que ya hiciste. Todas las hechas están en una lista, y se pueden corregir o borrar.
 - **Fuera del gimnasio:** preparar sesiones y grupos de sesiones, ver qué músculos faltan esta semana, progreso y metas.
 - **Cuentas para toda la casa:** quien administra invita con un enlace o un QR, y cada cuenta ve solo lo suyo. Sin cuenta también funciona, en un solo dispositivo.
 - **Análisis:** dice qué mirar de tus semanas, siempre con los datos de los que sale y sin ponerte nota.

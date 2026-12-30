@@ -12,18 +12,24 @@ import { ExercisePage } from './pages/exercise.page';
 import { PeoplePage } from './pages/people.page';
 import { InvitePage } from './pages/invite.page';
 import { ExercisesPage } from './pages/exercises.page';
+import { OtherDayPage } from './pages/other-day.page';
+import { PastPage } from './pages/past.page';
 import { PlanPage } from './pages/plan.page';
 import { PreparePage } from './pages/prepare.page';
 import { ProgramPage } from './pages/program.page';
 import { ProgressPage } from './pages/progress.page';
 import { QualityPage } from './pages/quality.page';
 import { SessionPage } from './pages/session.page';
+import { SessionsPage } from './pages/sessions.page';
 import { SettingsPage } from './pages/settings.page';
 import { Toasts } from './ui/toasts';
 
 export const routes: Routes = [
   { path: '', component: SessionPage, title: 'Ogagym' },
   { path: 'hecha/:id', component: DonePage, title: 'Resumen · Ogagym' },
+  { path: 'otro-dia', component: OtherDayPage, title: 'Apuntar otro día · Ogagym' },
+  { path: 'sesiones', component: SessionsPage, title: 'Sesiones hechas · Ogagym' },
+  { path: 'sesion/:id', component: PastPage, title: 'Apuntar sesión · Ogagym' },
   { path: 'preparar', component: PlanPage, title: 'Preparar · Ogagym' },
   { path: 'preparar/:id', component: PreparePage, title: 'Preparar sesión · Ogagym' },
   { path: 'grupo/:id', component: ProgramPage, title: 'Grupo · Ogagym' },

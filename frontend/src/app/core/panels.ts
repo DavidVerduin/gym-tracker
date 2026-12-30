@@ -2,10 +2,12 @@ import { Location } from '@angular/common';
 import { computed, effect, ElementRef, inject, type Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
+import type { Row } from '@shared/src/plan.js';
+import type { Past } from '@shared/src/training.js';
 import type { View } from './training';
 
-/** Una lista de ejercicios que se puede cambiar: la de la sesión en marcha o la de una preparada. */
-export interface Source { cards: Signal<View[]>; card(id: string): View | null; move(from: number, by: number): Promise<unknown>; drop(id: string): Promise<unknown> }
+/** Una lista de ejercicios que se puede cambiar: la de la sesión en marcha, la de una ya hecha o la de una preparada, donde no se marca nada. `past`: lo hecho antes de cada ejercicio. */
+export interface Source { cards: Signal<View[]>; card(id: string): View | null; move(from: number, by: number): Promise<unknown>; drop(id: string): Promise<unknown>; past(exercise: string): Past[]; mark?(id: string, pick: (c: View) => Row[]): Promise<unknown> }
 
 /** Lo que se abre sobre una lista de ejercicios: la ficha de uno o el buscador. Va en la dirección: así «Atrás» lo cierra, y al recargar sigue ahí. */
 export function panels(from: Source) {

@@ -12,7 +12,7 @@ import { Exercises } from './exercises';
 import type { Source } from './panels';
 import { Photos } from './photos';
 import { Prefs } from './prefs';
-import { listed, Training, type View } from './training';
+import { listed, Training, type Moment, type View } from './training';
 
 /** Las sesiones preparadas. Se guardan al momento, igual que lo que se apunta. */
 @Injectable({ providedIn: 'root' })
@@ -22,16 +22,16 @@ export class Plans {
   readonly all = computed(() => [...this.templates()].sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1))); private readonly ids = computed(() => new Set(this.templates().map((x) => x.id)));
   get(id: string) { return this.all().find((x) => x.id === id) ?? null; } has(id: string | null | undefined) { return !!id && this.ids().has(id); }
 
-  /** Sus ejercicios, en orden y con lo que toca hacer hoy de cada uno. */
-  cardsOf(id: string): View[] {
-    return this.todos().filter((x) => x.template === id).sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1)).map((x) => { const plan = planNow(x, this.data.when(x.id, 'plan'), this.t.past(x.exercise)); return this.t.view({ item: { ...x, session: id, plan }, rows: rowsOf({ plan }, []), done: 0 }); });
+  /** Sus ejercicios, en orden y con lo que toca hacer hoy de cada uno, o lo que tocaba en otro momento. */
+  cardsOf(id: string, of?: Moment): View[] {
+    return this.todos().filter((x) => x.template === id).sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1)).map((x) => { const plan = planNow(x, this.data.when(x.id, 'plan'), this.t.past(x.exercise, of)); return this.t.view({ item: { ...x, session: id, plan }, rows: rowsOf({ plan }, []), done: 0 }); });
   }
   /** Una preparada, para cambiarla. La que aún no existe se crea con el primer cambio: así, entrar y salir no deja sesiones vacías. */
   edit(id: () => string, program: () => string | undefined = () => undefined) {
     const cards = computed(() => this.cardsOf(id())), name = computed(() => this.get(id())?.name ?? `Sesión ${this.all().length + 1}`);
     const end = () => (this.all().at(-1)?.order ?? -1) + 1, act = (build: () => Change[], text?: string, fields: Partial<Template> = {}) => this.t.act(() => (this.get(id()) ? build() : [{ do: 'create', entity: 'template', id: id(), fields: { name: name(), order: end(), ...(program() ? { program: program() } : {}), ...fields } }, ...build()]), text);
     const set = (changes: Partial<Template>) => act(() => (this.get(id()) ? [{ do: 'edit', id: id(), changes }] : []), '', changes);
-    const source: Source = { cards, card: (item) => cards().find((c) => c.item.id === item) ?? null, move: (from, by) => act(() => move(cards(), from, from + by)), drop: (item) => { const x = source.card(item)?.x.name; return act(() => (source.card(item) ? [{ do: 'delete', id: item }] : []), `${x}, quitado`); } };
+    const source: Source = { cards, past: (x) => this.t.past(x), card: (item) => cards().find((c) => c.item.id === item) ?? null, move: (from, by) => act(() => move(cards(), from, from + by)), drop: (item) => { const x = source.card(item)?.x.name; return act(() => (source.card(item) ? [{ do: 'delete', id: item }] : []), `${x}, quitado`); } };
     return {
       ...source, name,
       /** Entra con lo que se hizo la última vez. */
@@ -42,9 +42,10 @@ export class Plans {
       remove: () => this.t.act(() => (this.get(id()) ? discard(id(), this.todos()) : []), `${name()}, borrada`),
     };
   }
-  start(x: Template) { return this.t.start(() => this.get(x.id)?.name ?? x.name, () => this.cardsOf(x.id).map(({ item: { exercise, plan, rest } }) => ({ exercise, plan, rest })), x.id); }
+  start(x: Template) { return this.t.start(() => this.get(x.id)?.name ?? x.name, () => this.todo(x.id), x.id); }
+  todo(id: string, of?: Moment) { return this.cardsOf(id, of).map(({ item: { exercise, plan, rest } }) => ({ exercise, plan, rest })); }
   draft() { return randomId(); }
-  about(id: string) { return listed(this.cardsOf(id)); }
+  about(id: string) { return listed(this.cardsOf(id).map((c) => c.x.name)); }
 
   /** Cuántas imágenes tiene ya este dispositivo de las que necesita. Nulo si no hay servidor del que traerlas. */
   images(id: string) { return this.photos.count(this.cardsOf(id).flatMap((c) => (c.x.photo ? [c.x.photo] : []))); }

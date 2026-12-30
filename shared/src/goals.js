@@ -25,9 +25,10 @@ export function check(g, { sessions, items, by, exercise }, now) {
   const end = dueEnd(g.due), done = sessions.filter((s) => s.end && s.start < (g.closed ?? Infinity)).sort((a, b) => a.start - b.start || (a.id < b.id ? -1 : 1)), of = new Map(done.map((s) => [s.id, /** @type {import('./training.js').Item[]} */ ([])])); for (const i of items) of.get(i.session)?.push(i);
   const state = (/** @type {boolean} */ met) => (g.closed ? 'closed' : met ? 'met' : now >= end ? 'late' : 'open');
   if (g.type === 'mark') {
+    // La fecha es la de la sesión, aunque la serie se apuntara o se corrigiera otro día.
     /** @type {Done | null} */
     let best = null, ratio = 0; const hits = [];
-    for (const s of done) for (const x of (of.get(s.id) ?? []).filter((i) => i.exercise === g.exercise).flatMap((i) => by.get(i.id) ?? []).sort((a, b) => a.at - b.at)) { const r = near(g, x); if (r > ratio) { ratio = r; best = x; } if (r === 1 && !hits.length) hits.push({ session: s.id, at: x.at }); }
+    for (const s of done) for (const x of (of.get(s.id) ?? []).filter((i) => i.exercise === g.exercise).flatMap((i) => by.get(i.id) ?? []).sort((a, b) => a.at - b.at)) { const r = near(g, x); if (r > ratio) { ratio = r; best = x; } if (r === 1 && !hits.length) hits.push({ session: s.id, at: Math.min(Math.max(x.at, s.start), s.end ?? x.at) }); }
     return { state: state(hits.length > 0), ratio, value: 0, best, hits, streak: 0 };
   }
   const target = g.count ?? 1, from = weekStart(g.from), /** @type {Map<number, number>} */ weeks = new Map(), /** @type {Map<number, { session: string, at: number }>} */ hits = new Map();
