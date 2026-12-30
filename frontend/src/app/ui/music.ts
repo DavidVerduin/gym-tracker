@@ -21,7 +21,7 @@ import { Icon } from './icon';
   </section> }
   <dialog #sheet aria-labelledby="guide-title"><h2 id="guide-title">Manejar la música desde aquí</h2>
     <p>Android lo llama «acceso a las notificaciones». La app solo lo usa para saber qué suena: no lee ni guarda tus notificaciones.</p>
-    <ol><li>Toca «Dar permiso» y activa Gym Tracker.<button type="button" class="go" (click)="m.allow()">Dar permiso</button></li>
+    <ol><li>Toca «Dar permiso» y activa Ogagym.<button type="button" class="go" (click)="m.allow()">Dar permiso</button></li>
       <li>Si Android dice que es un <b>ajuste restringido</b>, abre la información de la app y elige «Permitir ajustes restringidos»: está en los tres puntos de arriba o, en algunos móviles, al final de esa pantalla. Después repite el paso 1.<button type="button" (click)="m.details()">Información de la app</button></li></ol>
     <button type="button" class="close" (click)="sheet.close()">{{ done() ? 'Listo, ya está activado' : 'Ahora no' }}</button></dialog>`,
   styles: `section{position:relative;isolation:isolate;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:9px 12px calc(9px + var(--keys)) 16px;background:var(--dark);color:var(--on-dark)}

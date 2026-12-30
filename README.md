@@ -1,4 +1,6 @@
 # Gym Tracker
+
+La app se llama **Ogagym**; «Gym Tracker» es el nombre del repositorio.
 Panel de entrenamiento para el móvil: cronómetro, ejercicios y música en una sola pantalla. Funciona sin conexión y se sincroniza con un servidor propio.
 
 - **Web:** `docker compose up` y abre el puerto 4600.

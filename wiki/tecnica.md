@@ -1,6 +1,7 @@
-# Gym Tracker — Técnica
+# Ogagym — Técnica
 - **Interfaz:** Angular, la misma en la web y en la aplicación de Android, que se empaqueta con Capacitor.
 - **Parte nativa:** cronómetro en la notificación, control de la música y pantalla encendida.
+- **Animación de inicio:** va aparte de la aplicación, no recibe los toques y nada la espera. El primer toque la quita, y si algo falla se va sola. En Android empieza en el mismo dibujo con el que el sistema abre la aplicación.
 - **Cronómetro:** se guarda cuándo empezó, no cuánto lleva. En Android el tiempo de la notificación lo dibuja el propio sistema, así que avanza aunque la aplicación esté cerrada; la cuenta usa el reloj interno del móvil y aguanta cambios de hora y reinicios.
 - **Pantalla encendida:** solo durante la sesión y con la aplicación delante. En Android es una propiedad de la ventana y no pide permisos; en la web usa el bloqueo de pantalla del navegador.
 - **Música:** maneja la sesión de sonido que Android tenga abierta, sea de la aplicación que sea, sin la API de Spotify. Android exige para eso el acceso a las notificaciones: el servicio está vacío y pide que no se le entregue ninguna. Android solo dice por dónde iba la canción en su último aviso; la línea que avanza la calcula la propia interfaz.

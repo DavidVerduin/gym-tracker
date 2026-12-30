@@ -6,7 +6,7 @@
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build --configuration production && node scripts/sw.mjs",
-    "lint": "node scripts/tokens.mjs",
+    "lint": "node scripts/tokens.mjs && tsc --ignoreConfig --noEmit --allowJs --checkJs --strict --target es2024 --lib es2024,dom,dom.iterable public/inicio.js",
     "e2e": "playwright test --trace off"
   },
   "dependencies": {

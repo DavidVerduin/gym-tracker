@@ -1,6 +1,6 @@
 # Condiciones de cumplimiento
 
-Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **113 condiciones con prueba automática y 22 pruebas manuales**. Las manuales son solo las que ningún test puede sustituir; sus pasos están en `pruebas-manuales.md`.
+Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **122 condiciones con prueba automática y 22 pruebas manuales**. Las manuales son solo las que ningún test puede sustituir; sus pasos están en `pruebas-manuales.md`.
 
 - **Una tarea está terminada** cuando todas sus condiciones tienen un test en verde. Cada test lleva en el nombre el identificador de la condición, por ejemplo `T08-C3`, y el CI falla si falta alguno.
 - **Una fase está cumplida** cuando sus tareas están fusionadas y sus pruebas manuales, hechas. El propietario ha pedido dejar las manuales para el final: las fases avanzan sin esperar por ellas, pero ninguna se da por cumplida hasta que se hagan.
@@ -207,6 +207,20 @@ Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **113 con
 |---|---|---|
 | T22-C1 | Con navegación por gestos, la barra de música deja el mismo espacio encima y debajo de los botones y llega al borde de la pantalla | Navegador: mide los huecos. Android: mide los huecos en la pantalla entera |
 | T22-C2 | Con los tres botones de Android, los de la música quedan por encima y se pueden tocar | Navegador: mide los huecos. Android: cambia el tipo de navegación y los compara |
+
+### T23 · Animación de inicio · [#53](https://github.com/DavidVerduin/gym-tracker/issues/53)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T23-C1 | La mancuerna empieza cerrada con cuatro discos, se abre con tres a cada lado y OGAGYM justo en el hueco, y gira 90° en sentido horario. Cada disco crece hasta ocupar el sitio de una pieza de la app: los de la izquierda, arriba; los de la derecha, abajo | Navegador: para la animación en cada paso y mide las piezas |
+| T23-C2 | En cualquier momento de la animación, con la app ya cargada, el primer toque hace lo suyo en ella y la animación se quita | Navegador: toca en varios momentos. Android: con el dedo |
+| T23-C3 | La app arranca y carga igual con la animación que sin ella, y se puede usar entera aunque la animación se quede congelada | Navegador: la congela en el primer instante y usa la app |
+| T23-C4 | Si la app tarda, no arranca o falla la propia animación, esta se quita sola en menos de cinco segundos | Navegador: provoca cada fallo |
+| T23-C5 | Sale al abrir la app desde cero, y no al volver a ella, aunque Android la hubiera cerrado por falta de memoria | Navegador: recarga. Android: cambia de app, la cierra el sistema y la cierra el usuario |
+| T23-C6 | Con «quitar animaciones» en el móvil no sale. El lector de pantalla no la lee, no cambia el foco y cualquier tecla la quita | Navegador: ajustes del sistema, teclado y árbol de accesibilidad |
+| T23-C7 | Solo mueve lo que el móvil anima sin pasar por el hilo de la app (posición, giro, tamaño y transparencia), y al acabar no deja nada: ni elementos, ni animaciones, ni escuchas | Navegador: revisa todas las animaciones y la página al terminar |
+| T23-C8 | La app se llama Ogagym en todo lo que se ve, y sigue actualizándose sobre la que ya está instalada | CI: busca el nombre anterior. Android: nombre instalado y actualización |
+| T23-C9 | El icono con el que Android abre la app tiene los discos del mismo tamaño, sitio y color que el primer instante de la animación | CI: compara las medidas de los dos dibujos |
 
 ### Pruebas manuales de la fase 3 · [#21](https://github.com/DavidVerduin/gym-tracker/issues/21)
 

@@ -1,6 +1,6 @@
 {
   "appId": "io.github.davidverduin.gymtracker",
-  "appName": "Gym Tracker",
+  "appName": "Ogagym",
   "webDir": "dist/frontend/browser",
   "android": { "path": "../android" },
   "server": { "androidScheme": "https" },

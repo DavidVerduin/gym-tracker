@@ -1,0 +1,21 @@
+/* La animación de inicio, hasta que la mancuerna está abierta. El giro y el paso de los discos a pastillas los hace `public/inicio.js`, que es quien sabe dónde está cada pieza de la aplicación.
+   Solo se animan posición, giro, tamaño y transparencia: el móvil lo hace sin pasar por el hilo en el que está cargando la aplicación.
+   Las medidas y los colores de la mancuerna cerrada están también en el icono de arranque de Android (`mancuerna.xml`). */
+#inicio{position:fixed;inset:0;z-index:99;overflow:hidden;pointer-events:none;contain:strict;
+  --disc:24px;--tall:150px;--short:88px;--one:#6cb8f5;--two:#3d86c6;--three:#d6e9fb;--spring:cubic-bezier(.3,1.5,.5,1);animation:inicio-fin 0s 4.5s forwards}
+@supports (animation-timing-function:linear(0,1)){#inicio{--spring:linear(0,.012 2%,.05 4.3%,.41 13.5%,.72 21%,.96 29.5%,1.04 34.5%,1.075 40%,1.073 46%,1.018 62%,.996 72%,.992 80%,1)}}
+#inicio .stage{position:absolute;inset:0;background:#10151c}
+#inicio .rig{position:absolute;left:50%;top:50%;width:0;height:0;animation:inicio-abierta .88s}
+/* Los discos, planos como el resto de la aplicación. Al tumbarse y crecer, sus esquinas quedan como las de una pastilla. */
+#inicio i{position:absolute;left:calc(var(--disc)/-2);top:calc(var(--h)/-2);width:var(--disc);height:var(--h);border-radius:7px;overflow:hidden;background:var(--c);translate:calc(var(--from)*var(--s));animation:inicio-abre .74s .14s var(--spring) both}
+#inicio .left{--s:-1} #inicio .right{--s:1}
+#inicio .big{--c:var(--one);--h:var(--tall);--from:14px;--to:125px} #inicio .small{--c:var(--three);--h:var(--short);--from:42px;--to:153px;animation-delay:.155s} #inicio .new{--c:var(--two);--h:148px;--from:14px;--to:97px;animation-delay:.165s}
+/* El color de la pieza en la que se convierte. */
+#inicio b{position:absolute;inset:0;background:var(--tint);opacity:0}
+/* La palabra se estira con el hueco, como una barra telescópica: a lo ancho va siempre a la par que los discos. */
+#inicio .word{position:absolute;width:0;height:0;animation:inicio-barra .74s .162s var(--spring) both} #inicio svg{position:absolute;left:0;top:0;translate:calc(var(--x) - 50%) -50%;fill:#fff;animation:inicio-ola .3s calc(.58s + var(--i)*28ms) ease-in-out}
+@keyframes inicio-abre{from{translate:calc(var(--from)*var(--s))}to{translate:calc(var(--to)*var(--s))}}
+@keyframes inicio-barra{from{scale:.02 1;opacity:0}12%{opacity:1}to{scale:1;opacity:1}}
+@keyframes inicio-ola{50%{scale:1.13}}
+@keyframes inicio-abierta{to{opacity:1}}
+@keyframes inicio-fin{to{visibility:hidden}}

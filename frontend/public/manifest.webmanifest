@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Gym Tracker",
-  "short_name": "Gym Tracker",
+  "name": "Ogagym",
+  "short_name": "Ogagym",
   "description": "Cronómetro, ejercicios y progreso, también sin conexión",
   "lang": "es",
   "start_url": "/",

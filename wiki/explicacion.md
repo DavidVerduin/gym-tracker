@@ -1,4 +1,4 @@
-# Gym Tracker — Explicación
+# Ogagym — Explicación
 Aplicación propia para entrenar en el gimnasio sin salir de ella.
 
 - **Un solo panel:** cronómetro grande, ejercicios de la sesión y control de la música.

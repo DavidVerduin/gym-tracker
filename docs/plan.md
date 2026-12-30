@@ -98,7 +98,7 @@ El panel de la maqueta elegida, funcionando de verdad dentro de la APK.
 | T20 | Panel de sesión: cambios tras usarlo | T08, T09, T10 | [#48](https://github.com/DavidVerduin/gym-tracker/issues/48) |
 | T21 | Avance de la canción en la barra de música | T03, T20 | [#49](https://github.com/DavidVerduin/gym-tracker/issues/49) |
 | T22 | Barra de música más baja | T21 | [#52](https://github.com/DavidVerduin/gym-tracker/issues/52) |
-| T23 | Animación de inicio. Sin empezar: falta validar el flujo | T22 | [#53](https://github.com/DavidVerduin/gym-tracker/issues/53) |
+| T23 | Animación de inicio y nombre Ogagym | T22 | [#53](https://github.com/DavidVerduin/gym-tracker/issues/53) |
 | M3.1–M3.7 | Pruebas manuales de la fase | Todas las anteriores | [#21](https://github.com/DavidVerduin/gym-tracker/issues/21) |
 
 ### Fase 4 · Preparar la semana

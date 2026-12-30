@@ -12,7 +12,7 @@
 
     <style name="AppTheme.Launch" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/fondo</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/pesa</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/mancuerna</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>
 </resources>

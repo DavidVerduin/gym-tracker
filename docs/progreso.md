@@ -2,7 +2,7 @@
 
 Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 
-**Ahora:** las 19 tareas del plan están hechas y desplegadas desde el 2026-12-29. El propietario ya la usa en su móvil y ha pedido cambios: T20 a T23. La T23 no se empieza hasta que valide el flujo descrito en su issue. Siguen pendientes sus pruebas manuales; cada fallo que encuentre pasa a ser una issue. Los PR se fusionan solos con el CI en verde.
+**Ahora:** las 19 tareas del plan están hechas y desplegadas desde el 2026-12-29. El propietario ya la usa en su móvil y ha pedido cambios: T20 a T23, hechas. Siguen pendientes sus pruebas manuales; cada fallo que encuentre pasa a ser una issue. Los PR se fusionan solos con el CI en verde.
 
 | Tarea | Qué | Estado |
 |---|---|---|
@@ -24,7 +24,7 @@ Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 | T20 | Panel de sesión: cambios tras usarlo | Hecha |
 | T21 | Avance de la canción en la barra de música | Hecha |
 | T22 | Barra de música más baja | Hecha |
-| T23 | Animación de inicio | Espera a que el propietario valide el flujo |
+| T23 | Animación de inicio y nombre Ogagym | Hecha |
 | F3 | Pruebas manuales de la fase 3 | Pendiente |
 | T13 | Preparar una sesión | Hecha |
 | T14 | Grupos de sesiones | Hecha |
@@ -38,7 +38,6 @@ Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 En ese orden. T02 y T03 se pueden hacer a la vez.
 
 ## Pendiente del propietario
-- Validar el flujo de la animación de inicio (T23, #53).
 - Las pruebas manuales de cada fase: issues #19 a #23.
 - Revisar en `requisitos.md` lo marcado como «propuesto» y las «Decisiones por defecto».
 - Guardar fuera del servidor una copia de la clave de firma de la APK. Sin ella no se podría actualizar la app sin desinstalarla.
