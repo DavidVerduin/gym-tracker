@@ -3,7 +3,7 @@ import { openEngine, type Change, type Engine } from '@shared/client/engine.js';
 import { createScheduler } from '@shared/client/scheduler.js';
 import { createSync, SyncError } from '@shared/client/sync.js';
 import { isCatalog } from '@shared/src/schema.js';
-import { Account, ApiError, deviceName } from './account';
+import { Account, ApiError, deviceName, type Access } from './account';
 import { Photos } from './photos';
 
 /** `local`: sin cuenta, solo en este dispositivo. `login`: el servidor ya no reconoce a este dispositivo. */
@@ -60,15 +60,15 @@ export class Data {
   problems() { return this.engine!.problems(); }
   dismiss(group: string) { return this.engine!.dismiss(group); }
 
-  /** Entra en la cuenta. Lo apuntado sin cuenta se sube a ella. Si lo de aquí es de otra cuenta, `replace` decide si se borra. Falso si no se entra. */
-  async enter(server: string, username: string, password: string, replace: (old: string, pending: number) => boolean) {
+  /** Entra en la cuenta que dé `join`. Lo apuntado sin cuenta se sube a ella. Si lo de aquí es de otra cuenta, `replace` decide si se borra. Falso si no se entra. Con `to`, al cambiar de cuenta se sigue en esa pantalla. */
+  async enter(join: () => Promise<Access>, replace: (old: string, pending: number) => boolean, to?: string) {
     await this.open();
-    const next = await this.account.login(server, username, password), old = this.account.user(), other = !!old && old.id !== next.user.id;
+    const next = await join(), old = this.account.user(), other = !!old && old.id !== next.user.id;
     if (other && !replace(old.username, this.pending())) { await this.account.logout(next); this.sync(); return false; }
-    if (other) return this.leave(next);
+    if (other) return this.leave(next, to);
     this.account.keep(next); this.sync(); return true;
   }
   async logout() { await this.account.logout(); await this.leave(null); }
   /** Borra los datos de este dispositivo y vuelve a empezar, con otra cuenta o sin ninguna. */
-  private async leave(next: Parameters<Account['keep']>[0]) { this.scheduler?.stop(); await this.engine?.destroy(); await this.photos.clear(); this.account.keep(next); location.reload(); return true; }
+  private async leave(next: Access | null, to?: string) { this.scheduler?.stop(); await this.engine?.destroy(); await this.photos.clear(); this.account.keep(next); if (to) location.replace(to); else location.reload(); return true; }
 }

@@ -10,7 +10,7 @@ const TAKEN = 'Ese usuario ya está cogido. Prueba con otro';
 /** Al azar y que pase sus propias reglas. */
 export function randomPassword() { for (;;) { const p = crypto.randomBytes(9).toString('base64url'); if (!passwordProblem(p)) return p; } }
 export function checkPassword(v, username) { const bad = passwordProblem(v, username); need(!bad, bad); return v; }
-export function checkFree(db, username, except = '') { const bad = userProblem(username); need(!bad, bad); need(!db.get('SELECT 1 FROM users WHERE username=? AND id<>?', username, except), TAKEN, 409); return username; }
+export function checkFree(db, username, except = '') { const bad = userProblem(username); need(!bad, bad); if (db.get('SELECT 1 FROM users WHERE username=? AND id<>?', username, except)) fail(409, TAKEN, 'user'); return username; }
 
 export async function createAccount(db, username, password, { admin = false, now = Date.now, before = () => {} } = {}) {
   checkFree(db, username); const hash = await hashPassword(checkPassword(password, username));

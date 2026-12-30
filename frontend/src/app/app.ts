@@ -2,12 +2,14 @@ import { afterNextRender, ChangeDetectionStrategy, Component, effect, inject, In
 import { RouterOutlet, type Routes } from '@angular/router';
 import { Awake } from './core/awake';
 import { Data } from './core/data';
+import { Links } from './core/links';
 import { Look } from './core/look';
 import { Release } from './core/release';
 import { Toast } from './core/toast';
 import { AccountPage } from './pages/account.page';
 import { DonePage } from './pages/done.page';
 import { ExercisePage } from './pages/exercise.page';
+import { InvitePage } from './pages/invite.page';
 import { ExercisesPage } from './pages/exercises.page';
 import { PlanPage } from './pages/plan.page';
 import { PreparePage } from './pages/prepare.page';
@@ -29,6 +31,7 @@ export const routes: Routes = [
   { path: 'analisis', component: QualityPage, title: 'Análisis · Ogagym' },
   { path: 'ajustes', component: SettingsPage, title: 'Ajustes · Ogagym' },
   { path: 'cuenta', component: AccountPage, title: 'Cuenta · Ogagym' },
+  { path: 'invitacion', component: InvitePage, title: 'Invitación · Ogagym' },
   { path: 'ejercicios', component: ExercisesPage, title: 'Ejercicios · Ogagym' },
   { path: '**', redirectTo: '' },
 ];
@@ -36,7 +39,7 @@ export const routes: Routes = [
 @Component({ selector: 'app-root', imports: [RouterOutlet, Toasts], changeDetection: ChangeDetectionStrategy.OnPush, template: `<router-outlet/><ui-toasts/>` })
 export class App {
   constructor() {
-    inject(Look); inject(Awake); inject(Release); const toast = inject(Toast); inject(Data).open().catch((e) => { console.error('Datos:', e); toast.show('Este navegador no deja guardar datos: lo que apuntes se perderá', true); });
+    inject(Look); inject(Awake); inject(Release); inject(Links); const toast = inject(Toast); inject(Data).open().catch((e) => { console.error('Datos:', e); toast.show('Este navegador no deja guardar datos: lo que apuntes se perderá', true); });
     // La animación de inicio (`public/inicio.js`) se aparta cuando ya hay algo que enseñar. Aquí nada la espera a ella.
     const { ready } = inject(Data), injector = inject(Injector); effect(() => { if (ready()) afterNextRender(() => dispatchEvent(new Event('gym:lista')), { injector }); });
     // «Atrás» de Android: si hay una ventana abierta, cierra esa. Cierto si ya está atendido.
