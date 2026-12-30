@@ -1,6 +1,6 @@
 # Condiciones de cumplimiento
 
-Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **106 condiciones con prueba automática y 22 pruebas manuales**. Las manuales son solo las que ningún test puede sustituir; sus pasos están en `pruebas-manuales.md`.
+Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **111 condiciones con prueba automática y 22 pruebas manuales**. Las manuales son solo las que ningún test puede sustituir; sus pasos están en `pruebas-manuales.md`.
 
 - **Una tarea está terminada** cuando todas sus condiciones tienen un test en verde. Cada test lleva en el nombre el identificador de la condición, por ejemplo `T08-C3`, y el CI falla si falta alguno.
 - **Una fase está cumplida** cuando sus tareas están fusionadas y sus pruebas manuales, hechas. El propietario ha pedido dejar las manuales para el final: las fases avanzan sin esperar por ellas, pero ninguna se da por cumplida hasta que se hagan.
@@ -190,6 +190,16 @@ Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **106 con
 | T20-C5 | Un aviso se quita deslizándolo a la izquierda o a la derecha, sin deshacer nada; si se suelta cerca, vuelve a su sitio | Navegador y Android: arrastra en los dos sentidos |
 | T20-C6 | Detrás del cronómetro se ve el mismo fondo parado que en marcha, en todos los temas | Navegador: compara capturas |
 | T20-C7 | Sin una sesión en marcha no hay barra de música | Navegador: antes de empezar, durante la sesión y al terminar |
+
+### T21 · Avance de la canción en la barra de música · [#49](https://github.com/DavidVerduin/gym-tracker/issues/49)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T21-C1 | La línea está donde va la canción, avanza mientras suena y se para en pausa | Navegador: reloj simulado. Android: un reproductor de prueba |
+| T21-C2 | Si se salta a otro punto o cambia la canción, la línea va allí | Android: un reproductor de prueba |
+| T21-C3 | A la izquierda no se ve el fondo y a la derecha sí, y los textos se leen bien (contraste AA) en todos los temas | Reglas: contraste con cada tono del fondo. Navegador: mide los colores |
+| T21-C4 | Si no se sabe cuánto dura lo que suena, como en una radio, la barra se queda como antes, sin línea | Navegador: una canción sin duración |
+| T21-C5 | Android solo avisa a la interfaz cuando algo cambia, no con cada avance de la canción | Kotlin: avisos de ejemplo |
 
 ### Pruebas manuales de la fase 3 · [#21](https://github.com/DavidVerduin/gym-tracker/issues/21)
 

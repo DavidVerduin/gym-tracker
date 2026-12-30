@@ -12,6 +12,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.provider.Settings
 import android.util.Base64
 import androidx.core.app.NotificationManagerCompat
@@ -22,9 +23,17 @@ import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
 import com.getcapacitor.annotation.CapacitorPlugin
 import java.io.ByteArrayOutputStream
+import kotlin.math.abs
 
 /** De varias aplicaciones de música, manda la que suena; si ninguna suena, la última que se manejó desde aquí, y si no, la primera que da Android: la más reciente. */
 fun <T> choose(all: List<T>, last: T?, playing: (T) -> Boolean): T? = all.firstOrNull(playing) ?: all.firstOrNull { it == last } ?: all.firstOrNull()
+
+/** Por dónde va una canción: en el momento `at` iba por `position`, y desde entonces avanza a `speed`, que es 0 si está parada. En milisegundos. */
+data class Progress(val position: Long, val at: Long, val speed: Float, val duration: Long) {
+    private fun on(t: Long) = position + ((t - at) * speed).toLong()
+    /** Es el avance normal de `o`: nadie ha pausado ni saltado a otro punto. */
+    fun follows(o: Progress?) = o != null && speed == o.speed && duration == o.duration && abs(o.on(at) - position) < 1000
+}
 
 /** Lo que suena en el móvil, sea de la aplicación que sea, para la interfaz. Todo ocurre en el hilo principal. */
 @CapacitorPlugin(name = "Music")
@@ -36,6 +45,7 @@ class MusicPlugin : Plugin() {
     private var watching = false
     private var last: String? = null
     private var told = ""
+    private var toldAt: Progress? = null
     private var art: Bitmap? = null
     private var cover: String? = null
 
@@ -72,6 +82,14 @@ class MusicPlugin : Plugin() {
         return out.put("title", title(c)).put("artist", m?.run { getString(MediaMetadata.METADATA_KEY_ARTIST) ?: getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST) ?: getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE) })
             .put("cover", m?.run { getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART) ?: getBitmap(MediaMetadata.METADATA_KEY_ART) ?: getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON) }?.let(::small))
     }
+    /** Nulo si no se sabe cuánto dura, como en una radio. */
+    private fun progress(): Progress? {
+        val c = current(); val s = c?.playbackState ?: return null; val length = c.metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0
+        if (length <= 0 || s.position < 0 || s.lastPositionUpdateTime <= 0) return null
+        // Android lo cuenta desde que se encendió el móvil; la interfaz usa la hora.
+        return Progress(s.position, System.currentTimeMillis() - SystemClock.elapsedRealtime() + s.lastPositionUpdateTime, if (s.state == PlaybackState.STATE_PLAYING) s.playbackSpeed else 0f, length)
+    }
+    private fun JSObject.with(p: Progress?) = if (p == null) this else put("progress", JSObject().put("position", p.position).put("at", p.at).put("speed", p.speed.toDouble()).put("duration", p.duration))
     /** La portada en pequeño, como la enseña la interfaz. La misma no se convierte dos veces. */
     private fun small(b: Bitmap): String? {
         if (b === art || (art != null && !b.isRecycled && b.sameAs(art))) return cover
@@ -80,12 +98,16 @@ class MusicPlugin : Plugin() {
         art = b; cover = "data:image/jpeg;base64," + Base64.encodeToString(bytes.toByteArray(), Base64.NO_WRAP)
         return cover
     }
-    /** Avisa a la interfaz solo si cambia algo de lo que enseña: Android avisa también de cada avance de la canción. */
-    private fun tell() { val s = state(); val text = s.toString(); if (text != told) { told = text; notifyListeners("change", s) } }
+    /** Avisa a la interfaz solo si cambia algo de lo que enseña: Android avisa también de cada avance de la canción, que la interfaz ya calcula sola. */
+    private fun tell() {
+        val s = state(); val text = s.toString(); val p = progress()
+        if (text == told && (p == toldAt || p?.follows(toldAt) == true)) return
+        told = text; toldAt = p; notifyListeners("change", s.with(p))
+    }
 
     private fun order(call: PluginCall, f: (MediaController) -> Unit) = main.post { current()?.let { last = it.packageName; f(it) }; call.resolve() }
 
-    @PluginMethod fun get(call: PluginCall) { main.post { watch(); call.resolve(state()) } }
+    @PluginMethod fun get(call: PluginCall) { main.post { watch(); call.resolve(state().with(progress())) } }
     @PluginMethod fun toggle(call: PluginCall) { order(call) { if (playing(it)) it.transportControls.pause() else it.transportControls.play() } }
     @PluginMethod fun next(call: PluginCall) { order(call) { it.transportControls.skipToNext() } }
     @PluginMethod fun previous(call: PluginCall) { order(call) { it.transportControls.skipToPrevious() } }

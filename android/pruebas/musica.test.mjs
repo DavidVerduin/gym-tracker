@@ -5,7 +5,9 @@ import { adb, airplane, APP, helper, home, open, photo, reset, screen, sh, sleep
 const P = { uno: 'io.github.davidverduin.gymtracker.uno', dos: 'io.github.davidverduin.gymtracker.dos', spotify: 'com.spotify.music' };
 /** Da o quita el permiso y espera a que Android lo aplique, que tarda unas décimas: la aplicación solo lo mira al abrirse. */
 const allow = async (yes) => { sh(`cmd notification ${yes ? 'allow' : 'disallow'}_listener ${APP}/.MusicAccess`); await until('se aplica el permiso', () => sh('settings get secure enabled_notification_listeners').includes(`${APP}/`) === yes); };
-const player = (who, order) => sh(`am start-foreground-service -n ${P[who]}/musica.Player --es orden ${order}`);
+const player = (who, order, at) => sh(`am start-foreground-service -n ${P[who]}/musica.Player --es orden ${order}${at === undefined ? '' : ` --ei punto ${at * 1000}`}`);
+/** Por qué segundo va la canción según la barra. Cada una dura 200. */
+const second = (app) => app.eval('parseFloat(document.querySelector("ui-music [role=progressbar]").style.width) * 2');
 /** Las órdenes que han recibido los reproductores, en orden. */
 const got = () => sh('logcat -d -s musica:I -v raw').split('\n').filter((l) => /^(Uno|Dos) /.test(l));
 const quiet = () => { for (const p of Object.values(P)) sh(`am force-stop ${p}`); sh('logcat -c'); };
@@ -30,6 +32,13 @@ test('T03-C3 · con dos aplicaciones de música, controla la que está sonando',
   const app = await start(); player('uno', 'pause'); player('dos', 'play'); await app.see('Canción 1 de Dos'); await app.tap('Canción siguiente'); await app.see('Canción 2 de Dos');
   player('dos', 'pause'); player('uno', 'play'); await app.see('Canción 1 de Uno'); await app.tap('Pausar música'); await sleep(800); await app.see('Canción 1 de Uno'); // en pausa las dos, sigue con la última
   await app.tap('Reproducir música'); await until('llega la orden', () => got().length === 3); assert.deepEqual(got(), ['Dos next', 'Uno pause', 'Uno play']); app.close();
+});
+
+test('T21-C1, T21-C2 · la línea va donde la canción: avanza, se para y salta con ella', async () => {
+  const app = await start(), at = (what, from, to) => until(what, async () => { const s = await second(app); return s >= from && s <= to; }, 8000);
+  player('uno', 'play', 100); await app.see('Canción 1 de Uno'); await at('va por la mitad', 100, 106); const t0 = Date.now(), s0 = await second(app); await sleep(6000); photo('13-avance'); const gone = (Date.now() - t0) / 1000; assert.ok(Math.abs(await second(app) - s0 - gone) <= 2, 'avanza al ritmo de la canción');
+  await app.tap('Pausar música'); await until('se enseña en pausa', () => app.eval('!!document.querySelector("[aria-label=\'Reproducir música\']")')); const still = await second(app); await sleep(2500); assert.equal(await second(app), still, 'en pausa no avanza');
+  player('uno', 'play', 180); await at('salta a otro punto', 180, 186); await app.tap('Canción siguiente'); await app.see('Canción 2 de Uno'); await at('otra canción, desde el principio', 0, 6); app.close();
 });
 
 test('T03-C4 · sin permiso explica cómo darlo, abre Spotify y lo demás funciona', async () => {

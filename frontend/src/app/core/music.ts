@@ -1,7 +1,10 @@
 import { Injectable, signal } from '@angular/core';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 
-export interface Song { allowed: boolean; playing: boolean; title?: string; artist?: string; cover?: string }
+/** En el momento `at` iba por `position`, y desde entonces avanza a `speed`, que es 0 si está parada. En milisegundos. */
+export interface Progress { position: number; at: number; speed: number; duration: number }
+/** Sin `progress` no se sabe cuánto dura lo que suena, como en una radio. */
+export interface Song { allowed: boolean; playing: boolean; title?: string; artist?: string; cover?: string; progress?: Progress }
 interface NativeMusic {
   get(): Promise<Song>; toggle(): Promise<void>; next(): Promise<void>; previous(): Promise<void>; open(): Promise<void>; allow(): Promise<void>; details(): Promise<void>;
   addListener(event: 'change', f: (s: Song) => void): Promise<unknown>;
