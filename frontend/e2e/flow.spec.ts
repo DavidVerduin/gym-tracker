@@ -31,7 +31,7 @@ test('T20-C1 · un cambio que el servidor no acepta también avisa', async ({ pa
   // El servidor contesta de verdad, pero a lo que se le envía dice que no.
   await page.route('**/api/sync', async (r) => { try { const { groups, ...body } = r.request().postDataJSON(), real = await r.fetch({ postData: { ...body, groups: [] } }), json = await real.json(); await r.fulfill({ json: { ...json, acks: groups.map((g: { group: string }) => ({ group: g.group, error: 'No vale' })) } }); } catch { /* se ha cambiado de página a medias */ } });
   await run(page, [session('Rechazada')]); await page.goto('/'); await expect(page.locator('sync-badge')).toHaveText('Hay cambios sin aceptar');
-  await page.locator('sync-badge button').click(); await page.getByRole('button', { name: 'Entendido' }).click(); await page.goto('/'); await expect(page.getByRole('timer')).toBeVisible(); await expect(page.locator('sync-badge')).toHaveText('');
+  await page.locator('sync-badge button').click(); await page.getByRole('button', { name: 'Entendido' }).click(); await expect(page.getByRole('heading', { name: 'Cambios que el servidor no ha aceptado' })).toHaveCount(0); await page.goto('/'); await expect(page.getByRole('timer')).toBeVisible(); await expect(page.locator('sync-badge')).toHaveText('');
 });
 
 test('T20-C2 · el ejercicio que se empieza pasa detrás del último terminado, y es el primero que se ve', async ({ page }, info) => {
