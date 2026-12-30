@@ -52,3 +52,21 @@ test('T21-C3 · a la izquierda de la línea no se ve el fondo y a la derecha sí
 test('T21-C4 · sin saber cuánto dura lo que suena, la barra se queda opaca y sin línea', async ({ page }) => {
   await native(page, { Timer: timer, Music: music(playing) }); await page.goto('/'); await begin(page, DAY); const bar = page.getByRole('region', { name: 'Música' }); await expect(bar).toContainText('Canción'); await expect(page.getByRole('progressbar')).toHaveCount(0); expect(await bar.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(0, 0, 0)');
 });
+
+/** Lo que queda encima y debajo de los botones, y si la barra llega al borde de la pantalla. `inset` es lo que Android guarda para la navegación. */
+const gaps = (page: Page, inset: number) => page.evaluate((px) => {
+  document.documentElement.style.setProperty('--safe-area-inset-bottom', `${px}px`); const bar = document.querySelector('ui-music section')!, b = bar.getBoundingClientRect(), l = [...bar.querySelectorAll(':scope > button')].map((e) => e.getBoundingClientRect());
+  return { above: Math.min(...l.map((r) => r.top)) - b.top, below: b.bottom - Math.max(...l.map((r) => r.bottom)), whole: b.bottom === innerHeight };
+}, inset);
+const STATES = [{ allowed: true, playing: true, title: 'Canción', artist: 'Grupo' }, { allowed: true, playing: false }];
+
+test('T22-C1 · con gestos, los botones de la música tienen el mismo espacio encima y debajo', async ({ page }, info) => {
+  await native(page, { Timer: timer, Music: music(playing) }); await page.goto('/'); await begin(page, DAY);
+  for (const s of STATES) { await tell(page, 'Music', s); await expect(page.getByRole('region', { name: 'Música' })).toContainText(s.title ?? 'No suena nada'); for (const inset of [0, 16, 24, 32]) { const g = await gaps(page, inset); expect(g.below, `${inset} px`).toBeCloseTo(g.above, 0); expect(g.above).toBeLessThanOrEqual(12); expect(g.whole).toBe(true); } }
+  await tell(page, 'Music', playing); await gaps(page, 24); await shot(page, info, '160-musica-gestos');
+});
+
+test('T22-C2 · con los tres botones de Android, los de la música quedan por encima', async ({ page }) => {
+  await native(page, { Timer: timer, Music: music(playing) }); await page.goto('/'); await begin(page, DAY);
+  for (const s of STATES) { await tell(page, 'Music', s); await expect(page.getByRole('region', { name: 'Música' })).toContainText(s.title ?? 'No suena nada'); for (const inset of [40, 48, 56]) { const g = await gaps(page, inset); expect(g.below, `${inset} px`).toBeCloseTo(g.above + inset, 0); expect(g.whole).toBe(true); } }
+});

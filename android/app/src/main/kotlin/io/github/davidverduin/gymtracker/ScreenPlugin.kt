@@ -1,47 +1,51 @@
 package io.github.davidverduin.gymtracker
 
-import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.drawable.ColorDrawable
+import android.view.View
 import android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
-import androidx.core.content.ContextCompat
+import android.webkit.WebView
+import androidx.activity.enableEdgeToEdge
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsCompat.Type
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
 import com.getcapacitor.PluginMethod
+import com.getcapacitor.WebViewListener
 import com.getcapacitor.annotation.CapacitorPlugin
 
 @CapacitorPlugin(name = "Screen")
 class ScreenPlugin : Plugin() {
-    private val behind = Behind()
+    private var covered = Insets.NONE
 
-    override fun load() { ContextCompat.getColor(context, R.color.fondo).let { behind.show(it, it) }; activity.window.setBackgroundDrawable(behind) }
+    /**
+     * La interfaz ocupa la pantalla entera, también detrás de las barras del sistema, en cualquier Android y con cualquier WebView. Capacitor solo lo hace desde Android 15
+     * y desde el WebView 140, así que eso suyo está apagado en `capacitor.config.json`: con dos maneras, la del móvil de verdad no sería la que se prueba.
+     */
+    override fun load() {
+        activity.enableEdgeToEdge()
+        ViewCompat.setOnApplyWindowInsetsListener(activity.window.decorView, ::fit)
+        bridge.addWebViewListener(object : WebViewListener() { override fun onPageCommitVisible(view: WebView, url: String) = tell() })
+    }
+
+    /** El teclado sí le quita sitio a la interfaz. De lo que tapan las barras solo se le avisa. */
+    private fun fit(window: View, all: WindowInsetsCompat): WindowInsetsCompat {
+        val bars = Type.systemBars() or Type.displayCutout(); val keyboard = if (all.isVisible(Type.ime())) all.getInsets(Type.ime()).bottom else 0
+        window.setPadding(0, 0, 0, keyboard); covered = all.getInsets(bars).let { Insets.of(it.left, it.top, it.right, maxOf(0, it.bottom - keyboard)) }; tell()
+        return WindowInsetsCompat.Builder(all).setInsets(bars, covered).build()
+    }
+
+    /** Las mismas variables que pone Capacitor. */
+    private fun tell() {
+        val density = context.resources.displayMetrics.density
+        val css = listOf("top" to covered.top, "right" to covered.right, "bottom" to covered.bottom, "left" to covered.left).joinToString("") { (side, px) -> "s.setProperty('--safe-area-inset-$side','${(px / density).toInt()}px');" }
+        bridge.webView.evaluateJavascript("{const s=document.documentElement?.style;if(s){$css}}", null)
+    }
 
     /** Mantiene la pantalla encendida mientras la aplicación esté delante. No necesita permisos y Android lo quita solo al salir de ella. */
     @PluginMethod
     fun awake(call: PluginCall) {
         val on = call.getBoolean("on", false) == true
         activity.runOnUiThread { if (on) activity.window.addFlags(FLAG_KEEP_SCREEN_ON) else activity.window.clearFlags(FLAG_KEEP_SCREEN_ON); call.resolve() }
-    }
-
-    /** Colores de detrás de las barras del sistema: hasta el WebView 140 la interfaz se queda entre ellas. */
-    @PluginMethod
-    fun paint(call: PluginCall) {
-        val (top, bottom) = try { listOf("top", "bottom").map { Color.parseColor(call.getString(it)) } } catch (e: RuntimeException) { return call.reject("color no válido") }
-        activity.runOnUiThread { behind.show(top, bottom); call.resolve() }
-    }
-}
-
-/**
- * Fondo de la ventana en dos mitades; el cambio de una a otra cae detrás de la interfaz. Se pone una sola vez: ponerlo de nuevo borra los márgenes de la ventana y la interfaz da un salto.
- * Es un ColorDrawable porque Capacitor le da su color cada vez que cambia el estilo de las barras: a uno de estos solo le cambia el color, que aquí no se usa; a cualquier otro lo sustituye.
- */
-private class Behind : ColorDrawable() {
-    private var top = 0; private var bottom = 0; private val paint = Paint()
-    fun show(top: Int, bottom: Int) { this.top = top; this.bottom = bottom; invalidateSelf() }
-    override fun draw(canvas: Canvas) {
-        val b = bounds; val half = b.exactCenterY()
-        paint.color = top; canvas.drawRect(b.left.toFloat(), b.top.toFloat(), b.right.toFloat(), half, paint)
-        paint.color = bottom; canvas.drawRect(b.left.toFloat(), half, b.right.toFloat(), b.bottom.toFloat(), paint)
     }
 }

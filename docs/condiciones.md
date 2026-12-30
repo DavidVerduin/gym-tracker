@@ -1,6 +1,6 @@
 # Condiciones de cumplimiento
 
-Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **111 condiciones con prueba automática y 22 pruebas manuales**. Las manuales son solo las que ningún test puede sustituir; sus pasos están en `pruebas-manuales.md`.
+Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **113 condiciones con prueba automática y 22 pruebas manuales**. Las manuales son solo las que ningún test puede sustituir; sus pasos están en `pruebas-manuales.md`.
 
 - **Una tarea está terminada** cuando todas sus condiciones tienen un test en verde. Cada test lleva en el nombre el identificador de la condición, por ejemplo `T08-C3`, y el CI falla si falta alguno.
 - **Una fase está cumplida** cuando sus tareas están fusionadas y sus pruebas manuales, hechas. El propietario ha pedido dejar las manuales para el final: las fases avanzan sin esperar por ellas, pero ninguna se da por cumplida hasta que se hagan.
@@ -200,6 +200,13 @@ Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **111 con
 | T21-C3 | A la izquierda no se ve el fondo y a la derecha sí, y los textos se leen bien (contraste AA) en todos los temas | Reglas: contraste con cada tono del fondo. Navegador: mide los colores |
 | T21-C4 | Si no se sabe cuánto dura lo que suena, como en una radio, la barra se queda como antes, sin línea | Navegador: una canción sin duración |
 | T21-C5 | Android solo avisa a la interfaz cuando algo cambia, no con cada avance de la canción | Kotlin: avisos de ejemplo |
+
+### T22 · Barra de música más baja · [#52](https://github.com/DavidVerduin/gym-tracker/issues/52)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T22-C1 | Con navegación por gestos, la barra de música deja el mismo espacio encima y debajo de los botones y llega al borde de la pantalla | Navegador: mide los huecos. Android: mide los huecos en la pantalla entera |
+| T22-C2 | Con los tres botones de Android, los de la música quedan por encima y se pueden tocar | Navegador: mide los huecos. Android: cambia el tipo de navegación y los compara |
 
 ### Pruebas manuales de la fase 3 · [#21](https://github.com/DavidVerduin/gym-tracker/issues/21)
 
