@@ -7,6 +7,8 @@ import { Look } from './core/look';
 import { Release } from './core/release';
 import { Toast } from './core/toast';
 import { AccountPage } from './pages/account.page';
+import { CardioEntryPage } from './pages/cardio-entry.page';
+import { CardioPage } from './pages/cardio.page';
 import { DonePage } from './pages/done.page';
 import { ExercisePage } from './pages/exercise.page';
 import { PeoplePage } from './pages/people.page';
@@ -28,6 +30,8 @@ export const routes: Routes = [
   { path: '', component: SessionPage, title: 'Ogagym' },
   { path: 'hecha/:id', component: DonePage, title: 'Resumen · Ogagym' },
   { path: 'otro-dia', component: OtherDayPage, title: 'Apuntar otro día · Ogagym' },
+  { path: 'cardio', component: CardioPage, title: 'Apuntar cardio · Ogagym' },
+  { path: 'cardio/:id', component: CardioEntryPage, title: 'Apuntar cardio · Ogagym' },
   { path: 'sesiones', component: SessionsPage, title: 'Sesiones hechas · Ogagym' },
   { path: 'sesion/:id', component: PastPage, title: 'Apuntar sesión · Ogagym' },
   { path: 'preparar', component: PlanPage, title: 'Preparar · Ogagym' },

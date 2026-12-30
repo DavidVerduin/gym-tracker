@@ -41,7 +41,7 @@ Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 | T27 | Apuntar y corregir una sesión de otro día | Hecha |
 | T28 | Datos y cuentas del cardio | Hecha |
 | T29 | Cardio en la sesión | Hecha |
-| T30 | Apuntar cardio desde el inicio | Pendiente |
+| T30 | Apuntar cardio desde el inicio | Hecha |
 | T31 | Progreso y metas de cardio | Pendiente |
 | F7 | Pruebas manuales de la fase 7 | Pendiente |
 

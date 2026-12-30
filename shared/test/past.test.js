@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { check } from '../src/goals.js';
-import { canReopen, dayOf, finished, formOf, hourOf, lengthOf, momentOf, suggested, whenOf } from '../src/past.js';
+import { canReopen, dayOf, endingAt, finished, formOf, hourOf, lengthOf, momentOf, suggested, whenOf } from '../src/past.js';
 import { upcoming } from '../src/program.js';
 import { doneOf } from '../src/progress.js';
 import { begin, IDLE, pastOf, setsOf } from '../src/training.js';
@@ -61,3 +61,13 @@ test('una sesión que ya pasó se guarda terminada, también sin saber cuánto d
   const [c] = begin({ id: 'a', name: 'x', start: 5, end: 5, template: 't' }, []); assert.deepEqual(c, { do: 'create', entity: 'session', id: 'a', fields: { name: 'x', start: 5, end: 5, template: 't' } }); assert.deepEqual(begin({ id: 'a', name: 'x', start: 5 }, [])[0], { do: 'create', entity: 'session', id: 'a', fields: { name: 'x', start: 5 } });
 });
 test('cuándo fue se dice con sus horas o, si no se sabe cuánto duró, solo con la de empezar', () => { const s = at(2026, 6, 16, 19); assert.equal(spoken(s, s + 65 * MIN), 'Martes, 16 de junio, de 19:00 a 20:05'); assert.equal(spoken(s, s), 'Martes, 16 de junio, a las 19:00'); });
+
+test('un cardio apuntado sin decir cuándo acaba de terminar, y su duración es la suya', () => {
+  const now = new Date(2026, 5, 17, 20).getTime(), H = 3_600_000, known = { secs: 1800, noSecs: 0 };
+  assert.deepEqual(endingAt(null, known, now), { start: now - H / 2, end: now }); assert.deepEqual(endingAt(null, { secs: 0, noSecs: 1 }, now), { start: now, end: now });
+  // Si falta el tiempo de una parte, no se sabe el de todo.
+  assert.deepEqual(endingAt(null, { secs: 600, noSecs: 1 }, now), { start: now, end: now });
+  // Con día y hora empieza ahí. Lo que se haya escrito como duración manda, y nunca termina más tarde de ahora.
+  const start = now - 24 * H; assert.deepEqual(endingAt({ start, end: start }, known, now), { start, end: start + H / 2 }); assert.deepEqual(endingAt({ start, end: start + H }, known, now), { start, end: start + H });
+  assert.deepEqual(endingAt({ start: now - 60_000, end: now - 60_000 }, known, now), { start: now - 60_000, end: now });
+});
