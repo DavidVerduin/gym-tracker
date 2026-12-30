@@ -3,7 +3,7 @@
 - **Parte nativa:** cronómetro en la notificación, control de la música y pantalla encendida.
 - **Cronómetro:** se guarda cuándo empezó, no cuánto lleva. En Android el tiempo de la notificación lo dibuja el propio sistema, así que avanza aunque la aplicación esté cerrada; la cuenta usa el reloj interno del móvil y aguanta cambios de hora y reinicios.
 - **Pantalla encendida:** solo durante la sesión y con la aplicación delante. En Android es una propiedad de la ventana y no pide permisos; en la web usa el bloqueo de pantalla del navegador.
-- **Música:** maneja la sesión de sonido que Android tenga abierta, sea de la aplicación que sea, sin la API de Spotify. Android exige para eso el acceso a las notificaciones: el servicio está vacío y pide que no se le entregue ninguna.
+- **Música:** maneja la sesión de sonido que Android tenga abierta, sea de la aplicación que sea, sin la API de Spotify. Android exige para eso el acceso a las notificaciones: el servicio está vacío y pide que no se le entregue ninguna. Android solo dice por dónde iba la canción en su último aviso; la línea que avanza la calcula la propia interfaz.
 - **Servidor:** Node, Express y SQLite en un contenedor sin privilegios.
 - **Datos:** cada cambio se guarda primero en el dispositivo, se puede deshacer y se fusiona con los de los demás.
 - **Cuenta:** no hay registro. La primera se crea sola al arrancar y las contraseñas nuevas se ponen con una orden en el servidor. La web entra con una cookie; la aplicación de Android, con una llave propia de cada móvil que se puede retirar.

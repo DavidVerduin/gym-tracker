@@ -25,6 +25,7 @@ Cada requisito dice de dónde sale: **pedido** por el propietario, **aceptado** 
 | R37 | Encima del cronómetro solo sale un aviso, y solo si falla la sincronización | Pedido | T20 |
 | R38 | El ejercicio que se empieza se coloca detrás del último terminado y se ve el primero; al completarlo, la lista va al siguiente | Pedido | T20 |
 | R39 | Los avisos, como el de «Deshacer», se quitan deslizándolos a los lados | Pedido | T20 |
+| R40 | Una línea en la barra de música marca por dónde va la canción: opaca a la izquierda y algo transparente a la derecha | Pedido | T21 |
 
 ## Datos
 | Id | Requisito | Origen | Tarea |

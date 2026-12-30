@@ -22,6 +22,7 @@ Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 | T12 | Instalar y actualizar | Hecha |
 | T19 | Fondo de la app | Hecha |
 | T20 | Panel de sesión: cambios tras usarlo | Hecha |
+| T21 | Avance de la canción en la barra de música | Hecha |
 | F3 | Pruebas manuales de la fase 3 | Pendiente |
 | T13 | Preparar una sesión | Hecha |
 | T14 | Grupos de sesiones | Hecha |

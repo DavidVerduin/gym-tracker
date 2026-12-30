@@ -22,6 +22,13 @@ test('T07-C3 · en los seis temas todos los textos se leen bien', () => {
     assert.equal(lum(v.bg) < .2, dark); assert.ok(apart(v.glow, v.done) > 40 && apart(v.accent, v.ok) > 40, `${id}: lo terminado se confunde con lo que está a medias`);
   }
 });
+test('T21-C3 · en la barra de música los textos se leen sobre cualquier punto del fondo que deje ver', () => {
+  const veil = (/** @type {boolean} */ dark) => parseInt(/** @type {RegExpExecArray} */ (new RegExp(`${dark ? ':root\\.dark\\{' : '\\n  '}--dark-veil:#000000([0-9a-f]{2})`).exec(css))[1], 16) / 255;
+  for (const { id, dark, art, vars: v } of THEMES) for (const tone of [v.bg, ...art]) {
+    const back = '#' + [1, 3, 5].map((i) => Math.round(parseInt(tone.slice(i, i + 2), 16) * (1 - veil(dark))).toString(16).padStart(2, '0')).join('');
+    for (const c of ['on-dark', 'on-dark-muted', 'on-dark-bad']) assert.ok(ratio(fixed(c), back) >= 4.5, `${id}: ${c} sobre ${tone}, ${ratio(fixed(c), back).toFixed(2)}`);
+  }
+});
 test('automático sigue al móvil, y un tema desconocido no deja la app sin colores', () => {
   assert.equal(themeOf(AUTO, true).id, 'noche'); assert.equal(themeOf(AUTO, false).id, 'menta'); assert.equal(themeOf('ciruela', false).id, 'ciruela'); assert.equal(themeOf('de otra versión', true).id, 'noche');
 });

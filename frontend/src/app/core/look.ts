@@ -21,7 +21,7 @@ export class Look {
       const t = this.theme();
       for (const [k, v] of Object.entries(t.vars)) this.root.style.setProperty(`--${k}`, v);
       this.root.style.setProperty('--art', `url(/fondo/${t.id}.webp)`);
-      this.root.style.colorScheme = t.dark ? 'dark' : 'light'; this.root.dataset['theme'] = t.id;
+      this.root.style.colorScheme = t.dark ? 'dark' : 'light'; this.root.classList.toggle('dark', t.dark); this.root.dataset['theme'] = t.id;
     });
     effect(() => {
       const t = this.theme(), top = t.art[2], style = (white: boolean) => (white ? SystemBarsStyle.Dark : SystemBarsStyle.Light);

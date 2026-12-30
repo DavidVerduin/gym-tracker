@@ -4,9 +4,12 @@
 :root{--bg:light-dark(#f2f6f4,#10151c); /* solo mientras arranca: el resto de colores sale del tema (`shared/src/themes.js`) */
   /* Lo que va siempre sobre negro, en cualquier tema. */
   --dark:#000;--dark-raised:#2b2b2b;--on-dark:#fff;--on-dark-muted:#c3ccd6;--on-dark-bad:#ffb4a8;--dark-figure:#5b6a7b;--veil:#000a;
+  /* Lo que falta de la canción: deja ver el fondo, más en los temas oscuros, donde se nota menos. */
+  --dark-veil:#000000b0;
   --body:'Figtree Variable',system-ui,sans-serif;--display:'Bricolage Grotesque Variable','Figtree Variable',system-ui,sans-serif;color-scheme:light dark;
   /* En los móviles con Android 15 o posterior la aplicación ocupa toda la pantalla: esto deja libre la barra de estado y la de gestos. */
   --top:var(--safe-area-inset-top,env(safe-area-inset-top,0px));--bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
+:root.dark{--dark-veil:#00000040}
 *{box-sizing:border-box;margin:0}
 html{background:var(--bg);color:var(--text);font:16px/1.45 var(--body);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 /* El fondo, quieto detrás de todo. `lvh`: que no cambie de tamaño cuando el navegador del móvil esconde su barra. */
