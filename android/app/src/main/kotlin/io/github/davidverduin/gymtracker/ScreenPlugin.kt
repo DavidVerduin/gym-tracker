@@ -1,7 +1,9 @@
 package io.github.davidverduin.gymtracker
 
+import android.graphics.Color
 import android.view.View
 import android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import androidx.activity.enableEdgeToEdge
 import androidx.core.graphics.Insets
@@ -25,6 +27,9 @@ class ScreenPlugin : Plugin() {
     override fun load() {
         activity.enableEdgeToEdge()
         ViewCompat.setOnApplyWindowInsetsListener(activity.window.decorView, ::fit)
+        // La animación de inicio empieza donde acaba la pantalla de arranque de Android: hasta que la interfaz pinta, detrás está la misma mancuerna.
+        bridge.webView.setBackgroundColor(Color.TRANSPARENT); (bridge.webView.parent as? View)?.setBackgroundResource(R.drawable.arranque)
+        bridge.webView.addJavascriptInterface(Start((activity as MainActivity).fresh), "OgagymStart")
         bridge.addWebViewListener(object : WebViewListener() { override fun onPageCommitVisible(view: WebView, url: String) = tell() })
     }
 
@@ -48,4 +53,10 @@ class ScreenPlugin : Plugin() {
         val on = call.getBoolean("on", false) == true
         activity.runOnUiThread { if (on) activity.window.addFlags(FLAG_KEEP_SCREEN_ON) else activity.window.clearFlags(FLAG_KEEP_SCREEN_ON); call.resolve() }
     }
+}
+
+/** Lo que la animación de inicio necesita saber antes de que cargue nada más. */
+private class Start(private val fresh: Boolean) {
+    @JavascriptInterface
+    fun fresh() = fresh
 }

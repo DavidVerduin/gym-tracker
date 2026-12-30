@@ -27,7 +27,8 @@ Cada requisito dice de dónde sale: **pedido** por el propietario, **aceptado** 
 | R39 | Los avisos, como el de «Deshacer», se quitan deslizándolos a los lados | Pedido | T20 |
 | R40 | Una línea en la barra de música marca por dónde va la canción: opaca a la izquierda y algo transparente a la derecha | Pedido | T21 |
 | R41 | La barra de música deja el mismo espacio debajo de los botones que encima | Pedido | T22 |
-| R42 | Animación al abrir la app: una mancuerna que se abre con el nombre OGAGYM como barra, gira y se reparte por la pantalla | Pedido, falta validar el flujo | T23 |
+| R42 | Animación al abrir la app: una mancuerna que se abre con el nombre OGAGYM como barra, gira, y sus discos crecen hasta el ancho de la pantalla y se convierten en la app. No bloquea nada | Pedido | T23 |
+| R43 | La app se llama Ogagym en todo lo que se ve. El repositorio, la imagen, el fichero de la APK y el identificador se quedan como estaban | Pedido | T23 |
 
 ## Datos
 | Id | Requisito | Origen | Tarea |
@@ -65,6 +66,8 @@ Se han tomado para poder avanzar. Cualquiera se puede cambiar antes de empezar s
 | El fondo es la imagen original (Android la publica con licencia Apache 2.0), con una versión para cada tema. Las cifras del cronómetro van directamente sobre él, también en marcha: lo pidió el propietario tras probar la banda de color | T19, T20 |
 | Estar sin conexión no cuenta como fallo: en el gimnasio es lo normal. Lo que falta por subir se ve en Ajustes → Cuenta | T20 |
 | Con navegación por gestos, los botones de la música bajan hasta la franja de la rayita de Android, donde los toques pasan. Con los tres botones de Android no, porque los taparían | T22 |
+| La animación de inicio dura menos de dos segundos, solo sale al abrir la app desde cero y se quita con el primer toque, que ya hace lo suyo. Con las animaciones quitadas en el móvil no sale | T23 |
+| Los discos son planos y con los colores de la app: el propietario vio demasiado realistas los primeros | T23 |
 | Al deshacer, el ejercicio vuelve a su puesto. Las series siguientes no lo mueven, y «Ordenar» sigue sirviendo para cambiar el orden a mano | T20 |
 | Un ejercicio preparado recuerda lo último que se hizo en esa misma sesión, salvo que se cambie después. Así un día pesado y otro ligero del mismo ejercicio no se pisan | T13 |
 | Al añadir ejercicios van primero los ya usados, de más a menos veces; las recomendaciones salen de los habituales, uno por músculo, empezando por el menos trabajado esa semana | T13 |

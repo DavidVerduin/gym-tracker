@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lo mismo que la pantalla de arranque de Android, para detrás de la interfaz: así no hay un hueco en blanco hasta que pinta. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/fondo" />
+    <item android:drawable="@drawable/mancuerna" android:width="288dp" android:height="288dp" android:gravity="center" />
+</layer-list>

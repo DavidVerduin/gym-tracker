@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Gym Tracker</string>
+    <string name="app_name">Ogagym</string>
     <string name="timer">Cronómetro</string>
     <string name="timer_running">Cronómetro en marcha</string>
     <string name="timer_paused">%s · en pausa</string>
@@ -8,5 +8,5 @@
     <string name="pause">Pausa</string>
     <string name="resume">Seguir</string>
     <string name="reset">Reiniciar</string>
-    <string name="music_access">Gym Tracker: manejar la música</string>
+    <string name="music_access">Ogagym: manejar la música</string>
 </resources>

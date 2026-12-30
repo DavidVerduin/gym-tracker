@@ -1,5 +1,6 @@
 @import '@fontsource-variable/figtree';
 @import '@fontsource-variable/bricolage-grotesque';
+@import './inicio.css';
 
 :root{--bg:light-dark(#f2f6f4,#10151c); /* solo mientras arranca: el resto de colores sale del tema (`shared/src/themes.js`) */
   /* Lo que va siempre sobre negro, en cualquier tema. */

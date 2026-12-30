@@ -1,4 +1,4 @@
-# Gym Tracker — Instalar y actualizar
+# Ogagym — Instalar y actualizar
 
 ## En el móvil Android
 1. Abre en el móvil la [última versión](https://github.com/DavidVerduin/gym-tracker/releases/latest/download/gym-tracker.apk) y ábrela al terminar la descarga.

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La mancuerna cerrada con la que empieza la animación de inicio. Mismas medidas y colores que en `frontend/src/inicio.css`: un cambio allí es un cambio aquí, y lo comprueba `scripts/test/test_inicio.py`. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="288dp" android:height="288dp" android:viewportWidth="288" android:viewportHeight="288">
+    <path android:name="grande" android:fillColor="#6cb8f5" android:pathData="M125,69h10a7,7 0 0 1 7,7v136a7,7 0 0 1 -7,7h-10a7,7 0 0 1 -7,-7v-136a7,7 0 0 1 7,-7z"/>
+    <path android:name="grande" android:fillColor="#6cb8f5" android:pathData="M153,69h10a7,7 0 0 1 7,7v136a7,7 0 0 1 -7,7h-10a7,7 0 0 1 -7,-7v-136a7,7 0 0 1 7,-7z"/>
+    <path android:name="pequeno" android:fillColor="#d6e9fb" android:pathData="M97,100h10a7,7 0 0 1 7,7v74a7,7 0 0 1 -7,7h-10a7,7 0 0 1 -7,-7v-74a7,7 0 0 1 7,-7z"/>
+    <path android:name="pequeno" android:fillColor="#d6e9fb" android:pathData="M181,100h10a7,7 0 0 1 7,7v74a7,7 0 0 1 -7,7h-10a7,7 0 0 1 -7,-7v-74a7,7 0 0 1 7,-7z"/>
+</vector>

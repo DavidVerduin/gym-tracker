@@ -1,5 +1,6 @@
 # Gym Tracker
 Hereda `~/projects/CLAUDE.md` (convenciones del ecosistema). Aquí solo lo específico.
+- La app se llama **Ogagym** en todo lo que se ve; `gym-tracker` se queda en el repositorio, la imagen, el fichero de la APK y el identificador.
 - **Para continuar, empieza por `docs/progreso.md`.** Diseño en `docs/plan.md`; qué se pide, en `docs/requisitos.md`.
 - Cada tarea se da por hecha según `docs/condiciones.md`. El test lleva en el nombre el identificador de la condición (`T08-C3`). Si cambia una condición, cambia también su issue.
 - La pantalla de sesión sigue la maqueta `docs/maqueta/sesion.html`, con los cambios de la T20 y la T21. Las alternativas están descartadas.

@@ -54,7 +54,7 @@ export class Account {
   /** Entra, pero aún no lo recuerda: antes hay que ver si los datos de aquí son de otra cuenta. */
   async login(server: string, username: string, password: string): Promise<Access> {
     const to = { server: this.native ? serverUrl(server).url : '', key: '' }, b = await this.call('POST', '/auth/login', { username, password, app: this.native, label: deviceName() }, to);
-    if (!b?.user?.id || (this.native && !b.key)) throw new ApiError(502, 'Ahí no contesta Gym Tracker. Revisa la dirección');
+    if (!b?.user?.id || (this.native && !b.key)) throw new ApiError(502, 'Ahí no contesta Ogagym. Revisa la dirección');
     return { ...to, user: b.user, key: b.key ?? '' };
   }
   logout(a?: Access) { return this.call('POST', '/auth/logout', {}, a); }
