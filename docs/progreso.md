@@ -2,7 +2,7 @@
 
 Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 
-**Ahora:** las 19 tareas del plan están hechas y desplegadas desde el 2026-12-29. El propietario ya la usa en su móvil y ha pedido cambios: T20 a T23, hechas, y T24 a T26 (cuentas de la casa), hechas. La fase 7 (cardio y sesiones de otro día) está en marcha: aprobó el plan el 2026-12-30 y las tareas van en orden, de la T27 a la T31. Siguen pendientes sus pruebas manuales; cada fallo que encuentre pasa a ser una issue. Los PR se fusionan solos con el CI en verde.
+**Ahora:** las 19 tareas del plan están hechas y desplegadas desde el 2026-12-29. El propietario ya la usa en su móvil y ha pedido cambios: T20 a T23, hechas, y T24 a T26 (cuentas de la casa), hechas. La fase 7 (cardio y sesiones de otro día, T27 a T31) está hecha: aprobó el plan el 2026-12-30. Siguen pendientes sus pruebas manuales; cada fallo que encuentre pasa a ser una issue. Los PR se fusionan solos con el CI en verde.
 
 | Tarea | Qué | Estado |
 |---|---|---|
@@ -42,7 +42,7 @@ Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 | T28 | Datos y cuentas del cardio | Hecha |
 | T29 | Cardio en la sesión | Hecha |
 | T30 | Apuntar cardio desde el inicio | Hecha |
-| T31 | Progreso y metas de cardio | Pendiente |
+| T31 | Progreso y metas de cardio | Hecha |
 | F7 | Pruebas manuales de la fase 7 | Pendiente |
 
 En ese orden. T02 y T03 se pueden hacer a la vez.

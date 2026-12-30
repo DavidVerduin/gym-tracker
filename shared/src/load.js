@@ -26,15 +26,15 @@ export function setsText(l, measure) {
   for (const s of l) { const n = (measure === 'time' ? s.secs : s.reps) ?? '?', g = groups.at(-1); if (g && g.weight === s.weight) g.n.push(n); else groups.push({ weight: s.weight, n: [n] }); }
   return groups.map(({ weight, n }) => { const many = n.join(', '); return measure === 'weight' && weight !== null ? `${kg(weight)} kg × ${many}` : `${many} ${measure === 'time' ? 's' : n.length === 1 && n[0] === 1 ? 'repetición' : 'repeticiones'}${weight ? ` con ${kg(weight)} kg` : ''}`; }).join(' · ');
 }
-/** Lo que se escribe a mano: «57,5» o «57.5», y «1:30» en los tiempos. Vacío es null, y lo que no se entiende o es imposible, undefined. @param {string} text @param {Field | 'rest' | 'count'} field @returns {number | null | undefined} */
+/** Lo que se escribe a mano: «57,5» o «57.5», y «1:30» en los tiempos. Vacío es null, y lo que no se entiende o es imposible, undefined. @param {string} text @param {Field | 'rest' | 'count' | 'mins'} field @returns {number | null | undefined} */
 export function readValue(text, field) {
   const t = text.trim(); if (!t) return null;
-  const m = field === 'secs' || field === 'rest' ? /^(\d{1,3}):([0-5]\d)$/.exec(t) : null, max = { weight: MAX_WEIGHT, reps: MAX_REPS, secs: MAX_SECS, rest: 3600, count: 200 }[field];
+  const m = field === 'secs' || field === 'rest' ? /^(\d{1,3}):([0-5]\d)$/.exec(t) : null, max = { weight: MAX_WEIGHT, reps: MAX_REPS, secs: MAX_SECS, rest: 3600, count: 200, mins: 3000 }[field];
   if (!m && !(field === 'weight' ? /^\d{1,4}([.,]\d{1,3})?$/ : /^\d{1,5}$/).test(t)) return undefined;
   const n = m ? Number(m[1]) * 60 + Number(m[2]) : field === 'weight' ? Math.round(Number(t.replace(',', '.')) * 1000) : Number(t);
   return n <= max ? n : undefined;
 }
-/** @param {number | null | undefined} n @param {Field | 'rest' | 'count'} field */
+/** @param {number | null | undefined} n @param {Field | 'rest' | 'count' | 'mins'} field */
 export const showValue = (n, field) => (n === null || n === undefined ? '' : field === 'weight' ? kg(n) : String(n));
 /** Cuánto cambia cada toque en «+». Las mancuernas van de 2 en 2 y las placas de las máquinas, de 5 en 5. @param {Field | 'rest'} field @param {string} gear */
 export const stepOf = (field, gear) => (field === 'reps' ? 1 : field === 'secs' ? 5 : field === 'rest' ? 15 : gear === 'mancuernas' ? 2000 : gear === 'maquina' || gear === 'polea' ? 5000 : 2500);

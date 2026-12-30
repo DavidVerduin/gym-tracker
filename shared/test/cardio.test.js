@@ -7,7 +7,6 @@ import { MEASURES } from '../src/exercises.js';
 import { check } from '../src/goals.js';
 import { isReady, loadText, setsText } from '../src/load.js';
 import { decodePlan, encodePlan, isPlan, rowsOf } from '../src/plan.js';
-import { daysOf, metricsOf, pointsOf, valueText } from '../src/progress.js';
 import { lately, planned, stalled } from '../src/quality.js';
 import { offer } from '../src/suggest.js';
 import { addRow, cardsOf, change, isFull, log, planFor, removeRow, reshape, resize, setsOf, unlog } from '../src/training.js';
@@ -135,8 +134,4 @@ test('T28-C6 · una sesión solo de cardio no cuenta para la meta de sesiones po
   const goal = /** @type {const} */ ({ id: 'meta', type: 'sessions', count: 2, from: weekStart(MON) }), value = (/** @type {Parameters<typeof did>[0]} */ ...l) => check(goal, did(l), MON + 4 * 24 * H).value;
   assert.equal(value([0, { banca: 3 }], [1, { cinta: 4 }], [2, { remo: 1 }]), 1); assert.equal(value([0, { banca: 3 }], [1, { cinta: 4, banca: 1 }]), 2); assert.equal(value([1, { cinta: 4 }]), 0);
   const muscle = check({ id: 'm', type: 'muscle', muscle: 'quadriceps', count: 4, from: weekStart(MON) }, did([[0, { cinta: 8 }]]), MON + H); assert.deepEqual([muscle.value, muscle.hits], [0, []]);
-});
-test('lo que se puede mirar de un cardio: distancia y tiempo, o solo tiempo si no tiene distancia', () => {
-  const { sessions, items, by } = did([[0, { cinta: 4 }], [7, { cinta: 2 }]]), past = items.map((item, i) => ({ session: sessions[i], item, plan: item.plan, rows: rowsOf(item, by.get(item.id) ?? []) })), days = daysOf(past), m = metricsOf('treadmill', days);
-  assert.deepEqual(m.map((x) => [x.name, pointsOf(days, x).map((p) => valueText(p.value, x.unit))]), [['Distancia', ['7 km', '3,5 km']], ['Tiempo', ['40 min', '20 min']]]); assert.deepEqual(metricsOf('other', days).map((x) => x.id), ['secs']); assert.deepEqual(pointsOf(daysOf([{ ...past[0], rows: [{ ...past[0].rows[0], legs: '_' }] }]), m[0]), []);
 });

@@ -22,7 +22,7 @@ export class GoalCard {
     const { goal: g, state, best, hits, value, streak } = this.v();
     if (g.type === 'mark') return hits[0] ? `Conseguida el ${day.format(hits[0].at)}` : best ? `Lo más cerca: ${loadText(best, this.t.exercise(g.exercise ?? '').measure)}` : 'Aún no lo has hecho';
     const n = hits.length, weeks = n ? `${n === 1 ? '1 semana conseguida' : `${n} semanas conseguidas`}${streak > 1 && state !== 'closed' ? `, ${streak} seguidas` : ''}` : '';
-    return [state === 'open' || state === 'met' ? `${number.format(value)} de ${g.count} esta semana` : '', weeks].filter(Boolean).join(' · ') || 'Ninguna semana conseguida';
+    return [state === 'open' || state === 'met' ? `${number.format(value)} de ${g.count}${g.type === 'cardio' ? ' minutos' : ''} esta semana` : '', weeks].filter(Boolean).join(' · ') || 'Ninguna semana conseguida';
   });
   readonly when = computed(() => { const { goal: g, state } = this.v(); return state === 'closed' ? `Cerrada el ${day.format(g.closed!)}` : !g.due || (state === 'met' && g.type === 'mark') ? '' : `${state === 'late' ? 'Venció el' : 'Hasta el'} ${day.format(dueEnd(g.due) - 1)}`; });
 }

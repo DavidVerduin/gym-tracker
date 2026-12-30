@@ -1,4 +1,5 @@
 import { computed, inject, Injectable } from '@angular/core';
+import { cardioWeek } from '@shared/src/cardio-progress.js';
 import { check, goalText, type Check, type Goal } from '@shared/src/goals.js';
 import { Data } from './data';
 import { Exercises } from './exercises';
@@ -13,6 +14,7 @@ export class Goals {
   private readonly exercises = inject(Exercises); private readonly t = inject(Training); private readonly all = inject(Data).list<Goal>('goal');
   private readonly log = computed(() => ({ sessions: this.t.sessions(), items: this.t.items(), by: this.t.by(), exercise: (id: string) => this.exercises.get(id) }));
   look(goal: Goal): GoalView { return { goal, text: goalText(goal, (id) => this.exercises.get(id)), ...check(goal, this.log(), Date.now()) }; }
+  /** El cardio de esta semana. */ readonly week = computed(() => cardioWeek(this.log(), Date.now()));
   private readonly views = computed(() => this.all().map((g) => this.look(g)).sort((a, b) => (a.goal.due ?? '9').localeCompare(b.goal.due ?? '9') || a.goal.from - b.goal.from || (a.goal.id < b.goal.id ? -1 : 1)));
   private readonly isOver = (v: GoalView) => v.state === 'closed' || (v.goal.type === 'mark' && v.state === 'met');
   /** Por conseguir o por decidir qué se hace con ellas. Las semanales siguen aquí aunque esta semana ya esté. */
