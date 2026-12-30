@@ -6,7 +6,8 @@ import { IDBFactory } from 'fake-indexeddb';
 import { openEngine } from '../../shared/client/engine.js';
 import { createSync, SyncError } from '../../shared/client/sync.js';
 import { createApp } from '../src/app.js';
-import { ensureAccount, setAccount } from '../src/auth.js';
+import { createAccount } from '../src/accounts.js';
+import { ensureAccount } from '../src/auth.js';
 import { loadConfig } from '../src/config.js';
 import { openDb } from '../src/db.js';
 
@@ -28,7 +29,7 @@ export async function start(t, env = {}, extra = {}) {
     c.login = async (username = 'oga', { app = false, label, password = PASSWORD } = {}) => { const r = await c.post('/api/auth/login', { username, password, app, label }); if (r.body?.key) c.key = r.body.key; if (r.status === 200) c.user = r.body.user; return r; };
     return c;
   };
-  const enter = async (username = 'oga', o) => { if (!db.get('SELECT 1 FROM users WHERE username=?', username)) await setAccount(db, username, PASSWORD); const c = client(), r = await c.login(username, o); if (r.status !== 200) throw new Error(`no entra: ${r.status}`); return c; };
+  const enter = async (username = 'oga', o) => { if (!db.get('SELECT 1 FROM users WHERE username=?', username)) await createAccount(db, username, PASSWORD); const c = client(), r = await c.login(username, o); if (r.status !== 200) throw new Error(`no entra: ${r.status}`); return c; };
   return { base, db, dir, config, client, enter, errors };
 }
 

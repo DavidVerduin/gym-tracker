@@ -11,7 +11,7 @@ function setup(t) {
   const names = (f) => { const db = openDb(f), r = db.all('SELECT username FROM users ORDER BY username').map((x) => x.username); db.close(); return r; };
   return { root, dir, file, names, copy: (day) => path.join(dir, `gym-${day}.db`) };
 }
-const add = (db, key) => db.run('INSERT INTO users VALUES (?,?,?,?)', key, key, '-', 0);
+const add = (db, key) => db.run('INSERT INTO users(id,username,password_hash,created_at) VALUES (?,?,?,?)', key, key, '-', 0);
 /** Estropea el centro del fichero, como haría un disco que falla. */
 const damage = (file) => { const b = fs.readFileSync(file); b.fill(0xff, 4096, b.length - 4096); fs.writeFileSync(file, b); };
 

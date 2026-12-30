@@ -5,7 +5,7 @@ import { expect, Page } from '@playwright/test';
 let n = 0;
 /** Cuenta nueva en el servidor de la prueba, creada como lo haría su dueño: con la orden del servidor. */
 export function newAccount() {
-  const user = `prueba-${process.pid}-${++n}`, out = execFileSync('node', ['--disable-warning=ExperimentalWarning', '../backend/src/account.js', user], { env: { ...process.env, DATA_DIR: '/tmp/gym-e2e' }, encoding: 'utf8' });
+  const user = `prueba-${process.pid}-${++n}`, out = execFileSync('node', ['--disable-warning=ExperimentalWarning', '../backend/src/account.js', 'crear', user], { env: { ...process.env, DATA_DIR: '/tmp/gym-e2e' }, encoding: 'utf8' });
   return { user, password: /Contraseña: (.+)/.exec(out)![1] };
 }
 export async function login(page: Page, a: { user: string; password: string }) {
