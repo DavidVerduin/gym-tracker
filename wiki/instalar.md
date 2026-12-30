@@ -4,7 +4,7 @@
 1. Abre en el móvil la [última versión](https://github.com/DavidVerduin/gym-tracker/releases/latest/download/gym-tracker.apk) y ábrela al terminar la descarga.
 2. La primera vez, Android pide permiso para instalar aplicaciones desde el navegador. Dáselo.
 3. Al poner en marcha el cronómetro, acepta las notificaciones: ahí sigue el tiempo al salir de la aplicación.
-4. Para manejar la música, toca «Cómo se activa» en la barra negra de abajo y sigue los pasos.
+4. Para manejar la música, empieza una sesión, toca «Cómo se activa» en la barra negra de abajo y sigue los pasos.
 5. Para no perder nada si cambias de móvil, entra en tu cuenta: Ajustes → Cuenta. La dirección es la de tu servidor.
 
 Sin cuenta funciona igual, pero lo apuntado se queda solo en ese móvil.

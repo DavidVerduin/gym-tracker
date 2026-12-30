@@ -2,7 +2,7 @@
 
 Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 
-**Ahora:** las 19 tareas están hechas y desplegadas desde el 2026-12-29. Faltan las pruebas manuales del propietario; cada fallo que encuentre pasa a ser una issue. Los PR se fusionan solos con el CI en verde.
+**Ahora:** las 19 tareas del plan están hechas y desplegadas desde el 2026-12-29. El propietario ya la usa en su móvil y ha pedido cambios: T20 y T21. Siguen pendientes sus pruebas manuales; cada fallo que encuentre pasa a ser una issue. Los PR se fusionan solos con el CI en verde.
 
 | Tarea | Qué | Estado |
 |---|---|---|
@@ -21,6 +21,7 @@ Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 | T11 | Sesión completa dentro de la APK | Hecha |
 | T12 | Instalar y actualizar | Hecha |
 | T19 | Fondo de la app | Hecha |
+| T20 | Panel de sesión: cambios tras usarlo | Hecha |
 | F3 | Pruebas manuales de la fase 3 | Pendiente |
 | T13 | Preparar una sesión | Hecha |
 | T14 | Grupos de sesiones | Hecha |

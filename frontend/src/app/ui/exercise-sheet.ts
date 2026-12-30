@@ -1,7 +1,8 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, linkedSignal, output, signal, viewChild } from '@angular/core';
 import { loadText, setsText, stepOf, type Field } from '@shared/src/load.js';
+import type { Change } from '@shared/client/engine.js';
 import type { Load, Row } from '@shared/src/plan.js';
-import { addRow, change, log, removeRow, unlog, type Past } from '@shared/src/training.js';
+import { addRow, change, removeRow, unlog, type Past } from '@shared/src/training.js';
 import type { Source } from '../core/panels';
 import { Training, type View } from '../core/training';
 import { Icon } from './icon';
@@ -50,12 +51,12 @@ export class ExerciseSheet {
   mixed(f: Field) { return this.rows().some((r) => r[f] !== this.rows()[0][f]); }
 
   /** Cada cambio parte de cómo está el ejercicio cuando le toca guardarse. */
-  private act(build: (c: View, rows: Row[]) => ReturnType<typeof log>, text?: string) { const id = this.c().item.id, i = this.pick(); return this.t.act(() => { const c = this.from().card(id); return c ? build(c, i < 0 ? c.rows : c.rows.slice(i, i + 1)) : []; }, text); }
+  private act(build: (c: View, rows: Row[]) => Change[], text?: string) { const id = this.c().item.id, i = this.pick(); return this.t.act(() => { const c = this.from().card(id); return c ? build(c, i < 0 ? c.rows : c.rows.slice(i, i + 1)) : []; }, text); }
   by(f: Field, k: number) { const n = k * stepOf(f, this.c().x.gear); void this.act((c, rows) => change(c, rows, f, (v) => Math.max(0, (v ?? 0) + n))); }
   put(f: Field, v: number | null) { void this.act((c, rows) => change(c, rows, f, () => v)); }
   rest(k: number) { void this.act((c) => [{ do: 'edit', id: c.item.id, changes: { rest: Math.min(3600, Math.max(0, (c.item.rest ?? 60) + k * stepOf('rest', ''))) } }]); }
   setRest(rest: number | null) { void this.act((c) => [{ do: 'edit', id: c.item.id, changes: { rest } }]); }
-  mark() { if (this.done()) void this.act((c, rows) => unlog(c, rows), this.pick() < 0 ? 'Series desmarcadas' : 'Serie desmarcada'); else void this.act((c, rows) => log(c, rows, Date.now())); }
+  mark() { if (this.done()) void this.act((c, rows) => unlog(c, rows), this.pick() < 0 ? 'Series desmarcadas' : 'Serie desmarcada'); else { const i = this.pick(); void this.t.mark(this.c().item.id, (c) => (i < 0 ? c.rows : c.rows.slice(i, i + 1))); } }
   drop() { this.closed.emit(); void this.from().drop(this.c().item.id); }
   async add() { if (await this.act((c) => addRow(c))) this.pick.set(this.from().card(this.c().item.id)!.rows.length - 1); }
   async remove() { await this.act((c, [r]) => removeRow(c, r), 'Serie quitada'); this.pick.set(-1); }

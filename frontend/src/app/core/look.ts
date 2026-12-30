@@ -11,8 +11,8 @@ export class Look {
   private readonly prefs = inject(Prefs); private readonly root = inject(DOCUMENT).documentElement;
   private readonly system = matchMedia('(prefers-color-scheme: dark)'); private readonly dark = signal(this.system.matches);
   readonly choice = signal(localStorage.getItem(KEY) ?? AUTO); readonly theme = computed(() => themeOf(this.choice(), this.dark()));
-  /** Qué queda bajo la barra de estado del móvil, el fondo o la banda en marcha, y si lo de abajo del todo va en negro. */
-  readonly top = signal<'art' | 'accent'>('art'); readonly black = signal(false);
+  /** Si lo de abajo del todo va en negro. */
+  readonly black = signal(false);
 
   constructor() {
     this.system.addEventListener('change', (e) => this.dark.set(e.matches));
@@ -24,13 +24,12 @@ export class Look {
       this.root.style.colorScheme = t.dark ? 'dark' : 'light'; this.root.dataset['theme'] = t.id;
     });
     effect(() => {
-      const t = this.theme(), top = this.top(), color = top === 'accent' ? t.vars.accent : t.art[2], style = (white: boolean) => (white ? SystemBarsStyle.Dark : SystemBarsStyle.Light);
-      document.querySelector('meta[name=theme-color]')?.setAttribute('content', color);
+      const t = this.theme(), top = t.art[2], style = (white: boolean) => (white ? SystemBarsStyle.Dark : SystemBarsStyle.Light);
+      document.querySelector('meta[name=theme-color]')?.setAttribute('content', top);
       if (!Capacitor.isNativePlatform()) return;
-      // La tinta sobre el acento es la contraria a la del resto del tema.
-      for (const [bar, white] of [[SystemBarType.StatusBar, top === 'accent' ? !t.dark : t.dark], [SystemBarType.NavigationBar, t.dark || this.black()]] as const) SystemBars.setStyle({ bar, style: style(white) }).catch(() => {});
+      for (const [bar, white] of [[SystemBarType.StatusBar, t.dark], [SystemBarType.NavigationBar, t.dark || this.black()]] as const) SystemBars.setStyle({ bar, style: style(white) }).catch(() => {});
       // Con un WebView antiguo la interfaz no llega hasta las barras: detrás tiene que haber el mismo color.
-      Screen.paint({ top: color, bottom: this.black() ? 'black' : t.vars.surface }).catch(() => {});
+      Screen.paint({ top, bottom: this.black() ? 'black' : t.vars.surface }).catch(() => {});
     });
   }
   private keep(id: string) { this.choice.set(id); localStorage.setItem(KEY, id); }

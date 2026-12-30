@@ -2,7 +2,7 @@
 Hereda `~/projects/CLAUDE.md` (convenciones del ecosistema). Aquí solo lo específico.
 - **Para continuar, empieza por `docs/progreso.md`.** Diseño en `docs/plan.md`; qué se pide, en `docs/requisitos.md`.
 - Cada tarea se da por hecha según `docs/condiciones.md`. El test lleva en el nombre el identificador de la condición (`T08-C3`). Si cambia una condición, cambia también su issue.
-- La pantalla de sesión sigue la maqueta `docs/maqueta/sesion.html`. Las alternativas están descartadas.
+- La pantalla de sesión sigue la maqueta `docs/maqueta/sesion.html`, con los cambios de la T20 y la T21. Las alternativas están descartadas.
 - La app no mide series ni descansos: decisión del propietario.
 - Estructura: `shared/` (reglas comunes a navegador y servidor, sin dependencias), `backend/` (Node 22 ESM, Express 5, `node:sqlite`), `frontend/` (Angular 22; la misma interfaz en la web y en la APK), `android/` (Capacitor 8 y Kotlin), `scripts/`, `wiki/`.
 - Arranque: `docker compose up` (puerto 4600). Sin Node en el equipo: `scripts/dev.sh <carpeta> <comando>`. Lo del CI: `scripts/check.sh`. Solo navegador: `scripts/e2e.sh [filtro]`.

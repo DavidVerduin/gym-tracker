@@ -1,5 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
-import { enter } from './account';
+import { enter, synced } from './account';
 import { a11y, bigText, errorsOf, fits, shot, uncut } from './helpers';
 import { music, native, timer } from './native';
 import { begin, card, DAY, dump } from './session';
@@ -45,14 +45,15 @@ test('T08-C6 · el orden nuevo se conserva al cerrar y en el otro dispositivo', 
   const account = await enter(page); await page.goto('/'); await begin(page, DAY.slice(0, 4)); const [a, b, c, d] = await names(page);
   await page.getByRole('button', { name: 'Ordenar' }).click(); await expect(page.getByRole('button', { name: `Subir ${a}` })).toBeDisabled(); await expect(page.getByRole('button', { name: `Bajar ${d}` })).toBeDisabled(); await shot(page, info, '52-ordenar');
   await page.getByRole('button', { name: `Subir ${d}` }).click(); await expect.poll(() => names(page)).toEqual([a, b, d, c]); await expect(page.getByRole('button', { name: `Subir ${d}` })).toBeFocused(); await page.getByRole('button', { name: `Bajar ${a}` }).click(); await expect.poll(() => names(page)).toEqual([b, a, d, c]); await page.getByRole('button', { name: 'Hecho' }).click(); await expect(plus(page, b)).toBeVisible();
-  await expect(page.locator('sync-badge')).toHaveText('Al día'); await page.reload(); await expect.poll(() => names(page)).toEqual([b, a, d, c]);
+  await synced(page); await expect.poll(() => names(page)).toEqual([b, a, d, c]);
   const other = await (await browser.newContext()).newPage(); await enter(other, account); await other.goto('/'); await expect.poll(() => names(other)).toEqual([b, a, d, c]); await other.context().close();
 });
 
 test('T08-C7 · apuntar no toca el cronómetro, y reiniciarlo no toca las series ni la duración', async ({ page }) => {
-  await page.goto('/'); await begin(page, DAY); await expect(page.getByText('Sesión: 24 min')).toBeVisible(); const saved = () => page.evaluate(() => localStorage.getItem('gym.cronometro'));
+  await page.goto('/'); await begin(page, DAY); const saved = () => page.evaluate(() => localStorage.getItem('gym.cronometro'));
   await page.getByRole('button', { name: 'Iniciar', exact: true }).click(); const clock = await saved(); await plus(page, 'Press de banca').click(); await expect(card(page, 'Press de banca')).toContainText('3 de 4'); await page.getByRole('button', { name: 'Deshacer' }).click(); expect(await saved()).toBe(clock);
-  const data = await dump(page, 'session', 'item', 'set'); await page.getByRole('button', { name: 'Reiniciar' }).click(); await page.getByRole('button', { name: 'Pausa' }).click(); expect(await saved()).not.toBe(clock); expect(await dump(page, 'session', 'item', 'set')).toEqual(data); await expect(page.getByText('Sesión: 24 min')).toBeVisible();
+  const data = await dump(page, 'session', 'item', 'set'); await page.getByRole('button', { name: 'Reiniciar' }).click(); await page.getByRole('button', { name: 'Pausa' }).click(); expect(await saved()).not.toBe(clock); expect(await dump(page, 'session', 'item', 'set')).toEqual(data);
+  await page.getByRole('button', { name: 'Terminar sesión' }).click(); await expect(page.getByRole('region', { name: 'La sesión' })).toContainText('24 min');
 });
 
 test('el panel con el texto al doble sigue sirviendo', async ({ page }, info) => {

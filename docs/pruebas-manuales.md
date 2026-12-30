@@ -41,7 +41,7 @@ Depende de la pantalla de bloqueo de tu móvil.
 
 Android lo restringe en las apps instaladas fuera de la tienda, y los menús cambian según la marca.
 
-1. Sigue la guía de la propia app.
+1. Empieza una sesión y sigue la guía de la barra negra de abajo.
 2. Si aparece «ajuste restringido», permítelo en la información de la app y vuelve a intentarlo.
 
 - **Bien si:** La app enseña lo que está sonando.
@@ -51,7 +51,7 @@ Android lo restringe en las apps instaladas fuera de la tienda, y los menús cam
 
 No se puede instalar Spotify en el CI.
 
-1. Pon una lista en Spotify y vuelve a la app.
+1. Pon una lista en Spotify y vuelve a la app, con una sesión en marcha.
 2. Pausa, sigue y cambia de canción varias veces.
 3. Repítelo tras cinco minutos con el móvil bloqueado.
 
@@ -118,7 +118,7 @@ Depende de tu vista, del móvil y de la luz del gimnasio.
 
 1. Deja el móvil apoyado y aléjate tres metros.
 
-- **Bien si:** Lees el tiempo y distingues si está en marcha o parado.
+- **Bien si:** Lees el tiempo.
 - **Si falla:** Se agranda o se cambia el contraste.
 
 ### M3.3 · Sesión sin cobertura

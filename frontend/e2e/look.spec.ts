@@ -1,6 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 import { THEMES } from '@shared/src/themes.js';
-import { enter } from './account';
+import { enter, synced } from './account';
 import { a11y, bigText, errorsOf, fits, shot, uncut, worst } from './helpers';
 import { music, native, timer } from './native';
 
@@ -11,7 +11,7 @@ const SCREENS: [string, string][] = [['sesion', '/'], ['preparar', '/preparar'],
 test('T07-C1 · el tema elegido se mantiene al cerrar y llega a los demás dispositivos', async ({ page, browser }, info) => {
   const errors = errorsOf(page), account = await enter(page), other = await (await browser.newContext({ colorScheme: 'light' })).newPage(); await enter(other, account); await theme(other).toBe('menta');
   await page.goto('/ajustes'); await expect(page.getByRole('radio', { name: 'Automático' })).toBeChecked(); await page.getByRole('radio', { name: 'Ciruela' }).check(); await theme(page).toBe('ciruela'); await shot(page, info, '40-ajustes');
-  await page.reload(); await theme(page).toBe('ciruela'); await expect(page.getByRole('radio', { name: 'Ciruela' })).toBeChecked(); await page.goto('/'); await expect(page.locator('sync-badge')).toHaveText('Al día');
+  await page.reload(); await theme(page).toBe('ciruela'); await expect(page.getByRole('radio', { name: 'Ciruela' })).toBeChecked(); await synced(page);
   await other.goto('/ajustes'); await theme(other).toBe('ciruela'); await expect(other.getByRole('radio', { name: 'Ciruela' })).toBeChecked(); expect(errors).toEqual([]); await other.context().close();
 });
 
@@ -37,7 +37,7 @@ for (const [name, path] of SCREENS) test(`T07-C5 · ${name}: accesible, con boto
 
 for (const t of THEMES) test(`el tema ${t.name} en marcha`, async ({ page }, info) => {
   await page.goto('/ajustes'); await page.getByRole('radio', { name: t.name }).check(); await theme(page).toBe(t.id); await page.getByRole('link', { name: 'Sesión' }).click(); await page.getByRole('button', { name: 'Iniciar', exact: true }).click(); await a11y(page, t.id); await page.screenshot({ path: `test-results/shots/44-${t.id}-${info.project.name}.png` });
-  expect(await page.locator('meta[name=theme-color]').getAttribute('content')).toBe(t.vars.accent);
+  expect(await page.locator('meta[name=theme-color]').getAttribute('content')).toBe(t.art[2]);
 });
 
 test('en la APK, los iconos de la barra de estado contrastan con lo que tienen debajo', async ({ page }) => {
@@ -46,6 +46,6 @@ test('en la APK, los iconos de la barra de estado contrastan con lo que tienen d
 });
 
 test('«Volver» lleva a donde se estaba', async ({ page }) => {
-  await page.goto('/'); await page.locator('sync-badge button').click(); await expect(page.getByRole('heading', { name: 'Cuenta' })).toBeVisible(); await page.getByRole('link', { name: 'Volver' }).click(); await expect(page.getByRole('timer')).toBeVisible();
+  await enter(page); await page.route('**/api/sync', (r) => r.fulfill({ status: 500, json: {} })); await page.goto('/'); await page.locator('sync-badge button').click(); await expect(page.getByRole('heading', { name: 'Cuenta' })).toBeVisible(); await page.getByRole('link', { name: 'Volver' }).click(); await expect(page.getByRole('timer')).toBeVisible();
   await page.goto('/cuenta'); await page.getByRole('link', { name: 'Volver' }).click(); await expect(page.getByRole('heading', { name: 'Ajustes' })).toBeVisible();
 });

@@ -17,8 +17,6 @@ test('T07-C3 · en los seis temas todos los textos se leen bien', () => {
     for (const c of Object.values(v)) assert.match(c, /^#[0-9a-f]{6}$/);
     for (const c of /** @type {const} */ (['text', 'muted', 'accent', 'bad', 'ok'])) for (const b of /** @type {const} */ (['bg', 'surface', 'raised'])) ok(`${c} sobre ${b}`, v[c], v[b]);
     ok('tinta sobre acento', v['accent-ink'], v.accent); ok('aviso de fallo', v.surface, v.bad); ok('aviso', v.bg, v.text);
-    // Los botones de la banda llevan un velo de su propia tinta: el peor caso es el más cargado.
-    const mix = '#' + [1, 3, 5].map((i) => Math.round(parseInt(v['accent-ink'].slice(i, i + 2), 16) * .12 + parseInt(v.accent.slice(i, i + 2), 16) * .88).toString(16).padStart(2, '0')).join(''); ok('botón de la banda', v['accent-ink'], mix);
     for (const c of ['on-dark', 'on-dark-muted', 'on-dark-bad']) for (const b of ['dark', 'dark-raised']) ok(`${c} sobre ${b}`, fixed(c), fixed(b));
     for (const c of /** @type {const} */ (['glow', 'done'])) { ok(`${c} sobre negro`, v[c], fixed('dark')); }
     assert.equal(lum(v.bg) < .2, dark); assert.ok(apart(v.glow, v.done) > 40 && apart(v.accent, v.ok) > 40, `${id}: lo terminado se confunde con lo que está a medias`);

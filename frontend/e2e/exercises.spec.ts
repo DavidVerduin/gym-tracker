@@ -1,6 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 import { CATALOG } from '@shared/src/exercises.js';
-import { enter, newAccount } from './account';
+import { enter, newAccount, synced } from './account';
 import { errorsOf, fits, shot } from './helpers';
 
 const search = (page: Page, text: string) => page.getByRole('searchbox', { name: 'Buscar ejercicio' }).fill(text);
@@ -32,7 +32,7 @@ test('T06-C3 · un ejercicio propio con foto, creado sin conexión, aparece en e
   await page.getByLabel('Músculo principal').selectOption({ label: 'Pecho' }); await page.getByRole('dialog').getByRole('button', { name: 'Tríceps' }).click(); await page.getByLabel('Elegir foto').setInputFiles({ name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('esto no es una foto') }); await expect(page.getByRole('alert')).toContainText('no es una foto');
   await page.getByLabel('Elegir foto').setInputFiles(file); await expect(page.getByAltText('Foto del ejercicio')).toBeVisible(); await shot(page, info, '32-nuevo-ejercicio'); await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(row(page, 'Press en la máquina roja').locator('img')).toBeVisible(); await expect(page.getByRole('listitem').first()).toContainText('Tuyo · Pecho · Máquina'); await page.reload().catch(() => {}); // sin red no carga: se vuelve con ella
-  await context.setOffline(false); await page.goto('/'); await expect(page.locator('sync-badge')).toHaveText('Al día');
+  await context.setOffline(false); await synced(page);
   await other.goto('/ejercicios'); const there = row(other, 'Press en la máquina roja').locator('img'); await expect(there).toBeVisible(); expect(await there.evaluate((i: HTMLImageElement) => [i.naturalWidth, i.naturalHeight])).toEqual([1000, 750]);
   // Ya no hace falta la red para verla. Quitarlo se puede deshacer.
   await other.route('**/api/**', (r) => r.abort()); await other.reload(); await expect(there).toBeVisible(); await row(other, 'Press en la máquina roja').getByRole('button').click(); await other.getByRole('button', { name: 'Quitar' }).click(); await expect(there).toHaveCount(0); await other.getByRole('button', { name: 'Deshacer' }).click(); await expect(there).toBeVisible();

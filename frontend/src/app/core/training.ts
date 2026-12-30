@@ -2,10 +2,9 @@ import { computed, effect, inject, Injectable, signal, untracked } from '@angula
 import { randomId, type Change } from '@shared/client/engine.js';
 import type { Exercise } from '@shared/src/exercises.js';
 import { isReady, loadText } from '@shared/src/load.js';
-import type { Done } from '@shared/src/plan.js';
-import { activeOf, add, begin, cardsOf, drop, endOf, isForgotten, isFull, joinOpen, log, move, pastOf, planFor, setsOf, type Card, type Item, type Session, type Todo } from '@shared/src/training.js';
+import type { Done, Row } from '@shared/src/plan.js';
+import { activeOf, add, begin, cardsOf, drop, endOf, isForgotten, isFull, joinOpen, move, nextOf, pastOf, planFor, record, setsOf, type Card, type Item, type Session, type Todo } from '@shared/src/training.js';
 import { doneOf } from '@shared/src/progress.js';
-import { duration } from '@shared/src/when.js';
 import { Data } from './data';
 import { Exercises } from './exercises';
 import { Stopwatch } from './stopwatch';
@@ -28,8 +27,8 @@ export class Training {
   readonly active = computed(() => activeOf(this.sessions())); private readonly now = signal(Date.now());
   readonly cards = computed<View[]>(() => { const a = this.active(); return a ? this.cardsOf(a.id) : []; });
   readonly full = computed(() => this.cards().filter((c) => c.full).length);
-  /** Cuánto dura ya la sesión: va aparte del cronómetro. */
-  readonly time = computed(() => { const a = this.active(); return a ? duration(this.now() - a.start) : ''; });
+  /** Lo que la lista tiene que enseñar lo primero tras apuntar: el ejercicio que se empieza o, al completarlo, el siguiente. Sin `id`, ya no queda ninguno. Es otro objeto cada vez: así se nota aunque se repita. */
+  readonly shown = signal<{ id?: string } | null>(null);
   readonly series = computed(() => this.cards().reduce((a, c) => a + c.done, 0)); private readonly own = computed(() => { const ids = new Set(this.cards().map((c) => c.item.id)); return this.sets().filter((s) => ids.has(s.item)); });
   readonly lastAt = computed(() => Math.max(this.active()?.start ?? 0, ...this.own().map((s) => s.at)));
   /** «Sigo entrenando» vale hasta que pasen otras cuatro horas. */
@@ -48,20 +47,26 @@ export class Training {
   }
 
   private last: Promise<unknown> = Promise.resolve();
-  /** Guarda y, si se da un texto, lo dice y deja deshacerlo unos segundos. Van en fila, y cada uno se calcula cuando le toca: dos toques seguidos no parten del mismo dato. */
-  act(build: () => Change[], text?: string | (() => string)) { const r = this.last.then(() => this.save(build, text)); this.last = r; return r; }
-  private async save(build: () => Change[], say?: string | (() => string)) {
+  /** Guarda y, si se da un texto, lo dice y deja deshacerlo unos segundos; `undone` es lo que hay que hacer después de deshacerlo. Van en fila, y cada uno se calcula cuando le toca: dos toques seguidos no parten del mismo dato. */
+  act(build: () => Change[], text?: string | (() => string), undone?: () => void) { const r = this.last.then(() => this.save(build, text, undone)); this.last = r; return r; }
+  private async save(build: () => Change[], say?: string | (() => string), undone?: () => void) {
     try {
       await this.data.open(); // un toque nada más abrir espera a saber qué hay guardado
       const text = typeof say === 'function' ? say() : say, r = await this.data.run(build()); if (!r) return null;
-      if (text) this.toast.show(text, false, { name: 'Deshacer', run: () => void this.toast.try(() => this.data.undo(r.group)) });
+      if (text) this.toast.show(text, false, { name: 'Deshacer', run: () => void this.toast.try(async () => { await this.data.undo(r.group); undone?.(); }) });
       return r;
     } catch (e: any) { this.toast.show(e?.message || 'No se ha podido guardar', true); return null; }
   }
   /** Un toque: la siguiente serie, con lo previsto. */
   one(id: string) {
-    const c = () => this.card(id)!, next = () => c().rows.find((x) => !x.id);
-    return this.act(() => { const r = next(); return r ? log(c(), [r], Date.now()) : []; }, () => { const r = next(); return r ? `${c().x.name}, serie ${c().rows.indexOf(r) + 1}: ${loadText(r, c().x.measure)}` : ''; });
+    const next = (c: View) => c.rows.find((x) => !x.id);
+    return this.mark(id, (c) => { const r = next(c); return r ? [r] : []; }, () => { const c = this.card(id), r = c && next(c); return r ? `${c.x.name}, serie ${c.rows.indexOf(r) + 1}: ${loadText(r, c.x.measure)}` : ''; });
+  }
+  /** Da por hechas unas series. El ejercicio que se empieza pasa detrás del último terminado, y la lista va a él o, si ya está completo, al siguiente. */
+  async mark(id: string, pick: (c: View) => Row[], text?: () => string) {
+    let some = false, first = false, went = false;
+    await this.act(() => { const c = this.card(id), l = c ? record(this.cards(), c, pick(c), Date.now()) : []; some = !!l.length; first = !c?.done; return l; }, text, () => { if (went) this.shown.set({ id }); });
+    const c = some ? this.card(id) : null; went = !!c && (first || c.full); if (went) this.shown.set({ id: c!.full ? nextOf(this.cards(), id)?.item.id : id });
   }
   move(from: number, by: number) { return this.act(() => move(this.cards(), from, from + by)); }
   /** Empieza una sesión, vacía o con unos ejercicios. `template`: la preparada de la que sale. */

@@ -43,8 +43,8 @@ test('T11-C2 · la pantalla no se apaga durante la sesión y vuelve a lo normal 
 test('T11-C3 · una sesión entera en modo avión, con imágenes y saliendo a otra aplicación, llega completa al servidor', async () => {
   let app = await fresh(); fs.mkdirSync(`${server.dir}/catalogo`, { recursive: true });
   const jpeg = Buffer.from(await app.eval(`(() => { const c = document.createElement('canvas'); c.width = 600; c.height = 400; const g = c.getContext('2d'); g.fillStyle = '#8c4038'; g.fillRect(0, 0, 600, 400); g.fillStyle = '#e3ae8c'; g.fillRect(330, 60, 160, 300); return c.toDataURL('image/jpeg').split(',')[1]; })()`), 'base64'); for (const id of ['c-pullups', 'c-plank', 'c-barbell-squat']) fs.writeFileSync(`${server.dir}/catalogo/${id}.jpg`, jpeg);
-  await app.tap('Solo en este dispositivo'); await server.enter(app); await app.see('Todo está subido'); await back(); await begin(app, ['Dominadas', 'Plancha', 'Sentadilla con barra']); await until('llegan las tres fotos', () => app.eval('document.querySelectorAll("session-card img").length === 3'));
-  airplane(true); await app.see('Sin conexión'); await app.tap('Iniciar'); await app.tap('+1 serie de Dominadas'); await until('apuntada', async () => /1 de 3/.test(await card(app, 'Dominadas'))); app.close();
+  await app.tap('Ajustes'); await app.tap('Cuenta'); await server.enter(app); await app.see('Todo está subido'); await app.tap('Volver'); await app.tap('Sesión'); await begin(app, ['Dominadas', 'Plancha', 'Sentadilla con barra']); await until('llegan las tres fotos', () => app.eval('document.querySelectorAll("session-card img").length === 3'));
+  airplane(true); await until('se queda sin conexión', () => app.eval('!navigator.onLine')); await app.tap('Iniciar'); await app.tap('+1 serie de Dominadas'); await until('apuntada', async () => /1 de 3/.test(await card(app, 'Dominadas'))); app.close();
   sh('am start -W -a android.settings.SETTINGS'); await sleep(2000); await kill(); // mientras se está en otra aplicación, Android cierra la nuestra
   app = await open(); await until('sigue la sesión, con sus fotos', () => app.eval('document.querySelectorAll("session-card img").length === 3 && [...document.querySelectorAll("session-card img")].every((i) => i.naturalWidth > 0)')); assert.match(await card(app, 'Dominadas'), /1 de 3/); assert.ok((await inApp(app)) > 2); photo('30-sin-conexion');
   await app.tap('+1 serie de Dominadas'); await app.tap('+1 serie de Sentadilla con barra'); await type(app, 'Peso', '82,5'); await app.tap('Marcar todas hechas'); await app.see('Todas hechas'); await back(); await app.tap('+1 serie de Plancha'); await until('apuntada', async () => /1 de 3/.test(await card(app, 'Plancha'))); await app.tap('Terminar sesión'); await app.see('Resumen'); photo('31-resumen'); assert.equal(server.stored('set').length, 0);
@@ -63,9 +63,19 @@ test('T11-C4 · «Atrás» cierra la ficha, no la aplicación, y nunca pierde lo
 
 test('detrás de las barras del móvil hay el color de la aplicación, no una franja oscura', async () => {
   const app = await fresh(), color = (k) => app.eval(`getComputedStyle(document.documentElement).getPropertyValue('--${k}').trim()`), sky = async () => themeOf(await app.eval('document.documentElement.dataset.theme'), true).art[2];
-  const both = (what, top, bottom) => until(what, async () => { const now = pixels([4, 60], [4, -8]), want = [top ? await color(top) : await sky(), bottom ?? await color('surface')]; return now.every((c, i) => alike(c, want[i])) || Promise.reject(new Error(`${now} y no ${want}`)); });
+  const both = (what, bottom) => until(what, async () => { const now = pixels([4, 60], [4, -8]), want = [await sky(), bottom ?? await color('surface')]; return now.every((c, i) => alike(c, want[i])) || Promise.reject(new Error(`${now} y no ${want}`)); });
   await app.tap('Ajustes'); for (const t of ['Coral', 'Bosque']) { await app.tap(t); await both(t); } await app.tap('Menta'); await app.tap('Sesión');
-  await begin(app, ['Dominadas']); await both('en la sesión, la música va en negro', null, '#000000'); await app.eval('window.saltos = 0; addEventListener("resize", () => saltos++)'); await app.tap('Iniciar'); await both('con el cronómetro en marcha', 'accent', '#000000'); assert.equal(await app.eval('saltos'), 0, 'la interfaz no se mueve al cambiar de color'); photo('33-barras'); app.close();
+  await begin(app, ['Dominadas']); await both('en la sesión, la música va en negro', '#000000'); await app.eval('window.saltos = 0; addEventListener("resize", () => saltos++)'); await app.tap('Iniciar'); await app.see('Pausa'); await both('con el cronómetro en marcha', '#000000'); assert.equal(await app.eval('saltos'), 0, 'la interfaz no se mueve'); photo('33-barras'); app.close();
+});
+
+test('T20-C5 · con el dedo, un aviso se quita deslizándolo y lo apuntado se queda', async () => {
+  const app = await fresh(); await begin(app, ['Dominadas', 'Plancha']);
+  for (const [dir, n] of [[1, 1], [-1, 2]]) {
+    await app.tap('+1 serie de Plancha'); await until('apuntada', async () => new RegExp(`${n} de 3`).test(await card(app, 'Plancha'))); const { y } = await until('sale el aviso', () => screen().find((n) => n.from === APP && n.text === 'Deshacer')); // su altura en la pantalla entera, con las barras
+    sh(`input swipe 540 ${y} ${540 + dir * 400} ${y} 150`); await until('se quita el aviso', () => app.eval('!document.querySelector("ui-toasts p")'), 2500); assert.match(await card(app, 'Plancha'), new RegExp(`${n} de 3`));
+  }
+  // Y ya de paso: el que se empezó ha pasado delante.
+  assert.deepEqual(await app.eval('[...document.querySelectorAll("session-card b")].map((b) => b.innerText)'), ['Plancha', 'Dominadas']); app.close();
 });
 
 test('T11-C5 · sin nada sonando, la barra de música lo dice y ofrece abrir Spotify', async () => {

@@ -69,7 +69,9 @@ export async function web() {
     async tap(name) {
       const where = () => page.eval(`(() => { const w = ${JSON.stringify(name)}, l = [...document.querySelectorAll('button,a,input,label:has(input[type=file],input[type=checkbox],input[type=radio]),[role=button],[role=radio]')].filter((e) => e.getClientRects().length && !e.disabled);
         const e = l.find((e) => (e.getAttribute('aria-label') ?? e.innerText ?? '').trim() === w) ?? l.find((e) => (e.getAttribute('aria-label') ?? e.innerText ?? '').includes(w)); if (!e) return null;
-        e.scrollIntoView({ block: 'nearest' }); const b = e.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, top = document.elementFromPoint(x, y); return top && (e.contains(top) || top.contains(e)) ? { x, y } : null; })()`);
+        if (getComputedStyle(e).pointerEvents === 'none') return null; // recolocándose
+        for (const block of ['nearest', 'center']) { e.scrollIntoView({ block }); const b = e.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, top = document.elementFromPoint(x, y); if (top && (e.contains(top) || top.contains(e))) return { x, y }; } // pegado abajo, lo tapa la barra
+        return null; })()`);
       // Quieto: nada más abrir, la interfaz aún se está colocando entre las barras del móvil y el dedo caería en otro sitio.
       const at = await until(`se puede tocar «${name}»`, async () => { const a = await where(); if (!a) return null; await sleep(120); const b = await where(); return b && a.x === b.x && a.y === b.y ? b : null; });
       await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] }); await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });

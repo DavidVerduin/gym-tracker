@@ -12,6 +12,8 @@ export async function login(page: Page, a: { user: string; password: string }) {
   await page.getByLabel('Usuario').fill(a.user); await page.getByLabel('Contraseña', { exact: true }).fill(a.password); await page.getByRole('button', { name: 'Entrar', exact: true }).click();
 }
 export async function enter(page: Page, a = newAccount()) { await page.goto('/cuenta'); await login(page, a); await expect(page.getByText('Todo está subido')).toBeVisible(); return a; }
+/** Espera a que el servidor lo tenga todo y vuelve a la sesión. */
+export async function synced(page: Page) { await page.goto('/cuenta'); await expect(page.getByText('Todo está subido')).toBeVisible(); await page.goto('/'); }
 
 type Change = import('@shared/client/engine.js').Change;
 /** El motor de datos de la aplicación, servido tal cual, para apuntar cosas como si se hiciera desde otra pestaña del mismo navegador. */

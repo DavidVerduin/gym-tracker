@@ -1,6 +1,6 @@
 # Condiciones de cumplimiento
 
-Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **99 condiciones con prueba automática y 22 pruebas manuales**. Las manuales son solo las que ningún test puede sustituir; sus pasos están en `pruebas-manuales.md`.
+Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **106 condiciones con prueba automática y 22 pruebas manuales**. Las manuales son solo las que ningún test puede sustituir; sus pasos están en `pruebas-manuales.md`.
 
 - **Una tarea está terminada** cuando todas sus condiciones tienen un test en verde. Cada test lleva en el nombre el identificador de la condición, por ejemplo `T08-C3`, y el CI falla si falta alguno.
 - **Una fase está cumplida** cuando sus tareas están fusionadas y sus pruebas manuales, hechas. El propietario ha pedido dejar las manuales para el final: las fases avanzan sin esperar por ellas, pero ninguna se da por cumplida hasta que se hagan.
@@ -179,12 +179,24 @@ Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **99 cond
 | T19-C3 | El fondo se ve sin conexión desde la primera vez en la APK | Móvil: instala, activa el modo avión y abre |
 | T19-C4 | El fondo no pesa más de 200 KB | Reglas: mide los ficheros que se publican |
 
+### T20 · Panel de sesión: cambios tras usarlo · [#48](https://github.com/DavidVerduin/gym-tracker/issues/48)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T20-C1 | Encima del cronómetro no hay nada salvo un aviso si falla la sincronización, y estar sin conexión no es un fallo | Navegador: recorre cada estado de la sincronización |
+| T20-C2 | Al apuntar la primera serie de un ejercicio, desde la lista o desde su ficha, pasa detrás del último terminado y la lista lo enseña el primero | Reglas: órdenes de ejemplo. Navegador: mide dónde queda |
+| T20-C3 | Al completar un ejercicio, la lista enseña el primero el siguiente sin terminar | Navegador: completa desde la lista y desde la ficha |
+| T20-C4 | «Deshacer» devuelve también el orden, y tocar dos veces seguidas «+1» nunca apunta en otro ejercicio | Navegador: compara los datos y toca dos veces en el mismo punto |
+| T20-C5 | Un aviso se quita deslizándolo a la izquierda o a la derecha, sin deshacer nada; si se suelta cerca, vuelve a su sitio | Navegador y Android: arrastra en los dos sentidos |
+| T20-C6 | Detrás del cronómetro se ve el mismo fondo parado que en marcha, en todos los temas | Navegador: compara capturas |
+| T20-C7 | Sin una sesión en marcha no hay barra de música | Navegador: antes de empezar, durante la sesión y al terminar |
+
 ### Pruebas manuales de la fase 3 · [#21](https://github.com/DavidVerduin/gym-tracker/issues/21)
 
 | Id | Prueba | Se da por buena si |
 |---|---|---|
 | M3.1 | Un entrenamiento real entero | No has tenido que abrir otra app para entrenar y todo lo hecho está apuntado. |
-| M3.2 | Leer el cronómetro de lejos | Lees el tiempo y distingues si está en marcha o parado. |
+| M3.2 | Leer el cronómetro de lejos | Lees el tiempo. |
 | M3.3 | Sesión sin cobertura | Se ven las imágenes, y al reconectar todo aparece en la web. |
 | M3.4 | Batería | Gasta un 15 % como mucho. |
 | M3.5 | Lector de pantalla | Se entiende qué se ha apuntado sin mirar. |

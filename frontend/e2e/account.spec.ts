@@ -10,18 +10,17 @@ test('T05-C5 · «N por subir» llega a cero solo cuando el servidor lo confirma
   await serveShared(page); const account = await enter(page); let mode = 'cut';
   // El servidor lo recibe y lo guarda, pero la confirmación se pierde por el camino.
   await page.route('**/api/sync', async (r) => { if (mode === 'ok') return r.continue(); if (mode === 'lost') await r.fetch(); return r.abort(); });
-  await page.goto('/'); await expect(badge(page)).toHaveText('Sin conexión'); await run(page, [session('Empuje')]); await expect(badge(page)).toHaveText('Sin conexión · 1 por subir'); await shot(page, info, '20-sin-conexion');
-  await badge(page).click(); await expect(page.getByRole('status').filter({ hasText: 'Falta 1 cambio por subir' })).toBeVisible();
+  await sync(page); await expect(page.getByText('No se llega al servidor')).toBeVisible(); await run(page, [session('Empuje')]); await expect(page.getByRole('status').filter({ hasText: 'Falta 1 cambio por subir' })).toBeVisible(); await shot(page, info, '20-sin-conexion');
   mode = 'lost'; const received = page.waitForRequest('**/api/sync'); await sync(page); await received; await page.waitForTimeout(500); await expect(page.getByText('Falta 1 cambio por subir')).toBeVisible();
   await page.reload(); await expect(page.getByText('Falta 1 cambio por subir')).toBeVisible();
-  mode = 'ok'; await sync(page); await expect(page.getByText('Todo está subido')).toBeVisible(); await page.goto('/'); await expect(badge(page)).toHaveText('Al día');
+  mode = 'ok'; await sync(page); await expect(page.getByText('Todo está subido')).toBeVisible(); 
   // En otro dispositivo aparece, y una sola vez.
   const other = await (await browser.newContext()).newPage(); await serveShared(other); await enter(other, account); expect(await sessions(other)).toEqual(['Empuje']); await other.context().close();
 });
 
 test('sin cuenta se apunta igual, y al entrar se sube', async ({ page }, info) => {
-  const errors = errorsOf(page); await serveShared(page); await page.goto('/'); await expect(badge(page)).toHaveText('Solo en este dispositivo'); await run(page, [session('Antes de entrar')]);
-  await badge(page).click(); await shot(page, info, '21-entrar'); const account = newAccount();
+  const errors = errorsOf(page); await serveShared(page); await page.goto('/'); await run(page, [session('Antes de entrar')]);
+  await page.getByRole('link', { name: 'Ajustes' }).click(); await page.getByRole('link', { name: 'Cuenta' }).click(); await shot(page, info, '21-entrar'); const account = newAccount();
   await login(page, { ...account, password: 'no-es-esta' }); await expect(page.getByRole('alert')).toHaveText('Usuario o contraseña incorrectos');
   await login(page, account); await expect(page.getByText('Todo está subido')).toBeVisible(); await expect(page.getByText('Este dispositivo')).toBeVisible(); await shot(page, info, '22-cuenta'); expect(await sessions(page)).toEqual(['Antes de entrar']); expect(errors).toEqual([]);
 });
