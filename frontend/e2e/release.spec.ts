@@ -50,7 +50,7 @@ test('cumple lo necesario para instalarse', async ({ page, request }, info) => {
 test.describe('la APK', () => {
   /** La aplicación con la versión 30 instalada y dentro de su cuenta. `newest` es la que anuncia el servidor. */
   async function open(page: Page, baseURL: string, newest: () => number | null) {
-    await native(page, { Timer: timer, Music: music({ allowed: true, playing: false }), Version: { get: { code: 30 } }, Screen: { awake: null, paint: null } }); await page.route('**/api/version', (r) => r.fulfill({ json: { protocol: 1, oldest: 1, apk: newest() } }));
+    await native(page, { Timer: timer, Music: music({ allowed: true, playing: false }), Version: { get: { code: 30 } }, Screen: { awake: null } }); await page.route('**/api/version', (r) => r.fulfill({ json: { protocol: 1, oldest: 1, apk: newest() } }));
     await serveShared(page); await page.goto('/cuenta'); await page.getByLabel('Dirección de tu servidor').fill(new URL(baseURL).host); await login(page, newAccount()); await expect(page.getByText('Todo está subido')).toBeVisible();
   }
   test('T12-C3 · la app avisa de la versión nueva, pero nunca con una sesión en marcha', async ({ page, baseURL }, info) => {

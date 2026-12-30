@@ -3,5 +3,6 @@
   "appName": "Gym Tracker",
   "webDir": "dist/frontend/browser",
   "android": { "path": "../android" },
-  "server": { "androidScheme": "https" }
+  "server": { "androidScheme": "https" },
+  "plugins": { "SystemBars": { "insetsHandling": "disable" } }
 }

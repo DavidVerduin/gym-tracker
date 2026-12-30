@@ -24,7 +24,7 @@ import { Icon } from './icon';
     <ol><li>Toca «Dar permiso» y activa Gym Tracker.<button type="button" class="go" (click)="m.allow()">Dar permiso</button></li>
       <li>Si Android dice que es un <b>ajuste restringido</b>, abre la información de la app y elige «Permitir ajustes restringidos»: está en los tres puntos de arriba o, en algunos móviles, al final de esa pantalla. Después repite el paso 1.<button type="button" (click)="m.details()">Información de la app</button></li></ol>
     <button type="button" class="close" (click)="sheet.close()">{{ done() ? 'Listo, ya está activado' : 'Ahora no' }}</button></dialog>`,
-  styles: `section{position:relative;isolation:isolate;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:9px 12px calc(9px + var(--bottom)) 16px;background:var(--dark);color:var(--on-dark)}
+  styles: `section{position:relative;isolation:isolate;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:9px 12px calc(9px + var(--keys)) 16px;background:var(--dark);color:var(--on-dark)}
     /* Lo que ya ha sonado, opaco; la línea de su borde marca por dónde va. */
     .going{background:var(--dark-veil)} i{position:absolute;inset:0 auto 0 0;z-index:-1;background:var(--dark);border-right:2px solid var(--glow)}
     button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;border:0;border-radius:14px;background:none;font-weight:700} .play{background:var(--dark-raised);min-width:48px;min-height:48px}

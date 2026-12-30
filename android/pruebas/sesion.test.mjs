@@ -63,9 +63,20 @@ test('T11-C4 · «Atrás» cierra la ficha, no la aplicación, y nunca pierde lo
 
 test('detrás de las barras del móvil hay el color de la aplicación, no una franja oscura', async () => {
   const app = await fresh(), color = (k) => app.eval(`getComputedStyle(document.documentElement).getPropertyValue('--${k}').trim()`), sky = async () => themeOf(await app.eval('document.documentElement.dataset.theme'), true).art[2];
-  const both = (what, bottom) => until(what, async () => { const now = pixels([4, 60], [4, -8]), want = [await sky(), bottom ?? await color('surface')]; return now.every((c, i) => alike(c, want[i])) || Promise.reject(new Error(`${now} y no ${want}`)); });
+  // El punto a 180 cae justo debajo de la barra de estado: ahí Android pondría la suya, con el título, si se le deja.
+  const both = (what, bottom) => until(what, async () => { const now = pixels([4, 60], [4, 180], [4, -8]), top = await sky(), want = [top, top, bottom ?? await color('surface')]; return now.every((c, i) => alike(c, want[i])) || Promise.reject(new Error(`${now} y no ${want}`)); });
   await app.tap('Ajustes'); for (const t of ['Coral', 'Bosque']) { await app.tap(t); await both(t); } await app.tap('Menta'); await app.tap('Sesión');
   await begin(app, ['Dominadas']); await both('en la sesión, la música va en negro', '#000000'); await app.eval('window.saltos = 0; addEventListener("resize", () => saltos++)'); await app.tap('Iniciar'); await app.see('Pausa'); await both('con el cronómetro en marcha', '#000000'); assert.equal(await app.eval('saltos'), 0, 'la interfaz no se mueve'); photo('33-barras'); app.close();
+});
+
+test('T22-C1, T22-C2 · la música llega al borde de la pantalla: con gestos, el mismo hueco arriba y abajo; con los tres botones, por encima de ellos', async () => {
+  const mode = async (name) => { sh(`cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.${name}`); await sleep(1500); }, tall = Number(/(\d+)x(\d+)/.exec(sh('wm size'))[2]), scale = Number(/(\d+)/.exec(sh('wm density'))[1]) / 160, before = sh('settings get secure navigation_mode') === '2' ? 'gestural' : 'threebutton';
+  // Lo que queda por debajo se mide hasta el borde del móvil, no de la interfaz: si el sistema pintara su franja aparte, aquí se vería.
+  const gaps = (app) => app.eval(`(() => { const b = document.querySelector('ui-music section').getBoundingClientRect(), l = [...document.querySelectorAll('ui-music section > button')].map((e) => e.getBoundingClientRect()); return { above: Math.min(...l.map((r) => r.top)) - b.top, below: ${tall / scale} - Math.max(...l.map((r) => r.bottom)), keys: parseInt(getComputedStyle(document.documentElement).getPropertyValue('--safe-area-inset-bottom')) }; })()`);
+  try {
+    await mode('gestural'); let app = await fresh(); await begin(app, ['Dominadas']); await until('con gestos, mismo hueco', async () => { const g = await gaps(app); return (g.keys < 36 && Math.abs(g.above - g.below) < 1.5) || Promise.reject(new Error(JSON.stringify(g))); }); photo('34-musica-gestos'); await app.tap('Cómo se activa'); await app.see('Manejar la música desde aquí'); await app.tap('Ahora no');
+    app.close(); await mode('threebutton'); await kill(); app = await open(); await app.see('Dominadas'); await until('con botones, por encima', async () => { const g = await gaps(app); return (g.keys >= 36 && Math.abs(g.above + g.keys - g.below) < 1.5) || Promise.reject(new Error(JSON.stringify(g))); }); photo('35-musica-botones'); await app.tap('Cómo se activa'); await app.see('Manejar la música desde aquí'); app.close();
+  } finally { await mode(before); }
 });
 
 test('T20-C5 · con el dedo, un aviso se quita deslizándolo y lo apuntado se queda', async () => {
