@@ -1,5 +1,6 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, input, linkedSignal, output, signal, viewChild } from '@angular/core';
-import { GEAR, search, type Exercise } from '@shared/src/exercises.js';
+import { isCardio } from '@shared/src/cardio.js';
+import { GEAR, MEASURES, search, type Exercise } from '@shared/src/exercises.js';
 import { MUSCLES } from '@shared/src/muscles.js';
 import type { Offer } from '@shared/src/suggest.js';
 import { Exercises } from '../core/exercises';
@@ -11,7 +12,7 @@ const PAGE = 30;
 @Component({
   selector: 'exercise-list', imports: [ExercisePill], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<div class="tools"><input type="search" aria-label="Buscar ejercicio" placeholder="Nombre, músculo o material" [value]="query()" (input)="query.set($any($event.target).value)" autocomplete="off" enterkeyhint="search">
-    <select aria-label="Músculo" (change)="muscle.set($any($event.target).value)"><option value="">Todos los músculos</option>@for (m of muscles; track m[0]) { <option [value]="m[0]" [selected]="m[0] === muscle()">{{ m[1] }}</option> }</select></div>
+    <select aria-label="Músculo" (change)="muscle.set($any($event.target).value)"><option value="">Todos los músculos</option>@for (m of muscles; track m[0]) { <option [value]="m[0]" [selected]="m[0] === muscle()">{{ m[1] }}</option> }<option value="cardio" [selected]="muscle() === 'cardio'">Cardio</option></select></div>
     <p class="muted" role="status">{{ found().length === 1 ? '1 ejercicio' : found().length + ' ejercicios' }}</p>
     @for (g of shown(); track g.name) { @if (g.name) { <h3>{{ g.name }}@if (g.note) { <small>{{ g.note }}</small> }</h3> }<ul [attr.aria-label]="g.name || null">@for (x of g.list; track x.id) { <li><button type="button" (click)="pick.emit(x)"><exercise-pill [x]="x">{{ chosen().has(x.id) ? 'Añadido · ' : x.own ? 'Tuyo · ' : '' }}{{ about(x) }}</exercise-pill></button></li> }</ul> }<div #end class="end"></div>`,
   styles: `:host{display:grid;gap:10px} .tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;position:sticky;top:0;clip-path:inset(0 -6px);padding:6px 0;z-index:2}
@@ -41,5 +42,5 @@ export class ExerciseList {
       o.observe(end); destroy.onDestroy(() => o.disconnect());
     });
   }
-  about(x: Exercise) { return [...x.muscles.map((m) => MUSCLES[m]), GEAR[x.gear] ?? x.gear].filter(Boolean).join(' · '); }
+  about(x: Exercise) { return isCardio(x.measure) ? MEASURES[x.measure] : [...x.muscles.map((m) => MUSCLES[m]), GEAR[x.gear] ?? x.gear].filter(Boolean).join(' · '); }
 }

@@ -4,6 +4,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
+import { isCardio } from '../../shared/src/cardio.js';
 import { CATALOG } from '../../shared/src/exercises.js';
 import { catalogId, download } from '../src/catalog-photos.js';
 import { start } from './helpers.js';
@@ -25,14 +26,18 @@ test('las del catálogo salen de la carpeta del servidor, solo con la sesión in
 
 /** Servidor de fotos de mentira que deja de contestar tras `limit` peticiones. */
 async function source(t) {
-  const names = ['Plank', 'Barbell_Squat', 'Deadlift_with_Bands', '3_4_Sit-Up', 'Bench_Dips', 'Face_Pull', 'Farmers_Walk', 'Arnold_Dumbbell_Press', 'Pushups', 'Crunches'], asked = [], state = { limit: Infinity };
+  const names = ['Plank', 'Barbell_Squat', 'Deadlift_with_Bands', '3_4_Sit-Up', 'Bench_Dips', 'Face_Pull', 'Farmers_Walk', 'Arnold_Dumbbell_Press', 'Pushups', 'Crunches'], bare = ['Ab_Roller'], asked = [], state = { limit: Infinity };
   const server = http.createServer((q, r) => {
-    if (q.url.endsWith('exercises.json')) return r.end(JSON.stringify([...names.map((id) => ({ id, images: [`${id}/0.jpg`, `${id}/1.jpg`] })), { id: 'Ab_Roller', images: [] }, { id: 'Yoga_Fuera_Del_Catalogo', images: ['x/0.jpg'] }]));
+    if (q.url.endsWith('exercises.json')) return r.end(JSON.stringify([...names.map((id) => ({ id, images: [`${id}/0.jpg`, `${id}/1.jpg`] })), ...bare.map((id) => ({ id, images: [] })), { id: 'Yoga_Fuera_Del_Catalogo', images: ['x/0.jpg'] }]));
     if (asked.length >= state.limit) return r.destroy(); asked.push(q.url); r.end(jpeg());
   });
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok)); const dir = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'gym-')), 'catalogo'); t.after(() => { server.closeAllConnections(); server.close(); fs.rmSync(path.dirname(dir), { recursive: true, force: true }); });
-  return { names, asked, state, dir, run: () => download({ dir, source: `http://127.0.0.1:${server.address().port}`, log: () => {}, atOnce: 2, tries: 2, waitMs: 1 }) };
+  return { names, bare, asked, state, dir, run: () => download({ dir, source: `http://127.0.0.1:${server.address().port}`, log: () => {}, atOnce: 2, tries: 2, waitMs: 1 }) };
 }
+test('T29-C9 · la descarga trae también las fotos de cardio y no pide las que no existen', async (t) => {
+  const s = await source(t); s.names.push('Rowing_Stationary', 'Bicycling_Stationary', 'Running_Treadmill'); s.bare.push('Trail_Running_Walking'); const cardio = CATALOG.filter((x) => isCardio(x.measure)); assert.equal(cardio.length, 35); for (const n of [...s.names.slice(-3), ...s.bare.slice(-1)]) assert.ok(cardio.some((x) => x.id === catalogId(n)), n);
+  const r = await s.run(); assert.deepEqual([r.total, r.done, r.failed], [13, 13, 0]); assert.ok(fs.existsSync(path.join(s.dir, 'c-rowing-stationary.jpg'))); assert.ok(!fs.existsSync(path.join(s.dir, 'c-trail-running-walking.jpg')));
+});
 test('T06-C6 · si se corta la descarga de fotos, repetirla continúa donde estaba', async (t) => {
   const s = await source(t); for (const n of s.names) assert.ok(CATALOG.some((x) => x.id === catalogId(n)), n);
   s.state.limit = 4; const cut = await s.run(); assert.deepEqual([cut.total, cut.done, cut.failed], [10, 4, 6]); assert.equal(fs.readdirSync(s.dir).filter((f) => f.endsWith('.jpg')).length, 4); assert.equal(fs.readdirSync(s.dir).length, 4, 'no queda nada a medias');

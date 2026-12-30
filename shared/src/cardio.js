@@ -58,6 +58,14 @@ export function put(l, field, value) {
 }
 /** Deja solo lo que se apunta en ese tipo, por si el ejercicio cambia de uno a otro. @param {Leg} l @param {Cardio} kind @returns {Leg} */
 export const only = (l, kind) => { const out = emptyLeg(); for (const f of CARDIO[kind].fields) out[f] = l[f]; return out; };
+/** Cambia un tramo de una vuelta. Las que no lo tienen se quedan igual. @param {string | null | undefined} legs @param {number} i @param {(l: Leg) => Leg} to */
+export const editLeg = (legs, i, to) => encodeLegs(decodeLegs(legs).map((l, k) => (k === i ? to(l) : l)));
+/** Un tramo más, en blanco. @param {string | null | undefined} legs */
+export const addLeg = (legs) => { const l = decodeLegs(legs); return encodeLegs(l.length < MAX_LEGS ? [...l, emptyLeg()] : l); };
+/** Quita un tramo, salvo que sea el único. @param {string | null | undefined} legs @param {number} i */
+export const dropLeg = (legs, i) => { const l = decodeLegs(legs); return encodeLegs(l.length > 1 ? l.filter((_, k) => k !== i) : l); };
+/** De seguido es una sola vuelta de un solo tramo. Todo lo demás son intervalos. @param {{ legs?: string | null }[]} rows */
+export const isSteady = (rows) => rows.length === 1 && decodeLegs(rows[0].legs).length === 1;
 /** Si se sabe cuánto se ha hecho: con la distancia o el tiempo basta. @param {string | null | undefined} legs */
 export const isKnown = (legs) => decodeLegs(legs).every((l) => l.dist !== null || l.secs !== null);
 
@@ -106,11 +114,11 @@ export function lapsText(laps, kind) {
   return groups.map(({ legs, n }) => { const l = decodeLegs(legs), t = l.length === 1 && laps.length === 1 ? whole(l[0], kind) : lapText(l, kind); return n === 1 ? t : `${n} × ${l.length > 1 ? `(${t})` : t}`; }).join(' · ') || 'Sin apuntar';
 }
 
-/** Lo que se escribe a mano en un tramo: «5,25» km, «1500» m, «30» minutos, «7:30», «1:02:00» o «5:43» de ritmo. Vacío es null, y lo que no se entiende o es imposible, undefined. @param {string} text @param {LegField} field @param {Cardio} kind @returns {number | null | undefined} */
+/** Lo que se escribe a mano en un tramo: «5,25» km, «1500» m, «30» minutos, «7:30», «1:02:00» o «5:43» de ritmo. El teclado de números no tiene «:», así que «7,30» también es 7:30, y «7,5», siete minutos y medio. Vacío es null, y lo que no se entiende o es imposible, undefined. @param {string} text @param {LegField} field @param {Cardio} kind @returns {number | null | undefined} */
 export function readLeg(text, field, kind) {
   const t = text.trim().replace(',', '.'), { pace, metres } = CARDIO[kind], paced = field === 'speed' && pace !== 'kmh'; if (!t) return null;
   let n = NaN;
-  if (field === 'secs' || paced) { const m = /^(?:(\d{1,2}):(?=\d{2}:))?(\d{1,4})(?::([0-5]\d))?$/.exec(t); if (m) n = Number(m[1] ?? 0) * 3600 + Number(m[2]) * 60 + Number(m[3] ?? 0); if (m?.[1] && Number(m[2]) > 59) n = NaN; }
+  if (field === 'secs' || paced) { const half = /^(\d{1,4})\.(\d)$/.exec(t), m = /^(?:(\d{1,2}):(?=\d{2}:))?(\d{1,4})(?::([0-5]\d))?$/.exec(t.replace(/[.,]/g, ':')); if (half) n = Number(t) * 60; else if (m && !(m[1] && Number(m[2]) > 59)) n = Number(m[1] ?? 0) * 3600 + Number(m[2]) * 60 + Number(m[3] ?? 0); }
   else if (/^\d{1,7}(\.\d{1,3})?$/.test(t)) n = Number(t) * (field === 'dist' && !metres ? 1000 : field === 'speed' ? 1000 : field === 'incline' ? 10 : 1);
   if (paced && n) n = n > PER[pace][1] ? NaN : flip(n, pace);
   // Cero metros, o cero minutos, es lo mismo que no haberlo apuntado.

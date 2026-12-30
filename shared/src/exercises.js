@@ -1,5 +1,5 @@
 /** Los ejercicios que se pueden hacer: los del catálogo y los propios, con la misma forma. */
-import { CARDIO } from './cardio.js';
+import { CARDIO, isCardio } from './cardio.js';
 import { ROWS } from './catalog.js';
 import { MUSCLES, muscleList } from './muscles.js';
 
@@ -17,7 +17,7 @@ const ALSO = {
 };
 
 /** @type {Record<string, Measure>} */
-const M = { p: 'weight', r: 'reps', t: 'time' };
+const M = { p: 'weight', r: 'reps', t: 'time', c: 'treadmill', f: 'outdoor', b: 'cycling', e: 'bike', l: 'elliptical', m: 'rowing', n: 'swimming', s: 'skating', o: 'other' };
 /** @type {Exercise[]} */
 export const CATALOG = ROWS.split('\n').map((l) => {
   const [id, name, muscles, secondary, gear, m] = l.split('|');
@@ -36,7 +36,7 @@ function words(x) {
   if (!w) {
     const name = plain(x.name);
     // El identificador lleva el nombre en inglés: así «bench press» también encuentra.
-    w = { name, all: [name, ...x.muscles.map((m) => plain(`${MUSCLES[m]} ${ALSO[m]}`)), plain(GEAR[x.gear] ?? x.gear), x.own ? '' : x.id.slice(2).replaceAll('-', ' ')].join(' ') };
+    w = { name, all: [name, ...(isCardio(x.measure) ? [plain(MEASURES[x.measure])] : x.muscles.map((m) => plain(`${MUSCLES[m]} ${ALSO[m]}`))), plain(GEAR[x.gear] ?? x.gear), x.own ? '' : x.id.slice(2).replaceAll('-', ' ')].join(' ') };
     index.set(x, w);
   }
   return w;
@@ -46,14 +46,14 @@ const SKIP = new Set(['de', 'del', 'la', 'el', 'los', 'las', 'con', 'en', 'al', 
 
 /**
  * Los que contienen todas las palabras en el nombre, los músculos o el material. Primero los propios y los que mejor encajan.
- * @template {Exercise} T @param {T[]} list @param {string} query @param {string} [muscle] solo los que lo trabajan como principal @returns {T[]}
+ * @template {Exercise} T @param {T[]} list @param {string} query @param {string} [muscle] solo los que lo trabajan como principal o, con `cardio`, los de cardio, que no cuentan para ningún músculo @returns {T[]}
  */
 export function search(list, query, muscle = '') {
   const q = plain(query).split(/[^a-z0-9/]+/).filter((x) => x && !SKIP.has(x)).map((x) => (x.length > 3 ? x.replace(/s$/, '') : x)), first = q.join(' ');
   /** @type {{ x: T, score: number }[]} */
   const out = [];
   for (const x of list) {
-    if (x.archived || (muscle && !x.muscles.includes(muscle))) continue;
+    if (x.archived || (muscle && (isCardio(x.measure) ? muscle !== 'cardio' : !x.muscles.includes(muscle)))) continue;
     const w = words(x);
     if (!q.every((t) => w.all.includes(t))) continue;
     out.push({ x, score: (x.own ? 8 : 0) + (q.length && q.every((t) => w.name.includes(t)) ? 4 : 0) + x.common + (first && w.name.startsWith(first) ? 0.5 : 0) });

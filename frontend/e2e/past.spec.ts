@@ -34,7 +34,7 @@ test('T27-C3 · se parte de cero, de una preparada o de una ya hecha, con lo de 
   const open = async (day: string) => { await page.goto('/otro-dia'); await fill(page, 'Día', day); };
   await open('2026-06-10'); await button(page, /^Tercera/).click(); await expect(card(page, 'Press de banca')).toContainText('0 de 2 series60 kg × 10'); await card(page, 'Press de banca').locator('.open').click(); await expect(page.getByRole('dialog')).toContainText('Última vez: 60 kg × 10, 8'); await button(page, 'Histórico').click(); await expect(page.getByRole('list', { name: 'Últimas sesiones' }).getByRole('listitem')).toHaveCount(2);
   await open('2026-06-01'); await button(page, 'Desde cero').click(); await expect(page.getByLabel('Nombre de la sesión')).toHaveValue('Entrenamiento del lunes'); await button(page, 'Añadir ejercicio').click(); await page.getByRole('searchbox').fill('press de banca con barra'); await page.locator('exercise-picker').getByRole('listitem').first().getByRole('button').click(); await button(page, 'Listo').click(); await expect(card(page, 'Press de banca')).toContainText('0 de 2 series55 kg × 10');
-  await open('2026-06-16'); await button(page, /^Preparada/).click(); await expect(card(page, 'Press de banca')).toContainText('0 de 1 series65 kg × 6');
+  await open('2026-06-16'); await button(page, /^Preparada/).click(); await expect(card(page, 'Press de banca')).toContainText('0 de 1 serie65 kg × 6');
 });
 
 test('T27-C4 · «Todo hecho» apunta de un toque lo previsto, y se puede deshacer', async ({ page }) => {

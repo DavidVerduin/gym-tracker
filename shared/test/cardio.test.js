@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import fc from 'fast-check';
-import { CARDIO, clock, decodeLegs, derived, distText, emptyLeg, encodeLegs, flip, isCardio, isKnown, isLegs, lapsText, nudge, only, put, readLeg, showLeg, solve, speedText, totals } from '../src/cardio.js';
+import { addLeg, CARDIO, clock, decodeLegs, derived, distText, dropLeg, editLeg, emptyLeg, encodeLegs, flip, isCardio, isKnown, isLegs, isSteady, lapsText, nudge, only, put, readLeg, showLeg, solve, speedText, totals } from '../src/cardio.js';
 import { coverage } from '../src/coverage.js';
 import { MEASURES } from '../src/exercises.js';
 import { check } from '../src/goals.js';
@@ -10,7 +10,7 @@ import { decodePlan, encodePlan, isPlan, rowsOf } from '../src/plan.js';
 import { daysOf, metricsOf, pointsOf, valueText } from '../src/progress.js';
 import { lately, planned, stalled } from '../src/quality.js';
 import { offer } from '../src/suggest.js';
-import { addRow, cardsOf, change, isFull, log, planFor, removeRow, setsOf, unlog } from '../src/training.js';
+import { addRow, cardsOf, change, isFull, log, planFor, removeRow, reshape, resize, setsOf, unlog } from '../src/training.js';
 import { muscleSeries, weekStart } from '../src/week.js';
 
 /** @typedef {import('../src/cardio.js').Leg} Leg */
@@ -79,8 +79,8 @@ test('T28-C4 · cada tipo admite solo sus datos, y los imposibles no valen', () 
 test('T28-C4 · lo que se escribe a mano: se entiende o se rechaza, y se vuelve a enseñar igual', () => {
   /** @type {[LegField, Cardio, [string, number | null | undefined][]][]} */
   const cases = [['dist', 'treadmill', [['5', 5000], ['5,25', 5250], ['0.4', 400], ['42,195', 42_195], [' ', null], ['0', null], ['1000', 1e6], ['1001', undefined], ['5 km', undefined], ['-5', undefined], ['5,2,5', undefined]]], ['dist', 'swimming', [['1500', 1500], ['25', 25], ['1,5', 2], ['2000000', undefined]]],
-    ['secs', 'treadmill', [['30', 1800], ['7:30', 450], ['0:45', 45], ['90:00', 5400], ['1:02:00', 3720], ['1:62:00', undefined], ['7:3', undefined], ['7:60', undefined], ['1440', 86_400], ['1441', undefined], ['0', null], ['media hora', undefined]]],
-    ['speed', 'treadmill', [['10', 10_000], ['10,5', 10_500], ['0', null], ['151', undefined]]], ['speed', 'outdoor', [['5:30', 10_909], ['30:00', 2000], ['30:01', undefined], ['0:01', undefined], ['0', null]]], ['speed', 'swimming', [['9:59', 601], ['10:00', undefined]]], ['incline', 'treadmill', [['1,5', 15], ['0', 0], ['40', 400], ['41', undefined]]], ['climb', 'outdoor', [['120', 120], ['0', 0], ['20001', undefined]]], ['level', 'bike', [['8', 8], ['0', 0], ['100', undefined]]]];
+    ['secs', 'treadmill', [['30', 1800], ['7:30', 450], ['0:45', 45], ['90:00', 5400], ['1:02:00', 3720], ['1:62:00', undefined], ['7:3', undefined], ['7:60', undefined], ['7,30', 450], ['7.05', 425], ['7,5', 450], ['0,5', 30], ['1,02,00', 3720], ['7,60', undefined], ['7,', undefined], [',5', undefined], ['1440', 86_400], ['1441', undefined], ['0', null], ['media hora', undefined]]],
+    ['speed', 'treadmill', [['10', 10_000], ['10,5', 10_500], ['0', null], ['151', undefined]]], ['speed', 'outdoor', [['5:30', 10_909], ['5,30', 10_909], ['5,5', 10_909], ['30:00', 2000], ['30:01', undefined], ['0:01', undefined], ['0', null]]], ['speed', 'swimming', [['9:59', 601], ['10:00', undefined]]], ['incline', 'treadmill', [['1,5', 15], ['0', 0], ['40', 400], ['41', undefined]]], ['climb', 'outdoor', [['120', 120], ['0', 0], ['20001', undefined]]], ['level', 'bike', [['8', 8], ['0', 0], ['100', undefined]]]];
   for (const [f, k, l] of cases) for (const [text, want] of l) assert.equal(readLeg(text, f, k), want, `${f}, ${k}: «${text}»`);
   /** @type {[number | null | undefined, LegField, Cardio, string][]} */
   const shown = [[5250, 'dist', 'treadmill', '5,25'], [5273.4, 'dist', 'treadmill', '5,273'], [1500, 'dist', 'rowing', '1500'], [450, 'secs', 'bike', '7:30'], [3720, 'secs', 'bike', '1:02:00'], [10_499.6, 'speed', 'treadmill', '10,5'], [15, 'incline', 'treadmill', '1,5'], [8, 'level', 'bike', '8'], [120, 'climb', 'outdoor', '120'], [null, 'dist', 'bike', ''], [undefined, 'secs', 'bike', '']];
@@ -98,6 +98,13 @@ test('el cardio se lee con palabras, de seguido y por intervalos', () => {
   assert.equal(loadText({ weight: null, reps: null, secs: null }, 'treadmill'), 'Sin apuntar'); assert.ok(!isReady({ weight: null, reps: null, secs: 30 }, 'treadmill')); assert.ok(isReady({ weight: null, reps: null, secs: null, legs: km5 }, 'treadmill'));
 });
 
+test('los tramos se cambian, se añaden y se quitan, y las vueltas se ponen de golpe', () => {
+  assert.equal(editLeg(LAP, 1, (l) => put(l, 'speed', 13_000)), 't450v10000+t150v13000'); assert.equal(editLeg(km5, 1, () => emptyLeg()), km5); assert.equal(addLeg(km5), `${km5}+_`); assert.equal(addLeg(Array(10).fill('t60').join('+')), Array(10).fill('t60').join('+')); assert.equal(dropLeg(LAP, 0), 't150v12000'); assert.equal(dropLeg(km5, 0), km5);
+  const rows = (/** @type {string[]} */ ...l) => l.map((legs) => ({ legs })); assert.deepEqual([rows(km5), rows('_'), rows(LAP), rows(km5, km5), []].map(isSteady), [true, true, false, false, false]);
+  const item = { id: 'item-1', session: 'ses-1', exercise: 'andar', order: 0, plan: `${LAP};${LAP}` }, card = (/** @type {number[]} */ ...slots) => cardsOf('ses-1', [item], slots.map((slot) => ({ id: `set-${slot}`, item: 'item-1', slot, at: 1, weight: null, reps: null, secs: null, legs: LAP })))[0], plan = (/** @type {any[]} */ l) => (l.length ? l[0].changes.plan.split(';').length : 0);
+  assert.deepEqual([resize(card(), 6), resize(card(), 1), resize(card(), 0), resize(card(), 99), resize(card(), 2), resize(card(0, 1), 1), resize(card(0, 3), 1)].map(plan), [6, 1, 1, 30, 0, 0, 4]);
+  assert.deepEqual(reshape(card(0), km5), [{ do: 'edit', id: 'item-1', changes: { plan: km5 } }, { do: 'delete', id: 'set-0' }]); assert.deepEqual(reshape(card(), item.plan), []);
+});
 test('las vueltas se apuntan, se corrigen y se quitan igual que las series', () => {
   const item = { id: 'item-1', session: 'ses-1', exercise: 'andar', order: 0, plan: `${LAP};${LAP}` }, view = (/** @type {any[]} */ sets, it = item) => cardsOf('ses-1', [it], sets)[0], c = view([]); assert.deepEqual(c.rows.map((r) => [r.slot, r.id, r.legs]), [[0, null, LAP], [1, null, LAP]]);
   assert.deepEqual(log(c, [c.rows[0]], 7), [{ do: 'create', entity: 'set', fields: { item: 'item-1', slot: 0, at: 7, legs: LAP } }]); const one = view([{ id: 'set-1', item: 'item-1', slot: 0, at: 7, legs: km5 }]); assert.deepEqual(one.rows[0], { slot: 0, id: 'set-1', at: 7, weight: null, reps: null, secs: null, legs: km5 }); assert.ok(!isFull(one));

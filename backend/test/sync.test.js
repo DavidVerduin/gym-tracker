@@ -7,6 +7,7 @@ import { stampOf } from '../../shared/src/hlc.js';
 import { applyOp, createOp, editOp } from '../../shared/src/ops.js';
 import { rowsOf } from '../../shared/src/plan.js';
 import { SCHEMA } from '../../shared/src/schema.js';
+import { PROTOCOL } from '../../shared/src/version.js';
 import { rebuild } from '../src/sync.js';
 import { device, SESSION, start } from './helpers.js';
 
@@ -44,7 +45,7 @@ test('T05-C1 · propiedad: tres dispositivos, red mala y acciones al azar acaban
 });
 test('T05-C2 · una cuenta nunca ve ni cambia datos de otra', async (t) => {
   const s = await start(t), u = await s.enter('ana'), v = await s.enter('luis'), a = await device(u), b = await device(v), id = await a.add({ note: 'secreto' }); await a.sync(); await b.sync(); assert.equal(b.get(id), null);
-  const st = (n) => stampOf(n, 0, 'zzzzzz'), r = applyOp(null, createOp('session', id, SESSION, { id: 'op-01', group: 'gr-01', stamp: st(1) })), send = (op) => v.post('/api/sync', { protocol: 1, user: v.user.id, device: 'zzzzzz', cursor: 0, groups: [{ group: op.group, ops: [op] }] });
+  const st = (n) => stampOf(n, 0, 'zzzzzz'), r = applyOp(null, createOp('session', id, SESSION, { id: 'op-01', group: 'gr-01', stamp: st(1) })), send = (op) => v.post('/api/sync', { protocol: PROTOCOL, user: v.user.id, device: 'zzzzzz', cursor: 0, groups: [{ group: op.group, ops: [op] }] });
   const edit = await send(editOp(r, { start: 1 }, { id: 'op-02', group: 'gr-02', stamp: st(Date.now()) })); assert.match(edit.body.acks[0].error, /no existe/); assert.ok(!JSON.stringify(edit.body).includes('secreto'));
   const link = await send(createOp('item', 'item-ajeno', { session: id, exercise: 'c-press', order: 0, plan: '1:1:' }, { id: 'op-03', group: 'gr-03', stamp: st(Date.now()) })); assert.match(link.body.acks[0].error, /session/);
   // El mismo identificador en dos cuentas son dos datos distintos.
@@ -83,7 +84,7 @@ const LAP = 't450v10000+t150v12000', cardio = (item = {}) => [{ do: 'create', en
 const lap = (id, slot, legs = LAP) => ({ do: 'create', entity: 'set', id, fields: { item: 'correr-1', slot, at: 5, legs } });
 test('T28-C4 · el servidor guarda el cardio y rechaza los datos imposibles, aunque la app los dejara pasar', async (t) => {
   const s = await start(t), c = await s.enter(), a = await device(c); await a.engine.run(cardio()); await a.engine.run([lap('vuelta-1', 0), lap('vuelta-2', 1, 'd5000t1800i10')]); await a.sync(); assert.deepEqual([a.engine.pending, a.engine.rejected], [0, 0]);
-  const send = async (entity, id, fields, n) => { const op = createOp(entity, id, fields, { id: `op-${n}`, group: `gr-${n}`, stamp: stampOf(n, 0, 'zzzzzz') }), r = await c.post('/api/sync', { protocol: 1, user: c.user.id, device: 'zzzzzz', cursor: 0, groups: [{ group: op.group, ops: [op] }] }); assert.equal(r.status, 200); return r.body.acks[0].error ?? null; };
+  const send = async (entity, id, fields, n) => { const op = createOp(entity, id, fields, { id: `op-${n}`, group: `gr-${n}`, stamp: stampOf(n, 0, 'zzzzzz') }), r = await c.post('/api/sync', { protocol: PROTOCOL, user: c.user.id, device: 'zzzzzz', cursor: 0, groups: [{ group: op.group, ops: [op] }] }); assert.equal(r.status, 200); return r.body.acks[0].error ?? null; };
   let n = 10; for (const legs of ['d1', 'd1000000', 't86400', 'v100', 'v150000', 'i400', 'c20000', 'l99', Array(10).fill('t60').join('+')]) assert.equal(await send('set', `bien-${++n}`, { item: 'correr-1', slot: 2, at: 1, legs }, n), null, legs);
   for (const legs of ['', 'd0', 'd1000001', 't86401', 'v99', 'v150001', 'i401', 'c20001', 'l100', 'd5000t1800v10000', '60000:10:', Array(11).fill('t60').join('+'), 5]) assert.match(await send('set', `mal-${++n}`, { item: 'correr-1', slot: 2, at: 1, legs }, n), /legs/, String(legs));
   for (const plan of ['t0', 't60;60000:10:', Array(31).fill('t60').join(';')]) assert.match(await send('item', `mal-${++n}`, { session: 'sesion-1', exercise: 'cinta-1', order: 1, plan }, n), /plan/, plan); assert.match(await send('exercise', `mal-${++n}`, { name: 'Otro', muscles: 'quadriceps', measure: 'cardio' }, n), /measure/);
@@ -97,7 +98,7 @@ test('T28-C5 · dos dispositivos apuntan sin conexión vueltas del mismo cardio 
   assert.deepEqual(rows(a), [[0, 'movil-0', LAP], [0, 'web-0', 't450v10000+t150v12500'], [1, 'movil-1', LAP], [2, 'web-2', LAP], [3, null, LAP], [4, null, LAP]]); assert.deepEqual(rows(b), rows(a)); assert.deepEqual([a.engine.rejected, b.engine.rejected], [0, 0]); server(s, c.user.id);
 });
 test('peticiones mal formadas', async (t) => {
-  const s = await start(t), c = await s.enter(), ok = { protocol: 1, user: c.user.id, device: 'aaaaaa', cursor: null, groups: [] }; assert.equal((await c.post('/api/sync', ok)).status, 200);
+  const s = await start(t), c = await s.enter(), ok = { protocol: PROTOCOL, user: c.user.id, device: 'aaaaaa', cursor: null, groups: [] }; assert.equal((await c.post('/api/sync', ok)).status, 200);
   for (const b of [{ protocol: undefined }, { protocol: '1' }, { device: 'X' }, { device: 3 }, { cursor: -1 }, { cursor: 'a' }, { cursor: undefined }, { groups: null }, { groups: [null] }, { groups: [{ group: 'x', ops: [] }] }, { groups: [{ ops: [1] }] }]) assert.equal((await c.post('/api/sync', { ...ok, ...b })).status, 400, JSON.stringify(b));
   assert.equal((await c.post('/api/sync', { ...ok, groups: [{ group: 'x', ops: Array(20_001).fill(0) }] })).status, 413); assert.equal((await c.post('/api/sync', '{mal')).status, 400);
   const op = createOp('session', 's-01', SESSION, { id: 'op-01', group: 'gr-01', stamp: stampOf(5, 0, 'aaaaaa') }), go = async (o, group = 'gr-01') => (await c.post('/api/sync', { ...ok, groups: [{ group, ops: [o] }] })).body.acks[0].error;
@@ -105,7 +106,7 @@ test('peticiones mal formadas', async (t) => {
   assert.match(await go({ ...createOp('program', 's-01', { name: 'x', order: 0, perWeek: 3 }, { id: 'op-09', group: 'gr-01', stamp: stampOf(6, 0, 'aaaaaa') }) }), /otro tipo/);
 });
 test('una versión demasiado antigua recibe el aviso de actualizar y conserva lo pendiente', async (t) => {
-  const s = await start(t, {}, { oldest: 2 }), a = await device(await s.enter()); await a.add(); await assert.rejects(a.sync(), { status: 426, message: /Actualízala/ }); assert.equal(a.engine.pending, 1);
+  const s = await start(t, {}, { oldest: PROTOCOL + 1 }), a = await device(await s.enter()); await a.add(); await assert.rejects(a.sync(), { status: 426, message: /Actualízala/ }); assert.equal(a.engine.pending, 1);
 });
 test('mucho de golpe: por páginas y con un grupo grande', async (t) => {
   const s = await start(t), c = await s.enter(), a = await device(c), b = await device(c); await b.sync(); await a.engine.run(Array.from({ length: 2500 }, (_, i) => ({ do: 'create', entity: 'session', fields: { ...SESSION, start: i + 1 } }))); for (let i = 0; i < 3; i++) await a.add();

@@ -42,7 +42,7 @@ prueba T05-C6 una copia se restaura en un servidor nuevo con todos los datos
 [[ $(docker inspect -f '{{range .Mounts}}{{.Destination}} {{end}}' "$GYM_NAME") == '/data ' ]] || fallo "la aplicación llega a las copias"
 jar=$(mktemp); api() { curl -sS -b "$jar" -c "$jar" -H 'content-type: application/json' "$@"; }
 login() { api -o /dev/null -w '%{http_code}' -d '{"username":"oga","password":"clave-de-la-prueba"}' "$B/api/auth/login"; }
-sync() { api -d "{\"protocol\":1,\"user\":\"$user\",\"device\":\"aaaaaa\",\"cursor\":null,\"groups\":[$1]}" "$B/api/sync"; }
+sync() { api -d "{\"protocol\":2,\"user\":\"$user\",\"device\":\"aaaaaa\",\"cursor\":null,\"groups\":[$1]}" "$B/api/sync"; }
 apunta() { sync "{\"group\":\"grupo-$1\",\"ops\":[{\"id\":\"op-$1\",\"v\":1,\"group\":\"grupo-$1\",\"kind\":\"create\",\"entity\":\"session\",\"entityId\":\"sesion-$1\",\"before\":{},\"after\":{\"name\":\"Prueba\",\"start\":$1},\"base\":{},\"stamp\":\"00000000$1-0000-aaaaaa\",\"undoes\":null}]}"; }
 [ "$(login)" = 200 ] || fallo "no se puede entrar"
 user=$(api "$B/api/auth/session" | sed -E 's/.*"id":"([^"]+)".*/\1/')
