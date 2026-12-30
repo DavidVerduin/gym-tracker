@@ -1,6 +1,6 @@
 # Condiciones de cumplimiento
 
-Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **143 condiciones con prueba automática y 24 pruebas manuales**. Las manuales son solo las que ningún test puede sustituir; sus pasos están en `pruebas-manuales.md`.
+Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **182 condiciones con prueba automática y 28 pruebas manuales**. Las manuales son solo las que ningún test puede sustituir; sus pasos están en `pruebas-manuales.md`.
 
 - **Una tarea está terminada** cuando todas sus condiciones tienen un test en verde. Cada test lleva en el nombre el identificador de la condición, por ejemplo `T08-C3`, y el CI falla si falta alguno.
 - **Una fase está cumplida** cuando sus tareas están fusionadas y sus pruebas manuales, hechas. El propietario ha pedido dejar las manuales para el final: las fases avanzan sin esperar por ellas, pero ninguna se da por cumplida hasta que se hagan.
@@ -363,3 +363,80 @@ Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **143 con
 |---|---|---|
 | M6.1 | Invitar a alguien de casa | Crea su cuenta sin que le expliques nada y ve la app vacía, sin tus datos. |
 | M6.2 | Olvidar la contraseña | Entra con la nueva, la antigua ya no vale y no ha perdido nada. |
+
+## Fase 7 · Cardio y sesiones de otro día
+
+**Cumplida cuando:** apuntas tus dos formas de hacer cardio y una sesión de otro día sin pararte a pensar cómo, y ves si mejoras.
+
+### T27 · Apuntar y corregir una sesión de otro día · [#65](https://github.com/DavidVerduin/gym-tracker/issues/65)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T27-C1 | Una sesión de otro día se guarda en su fecha y cuenta ahí: progreso, metas, semana, músculos y vuelta del grupo | Reglas: las mismas sesiones apuntadas en su momento y después dan lo mismo. Navegador: la apunta y la busca en cada pantalla |
+| T27-C2 | Apuntarla no toca el cronómetro, ni la música, ni la sesión en marcha si la hay | Navegador: con una sesión en marcha y el reloj corriendo |
+| T27-C3 | Se parte de una vacía, una preparada o una ya hecha, y cada ejercicio sale con lo de la última vez anterior a ese día | Reglas: historial con sesiones antes y después de la fecha |
+| T27-C4 | «Todo hecho» apunta de un toque todas las series previstas, y se puede deshacer | Navegador: lo pulsa, corrige una serie y deshace |
+| T27-C5 | No admite un día futuro. La duración es opcional: si no se pone, el resumen no inventa ninguna | Reglas: fechas en el límite y cambio de hora. Navegador: sin duración |
+| T27-C6 | Cerrar la app a medias no pierde nada, y salir sin apuntar nada no deja una sesión vacía | Navegador: cierra tras cada paso |
+| T27-C7 | Una sesión antigua se corrige sin ponerla en marcha y conserva su duración. «Volver a abrir» queda para la que se acaba de terminar | Navegador: corrige una de hace tres días |
+| T27-C8 | Todas las sesiones hechas salen en una lista, de la más nueva a la más antigua, y se puede borrar cualquiera y deshacerlo | Navegador: tres años de sesiones en menos de un segundo, borra una y la recupera |
+| T27-C9 | Las pantallas caben en un móvil pequeño y se usan con teclado y lector de pantalla | Navegador: tamaños y accesibilidad |
+
+### T28 · Datos y cuentas del cardio · [#66](https://github.com/DavidVerduin/gym-tracker/issues/66)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T28-C1 | Con dos de estos tres datos, distancia, tiempo y velocidad, sale el tercero. Con uno solo también vale | Reglas: casos calculados a mano y miles aleatorios |
+| T28-C2 | 4 vueltas de 7:30 a 10 km/h y 2:30 a 12 km/h son 40:00, 7 km y 10,5 km/h de media. Cada vuelta puede ser distinta | Reglas: ese caso y otros con vueltas cambiadas |
+| T28-C3 | Velocidad, ritmo por kilómetro, por 500 m y por 100 m son el mismo dato: pasar de uno a otro no lo cambia | Reglas: ida y vuelta con miles de valores |
+| T28-C4 | Cada tipo de cardio admite solo sus datos, y el servidor rechaza los imposibles | Reglas y servidor: valores en el límite |
+| T28-C5 | Si dos dispositivos apuntan sin conexión vueltas del mismo ejercicio, se conservan todas | Servidor: dos dispositivos a la vez |
+| T28-C6 | El cardio no suma series en ningún músculo, y una sesión solo de cardio no cuenta para la meta de sesiones por semana | Reglas: mapa, aviso, recomendaciones, análisis y metas, con cardio y sin él |
+| T28-C7 | Una app más nueva que el servidor espera sin perder nada, y una más antigua pide actualizarse y conserva lo pendiente | Navegador: un servidor de cada versión |
+
+### T29 · Cardio en la sesión · [#67](https://github.com/DavidVerduin/gym-tracker/issues/67)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T29-C1 | Cada tipo pide solo lo suyo: la cinta, inclinación; correr fuera, ritmo y desnivel; la bici estática y la elíptica, nivel; el remo, ritmo por 500 m | Navegador: un ejercicio de cada tipo |
+| T29-C2 | De seguido, al poner dos datos el tercero se rellena solo y se distingue de lo escrito. La distancia escrita nunca cambia sola, y con un dato basta | Navegador: todas las combinaciones, también al borrar uno |
+| T29-C3 | Por intervalos se define una vuelta con sus tramos y cuántas son. «+1» apunta una entera, y se puede corregir una sin tocar las demás | Navegador: «4 × (7:30 a 10 + 2:30 a 12)» desde cero, con el total a la vista |
+| T29-C4 | En la lista se comporta como un ejercicio más: «+1», borde, orden, salto al siguiente y «Deshacer» | Navegador: una sesión con pesas y cardio mezclados |
+| T29-C5 | Al repetirlo sale como la última vez, con su forma y sus datos. También en sesiones preparadas y grupos | Navegador: alterna las dos formas en varias sesiones |
+| T29-C6 | Se puede crear un cardio propio, con su tipo y su foto | Navegador: lo crea sin conexión y lo ve en otro dispositivo |
+| T29-C7 | Todo se apunta con el cronómetro parado, y nada pide ponerlo en marcha | Navegador: un entrenamiento entero de cardio sin tocar el reloj |
+| T29-C8 | Las pesas se quedan como estaban, y ninguna de las pantallas que ya había falla con cardio | Navegador: las pruebas anteriores y un repaso de todas las pantallas con datos de cardio |
+| T29-C9 | Los que no tienen foto llevan un dibujo de su tipo. La ficha cabe en un móvil pequeño y se usa con teclado y lector de pantalla | Navegador: tamaños y accesibilidad. Servidor: descarga de las fotos |
+
+### T30 · Apuntar cardio desde el inicio · [#68](https://github.com/DavidVerduin/gym-tracker/issues/68)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T30-C1 | Apuntar lo mismo que la última vez cuesta tres toques desde el inicio | Navegador: cuenta los toques |
+| T30-C2 | Se guarda ya terminado, con el día de hoy si no se cambia, y con la duración del propio cardio si se sabe | Navegador: hoy, ayer y sin tiempo |
+| T30-C3 | No toca el cronómetro ni la sesión en marcha, y no enseña la música | Navegador: con una sesión en marcha |
+| T30-C4 | Se corrige, se cambia de día y se borra como cualquier otra sesión | Navegador: recorrido entero |
+| T30-C5 | Funciona sin conexión y llega al otro dispositivo al recuperarla | Navegador: dos navegadores |
+| T30-C6 | Cabe en un móvil pequeño y se usa con teclado y lector de pantalla | Navegador: tamaños y accesibilidad |
+
+### T31 · Progreso y metas de cardio · [#69](https://github.com/DavidVerduin/gym-tracker/issues/69)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T31-C1 | Las dos formas nunca se mezclan en una gráfica | Reglas: historial con las dos |
+| T31-C2 | Velocidad media, distancia, velocidad del tramo fuerte y tiempo a ese ritmo salen exactos | Reglas: casos calculados a mano |
+| T31-C3 | El mejor tiempo en una distancia solo sale de salidas igual de largas o más, y dice que está calculado a ritmo medio | Reglas: salidas justo por debajo y por encima |
+| T31-C4 | La inclinación o el nivel se ven junto a la velocidad. Lo que no tiene distancia se sigue por tiempo y nivel | Navegador: cinta con cuesta, elíptica y comba |
+| T31-C5 | La semana suma minutos y días, y los kilómetros por separado a pie, en bici, remando y nadando. Si a un cardio le falta el tiempo, lo dice | Reglas: semanas de ejemplo con datos incompletos |
+| T31-C6 | Las metas se cumplen cuando toca, también con un cardio apuntado otro día | Reglas: en el límite y con fechas pasadas |
+| T31-C7 | Corregir o borrar un cardio antiguo cambia todo lo que sale de él | Navegador: cambia un dato y compara |
+| T31-C8 | Con tres años de datos abre en menos de un segundo, y las gráficas se pueden leer como tabla | Navegador: datos generados y accesibilidad |
+
+### Pruebas manuales de la fase 7 · [#64](https://github.com/DavidVerduin/gym-tracker/issues/64)
+
+| Id | Prueba | Se da por buena si |
+|---|---|---|
+| M7.1 | El cardio del gimnasio | Tardas menos de medio minuto, no dudas de dónde va cada dato y el total coincide, salvo el redondeo de la máquina. |
+| M7.2 | Un entrenamiento sin el móvil | Lo apuntas en un par de minutos, y al entrenar otra vez sale como última vez. |
+| M7.3 | Cardio fuera del gimnasio | Queda en su día y no has tenido que abrir una sesión. |
+| M7.4 | Ver si mejoras | Los minutos cuadran y la gráfica te dice algo que no sabías o te lo confirma. |

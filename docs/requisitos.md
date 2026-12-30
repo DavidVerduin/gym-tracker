@@ -68,6 +68,23 @@ Cada requisito dice de dónde sale: **pedido** por el propietario, **aceptado** 
 | R49 | La dirección del servidor la escribe cada persona, también al registrarse | Pedido | T25 |
 | R50 | Abrir el enlace de la invitación rellena la dirección y el código | Propuesto | T25 |
 
+## Cardio y sesiones de otro día
+| Id | Requisito | Origen | Tarea |
+|---|---|---|---|
+| R51 | Cardio de seguido, por ejemplo 5 km andando en la cinta | Pedido | T28, T29 |
+| R52 | Cardio por intervalos, con tramos a distinta velocidad que se repiten | Pedido | T28, T29 |
+| R53 | Vale para cinta, bici, elíptica, correr fuera y otros | Pedido | T28, T29 |
+| R54 | Inclinación en la cinta | Pedido | T28, T29 |
+| R55 | El cardio no depende del cronómetro: vale lo que se apunte | Pedido | T29 |
+| R56 | El cardio es un ejercicio más de la sesión, también en las preparadas | Aceptado | T29 |
+| R57 | Ver el progreso del cardio de forma útil | Pedido | T31 |
+| R58 | Apuntar una sesión después de hecha | Pedido | T27 |
+| R59 | «Apuntar cardio» en el inicio, sin abrir una sesión | Aceptado | T30 |
+| R60 | Lista de sesiones hechas, y poder corregirlas y borrarlas | Propuesto | T27 |
+| R61 | Nivel en las máquinas y desnivel fuera | Propuesto | T28, T29 |
+| R62 | Ejercicios propios de cardio | Propuesto | T29 |
+| R63 | Metas de cardio: minutos por semana y una marca | Propuesto | T31 |
+
 ## Decisiones por defecto
 Se han tomado para poder avanzar. Cualquiera se puede cambiar antes de empezar su tarea.
 
@@ -97,7 +114,7 @@ Se han tomado para poder avanzar. Cualquiera se puede cambiar antes de empezar s
 | Quien administra ve quién hay y cuándo entró, nunca lo que entrena. Si alguien olvida su contraseña, le da un enlace para que ponga otra | T24, T26 |
 | Una sesión sin actividad durante cuatro horas se considera olvidada | T10 |
 | La repetición máxima se estima con la fórmula de Epley, peso × (1 + repeticiones ÷ 30), y solo con series de 12 repeticiones o menos | T16 |
-| Un dato antiguo se corrige volviendo a abrir su sesión, desde la tabla de progreso | T16 |
+| Un dato antiguo se corrige desde su sesión, a la que se llega por la tabla de progreso. Desde la T27 no hace falta volver a ponerla en marcha | T16, T27 |
 | Metas de tres tipos: marca en un ejercicio, sesiones por semana y series por músculo | T17 |
 | Una marca se consigue una vez. Las metas semanales empiezan de cero cada lunes y cuentan las semanas conseguidas | T17 |
 | La sesión en marcha no cuenta para las metas hasta que se termina | T17 |
@@ -106,8 +123,21 @@ Se han tomado para poder avanzar. Cualquiera se puede cambiar antes de empezar s
 | Un ejercicio está estancado si en tres semanas y tres sesiones no mejora en nada: ni peso, ni repeticiones, ni volumen | T18 |
 | Se avisa del desequilibrio cuando un lado, empujar o tirar, hace al menos la mitad más de series y la diferencia es de cuatro o más | T18 |
 | Un grupo también se puede analizar tal como está preparado, sin esperar a tener datos | T18 |
+| Al apuntar otro día vienen puestos ayer y la hora de la última sesión. La duración se deja vacía si no se sabe | T27 |
+| «Volver a abrir» solo sale en las cuatro horas siguientes a terminar. Después se usa «Corregir», que no pone la sesión en marcha | T27 |
+| Se admiten dos sesiones el mismo día, aunque se pisen las horas | T27 |
+| Si hay tres datos en juego, se recalcula el tiempo o la velocidad, nunca la distancia escrita | T28, T29 |
+| Hasta 30 vueltas de 10 tramos cada una | T28 |
+| El cardio no cuenta para los músculos: diez minutos de cinta no son series de pierna, y taparían el aviso de lo que falta | T28 |
+| Una sesión solo de cardio no cuenta para la meta de sesiones por semana: para eso está la de minutos | T28 |
+| Andar, trotar y correr son ejercicios distintos, y la cinta y la calle también | T29 |
+| El tramo fuerte es el más rápido. Si no hay velocidad, el de más nivel | T31 |
+| La meta semanal propone 150 minutos, el mínimo que [recomienda la OMS](https://www.who.int/news-room/fact-sheets/detail/physical-activity) a ritmo moderado. Se puede cambiar | T31 |
+| Los kilómetros a pie, en bici, remando y nadando no se suman entre sí | T31 |
 
 ## Descartado
+- El cardio como una actividad aparte, fuera de la sesión.
+- La lista de a qué minuto toca cambiar de tramo: no se depende del cronómetro.
 - Medir series y descansos automáticamente.
 - Cuadrados unidos con flechas cuando hay muchos ejercicios.
 - Panel sin ningún desplazamiento.
