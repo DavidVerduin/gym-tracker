@@ -12,7 +12,7 @@ import { Icon } from './icon';
   styles: `section{padding:calc(10px + var(--top)) 16px 14px} .top{display:flex}
     .time{display:flex;justify-content:center;font:800 min(clamp(84px,31vw,136px),20vh)/.95 var(--display);margin:4px 0 8px;letter-spacing:-.01em} .time.long{font-size:min(23vw,100px,20vh)}
     i{font-style:normal;width:.62em;text-align:center} i.c{width:.3em}
-    .ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px} button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border:0;border-radius:16px;font-weight:700;background:color-mix(in srgb,currentColor 12%,transparent)}
+    .ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} button{display:inline-flex;flex-wrap:wrap;min-width:0;overflow-wrap:anywhere;align-items:center;justify-content:center;gap:8px;min-height:52px;border:0;border-radius:16px;font-weight:700;background:color-mix(in srgb,currentColor 12%,transparent)}
     .main{background:var(--accent);color:var(--accent-ink)}
     /* Con una ficha abierta en un móvil bajo, deja sitio para escribir. */
     @media(max-height:720px){.small .time{font-size:60px;margin:0 0 6px} .small button{min-height:44px}}

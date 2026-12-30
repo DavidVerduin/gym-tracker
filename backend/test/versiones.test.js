@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { test } from 'node:test';
 import { IDBFactory } from 'fake-indexeddb';
 import { SCHEMA } from '../../shared/src/schema.js';
+import { OLDEST, PROTOCOL } from '../../shared/src/version.js';
 import { device, start } from './helpers.js';
 
 const DIR = new URL('./envios/', import.meta.url), recorded = fs.readdirSync(DIR).map((f) => JSON.parse(fs.readFileSync(new URL(f, DIR), 'utf8')));
@@ -14,7 +15,7 @@ function same(old, now, at) {
 }
 
 test('T12-C4 · una APK antigua sincroniza con el servidor de ahora y entiende lo que le contesta', async (t) => {
-  assert.ok(recorded.length); for (const r of recorded) {
+  const live = recorded.filter((r) => r.protocol >= OLDEST); assert.ok(live.length, 'falta la grabación de una APK que aún valga'); for (const r of live) {
     const s = await start(t), c = await s.enter();
     for (const [i, { body, reply }] of r.steps.entries()) { const now = await c.post('/api/sync', { ...body, user: c.user.id }), at = `apk-${r.version}, envío ${i + 1}`; assert.equal(now.status, 200, `${at}: ${now.body?.error}`); same(reply, now.body, at); }
     assert.deepEqual(s.db.all('SELECT id, body FROM records ORDER BY id').map((x) => [x.id, JSON.parse(x.body)]), r.records, `apk-${r.version}: lo guardado`);
@@ -22,7 +23,7 @@ test('T12-C4 · una APK antigua sincroniza con el servidor de ahora y entiende l
 });
 
 test('T12-C4 · si ya no se entienden, pide actualizar sin guardar nada a medias, y tras actualizar llega lo pendiente', async (t) => {
-  const strict = await start(t, {}, { oldest: 2 }), c = await strict.enter(), idb = new IDBFactory();
+  const strict = await start(t, {}, { oldest: PROTOCOL + 1 }), c = await strict.enter(), idb = new IDBFactory();
   for (const r of recorded) { const now = await c.post('/api/sync', { ...r.steps[0].body, user: c.user.id }); assert.equal(now.status, 426); assert.equal(now.body.code, 'update'); }
   assert.equal(strict.db.get('SELECT count(*) n FROM records').n, 0);
   const old = await device(c, { idb }); await old.add(); await assert.rejects(old.sync(), { status: 426 }); assert.equal(old.engine.pending, 1); old.engine.close();
@@ -35,11 +36,16 @@ test('T28-C7 · si la app es más nueva que el servidor, espera sin enviar ni pe
   const s = await start(t), b = await device(await s.enter(), { idb }); assert.equal(b.engine.pending, 2); await b.sync(); assert.deepEqual([b.engine.pending, b.engine.rejected, s.db.get('SELECT count(*) n FROM records').n], [0, 0, 2]);
 });
 
+test('T28-C7 · las APK de antes del cardio, a este servidor, reciben el aviso de actualizar', async (t) => {
+  const s = await start(t), c = await s.enter(), old = recorded.filter((r) => r.protocol < OLDEST); assert.ok(old.length); for (const r of old) { const now = await c.post('/api/sync', { ...r.steps[0].body, user: c.user.id }); assert.deepEqual([now.status, now.body.code], [426, 'update'], `apk-${r.version}`); }
+  assert.equal(s.db.get('SELECT count(*) n FROM records').n, 0);
+});
+
 test('hay un envío grabado con cada dato que existe: si cambia lo que se envía, graba otro con test/grabar.js', () => {
   const sent = {}; for (const r of recorded) for (const { body } of r.steps) for (const g of body.groups) for (const op of g.ops) Object.assign((sent[op.entity] ??= {}), op.after);
   for (const [entity, { fields }] of Object.entries(SCHEMA)) for (const f of Object.keys(fields)) assert.ok(f in (sent[entity] ?? {}), `${entity}.${f} no está en ninguna grabación`);
 });
 
 test('dice qué versión de la APK es la última, también sin entrar', async (t) => {
-  const s = await start(t, { APK_CODE: '31' }), none = await start(t); assert.deepEqual((await s.client().get('/api/version')).body, { protocol: 1, oldest: 1, apk: 31 }); assert.equal((await none.client().get('/api/version')).body.apk, null);
+  const s = await start(t, { APK_CODE: '31' }), none = await start(t); assert.deepEqual((await s.client().get('/api/version')).body, { protocol: PROTOCOL, oldest: OLDEST, apk: 31 }); assert.equal((await none.client().get('/api/version')).body.apk, null);
 });

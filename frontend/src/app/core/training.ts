@@ -1,7 +1,8 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { randomId, type Change } from '@shared/client/engine.js';
+import { clock as mmss, distText, isCardio, isSteady, totals } from '@shared/src/cardio.js';
 import type { Exercise } from '@shared/src/exercises.js';
-import { isReady, loadText } from '@shared/src/load.js';
+import { isReady, loadText, setsText } from '@shared/src/load.js';
 import type { Done, Row } from '@shared/src/plan.js';
 import { activeOf, add, begin, cardsOf, drop, endOf, isForgotten, isFull, joinOpen, move, nextOf, pastOf, planFor, record, setsOf, type Card, type Item, type Session, type Todo } from '@shared/src/training.js';
 import { doneOf } from '@shared/src/progress.js';
@@ -24,7 +25,13 @@ const unknown = (id: string): Exercise => ({ id, name: 'Ejercicio', muscles: [],
 export const listed = (names: string[], none = 'Sin ejercicios') => { const n = names.length; return n ? `${n === 1 ? '1 ejercicio' : `${n} ejercicios`}: ${names.slice(0, 3).join(', ')}${n > 3 ? '…' : ''}` : none; };
 /** La siguiente serie por hacer, y cómo se dice que se ha apuntado. */
 export const nextRow = (c?: View | null) => c?.rows.find((r) => !r.id) ?? null;
-export const sayNext = (c?: View | null) => { const r = nextRow(c); return c && r ? `${c.x.name}, serie ${c.rows.indexOf(r) + 1}: ${loadText(r, c.x.measure)}` : ''; };
+export const sayNext = (c?: View | null) => { const r = nextRow(c); return c && r ? `${c.x.name}${isCardio(c.x.measure) ? (isSteady(c.rows) ? '' : `, vuelta ${c.rows.indexOf(r) + 1}`) : `, serie ${c.rows.indexOf(r) + 1}`}: ${loadText(r, c.x.measure)}` : ''; };
+const many = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
+/** Cuánto lleva un ejercicio: «2 de 4 series», «2 de 4 vueltas · 40:00 · 7 km» o «De seguido». `plan`: solo lo previsto. */
+export function counted({ rows, done, x }: Pick<View, 'rows' | 'done' | 'x'>, plan = false) {
+  const one = isCardio(x.measure) ? 'vuelta' : 'serie'; if (one === 'vuelta' && isSteady(rows)) return !plan && done ? 'Hecho, de seguido' : 'De seguido';
+  const t = one === 'vuelta' ? totals(rows.map((r) => r.legs)) : null; return [plan ? many(rows.length, one) : `${done} de ${many(rows.length, one)}`, t?.secs && !t.noSecs ? mmss(t.secs) : '', t?.dist && !t.noDist ? distText(t.dist, x.measure) : ''].filter(Boolean).join(' · ');
+}
 
 /** La sesión en marcha y lo que se puede hacer con ella. Cada cambio se guarda al momento y se puede deshacer. */
 @Injectable({ providedIn: 'root' })
@@ -50,7 +57,7 @@ export class Training {
   exercise(id: string) { return this.exercises.get(id) ?? unknown(id); }
   view(c: Card): View {
     const x = this.exercise(c.item.exercise), row = c.rows.find((r) => !r.id) ?? c.rows.at(-1)!;
-    return { ...c, x, full: isFull(c), next: loadText(row, x.measure), ready: isReady(row, x.measure) };
+    return { ...c, x, full: isFull(c), next: isCardio(x.measure) ? setsText(c.rows, x.measure) : loadText(row, x.measure), ready: isReady(row, x.measure) };
   }
 
   private last: Promise<unknown> = Promise.resolve();

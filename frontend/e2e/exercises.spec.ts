@@ -12,11 +12,11 @@ const picture = (page: Page, width = 1600, height = 1200) => page.evaluate(async
 }, [width, height]).then((b) => ({ name: 'maquina.png', mimeType: 'image/png', buffer: Buffer.from(b, 'base64') }));
 
 test('T06-C5 · sin fotos descargadas, cada ejercicio enseña un dibujo de su grupo muscular', async ({ page }, info) => {
-  const errors = errorsOf(page); await enter(page); await page.goto('/ejercicios'); await expect(page.getByText('741 ejercicios')).toBeVisible(); await shot(page, info, '30-ejercicios');
-  // Se baja hasta el final: salen todos, y todos con el músculo principal pintado y a la vista.
+  const errors = errorsOf(page); await enter(page); await page.goto('/ejercicios'); await expect(page.getByText('776 ejercicios')).toBeVisible(); await shot(page, info, '30-ejercicios');
+  // Se baja hasta el final: salen todos, y todos con el músculo principal pintado y a la vista. Los de cardio, con el dibujo de su tipo.
   await expect.poll(async () => { await page.evaluate(() => scrollTo(0, document.body.scrollHeight)); return page.getByRole('listitem').count(); }, { timeout: 30_000, intervals: [50] }).toBe(CATALOG.length);
-  const bad = await page.getByRole('listitem').evaluateAll((l) => l.filter((e) => { const box = e.querySelector('body-figure')?.getBoundingClientRect(), on = [...e.querySelectorAll('path.l2')].map((p) => p.getBoundingClientRect()); return !box || !on.some((r) => r.width > 3 && r.left < box.right && r.right > box.left && r.top < box.bottom && r.bottom > box.top); }).map((e) => e.textContent));
-  expect(bad).toEqual([]); await expect(page.locator('exercise-photo img')).toHaveCount(0); expect(errors).toEqual([]);
+  const bad = await page.getByRole('listitem').evaluateAll((l) => l.filter((e) => { const box = e.querySelector('body-figure, cardio-figure')?.getBoundingClientRect(), on = [...e.querySelectorAll('path.l2, path.on')].map((p) => p.getBoundingClientRect()); return !box || !on.some((r) => r.width > 3 && r.left < box.right && r.right > box.left && r.top < box.bottom && r.bottom > box.top); }).map((e) => e.textContent));
+  expect(bad).toEqual([]); await expect(page.locator('exercise-photo cardio-figure')).toHaveCount(35); await expect(page.locator('exercise-photo img')).toHaveCount(0); expect(errors).toEqual([]);
 });
 
 test('buscar y ver un ejercicio', async ({ page }, info) => {

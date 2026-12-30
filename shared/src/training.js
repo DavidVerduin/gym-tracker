@@ -56,6 +56,13 @@ export function change(c, rows, field, to) {
 }
 /** Una serie más, igual que la última. @param {Card} c @returns {Change[]} */
 export function addRow(c) { const p = planOf(c); return p.length < MAX_SETS ? edit(c, [...p, loadOf(c.rows[c.rows.length - 1])]) : []; }
+/** Deja `n` series: las que faltan, iguales que la última; y si sobran, se quitan del final las que no estén hechas. @param {Card} c @param {number} n @returns {Change[]} */
+export function resize(c, n) {
+  const p = planOf(c), done = Math.max(0, ...c.rows.map((r) => (r.id ? r.slot + 1 : 0))), size = Math.min(MAX_SETS, Math.max(1, done, n)), last = loadOf(c.rows[c.rows.length - 1]);
+  return edit(c, [...p.slice(0, size), ...Array(Math.max(0, size - p.length)).fill(last)]);
+}
+/** Cambia todo lo previsto por otra cosa. Lo que estuviera hecho se desmarca. @param {Card} c @param {string} plan @returns {Change[]} */
+export const reshape = (c, plan) => [...edit(c, decodePlan(plan)), ...c.rows.flatMap((r) => (r.id ? [/** @type {Change} */ ({ do: 'delete', id: r.id })] : []))];
 /** Quita una serie y recoloca las siguientes. @param {Card} c @param {Row} row @returns {Change[]} */
 export function removeRow(c, row) {
   /** @type {Change[]} */

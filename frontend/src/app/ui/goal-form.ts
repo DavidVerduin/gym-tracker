@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, signal, viewChild, type WritableSignal } from '@angular/core';
+import { isCardio } from '@shared/src/cardio.js';
 import { stepOf } from '@shared/src/load.js';
 import { MUSCLES } from '@shared/src/muscles.js';
 import { bestOf, daysOf, metricsOf, pointsOf } from '@shared/src/progress.js';
@@ -33,7 +34,7 @@ export class GoalForm {
 
   /** Una nueva, o cambiar la que se dé. `more`: vencida, para darle más plazo. */
   open({ goal, exercise, more }: { goal?: Goal; exercise?: string; more?: boolean } = {}) {
-    const now = new Date(); this.today = iso(now); this.old.set(goal ?? null); this.fixed.set(!!exercise); this.error.set(''); this.known.set([...this.plans.offer([]).used].sort((a, b) => a.name.localeCompare(b.name, 'es')));
+    const now = new Date(); this.today = iso(now); this.old.set(goal ?? null); this.fixed.set(!!exercise); this.error.set(''); this.known.set(this.plans.offer([]).used.filter((x) => !isCardio(x.measure)).sort((a, b) => a.name.localeCompare(b.name, 'es')));
     this.kind(goal?.type ?? (exercise || this.known().length ? 'mark' : 'sessions')); this.muscle.set(goal?.muscle ?? 'chest'); if (goal?.count) this.count.set(goal.count); this.due.set(more ? iso(new Date(now.getFullYear(), now.getMonth() + 1, now.getDate())) : goal?.due ?? '');
     this.choose(goal?.exercise ?? exercise ?? ''); if (goal) { this.weight.set(goal.weight ?? null); this.reps.set(goal.reps ?? null); this.secs.set(goal.secs ?? null); } this.box().nativeElement.showModal();
   }

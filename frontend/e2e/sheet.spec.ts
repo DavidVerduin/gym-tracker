@@ -1,4 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
+import { run } from './account';
 import { bigText, errorsOf, fits, retype, shot, uncut } from './helpers';
 import { music, native, timer } from './native';
 import { begin, card, DAY, dump } from './session';
@@ -62,4 +63,13 @@ test('T09-C6 · el histórico enseña las últimas sesiones de ese ejercicio, de
 
 test('la ficha aguanta al recargar y con el texto al doble', async ({ page }, info) => {
   await page.goto('/'); await begin(page, DAY); await open(page, 'Press de banca'); await page.reload(); await expect(sheet(page)).toBeVisible(); await bigText(page); await fits(page); await uncut(page); await page.screenshot({ path: `test-results/shots/64-ficha-doble-${info.project.name}.png` }); await page.keyboard.press('Escape'); await expect(sheet(page)).toHaveCount(0); await expect(page).toHaveURL(/\/$/);
+});
+
+test('si un dato cambia por otro lado mientras se escribe, no se pierde lo escrito', async ({ page }) => {
+  await page.goto('/'); await begin(page, [[BENCH, bench]]); await open(page, 'Press de banca'); const weight = field(page, 'Peso'), from = (kg: number) => run(page, [{ do: 'edit', id: 'ses1-i0', changes: { plan: bench.replaceAll('60000', String(kg * 1000)).replace(':8:', ':10:') } }]);
+  // En Safari la cifra se queda seleccionada un instante después del toque.
+  const touch = async (n: number) => { await retype(weight, ''); await expect.poll(() => weight.evaluate((i: HTMLInputElement) => i.selectionEnd! - i.selectionStart!)).toBe(n); };
+  await from(60); await touch(2); await page.keyboard.type('7'); await from(90); await expect(card(page, 'Press de banca')).toContainText('90 kg'); await expect(weight).toHaveValue('7'); await page.keyboard.type('5'); await page.keyboard.press('Enter'); await expect.poll(() => rows(page)).toEqual(Array(3).fill('75000:10:')); await expect(weight).toHaveValue('75');
+  // Si al final no se escribe nada que valga, queda lo que haya ahora y no lo de antes.
+  await weight.blur(); await touch(2); await page.keyboard.type('x'); await from(80); await expect(card(page, 'Press de banca')).toContainText('80 kg'); await page.keyboard.press('Enter'); await expect(weight).toHaveValue('80'); await from(75); await expect(weight).toHaveValue('75');
 });

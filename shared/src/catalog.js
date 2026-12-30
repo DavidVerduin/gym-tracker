@@ -1,6 +1,6 @@
 /**
- * Los ejercicios que vienen con la app: 741 de fuerza, potencia y saltos. Los datos salen de free-exercise-db (dominio público); los nombres en español son propios.
- * Cada línea: identificador | nombre | músculos principales | secundarios | material | medida (p: peso y repeticiones, r: repeticiones, t: tiempo; con *, de los más habituales; con **, los básicos).
+ * Los ejercicios que vienen con la app: 741 de fuerza, potencia y saltos, y 35 de cardio. Los datos salen de free-exercise-db (dominio público); los nombres en español son propios.
+ * Cada línea: identificador | nombre | músculos principales | secundarios | material | medida (p: peso y repeticiones, r: repeticiones, t: tiempo; y las de cardio: c cinta, f a pie fuera, b bici fuera, e bici estática, l elíptica, m remo, n natación, s patines, o por tiempo; con *, de los más habituales; con **, los básicos).
  * El identificador no se cambia nunca: es lo que guardan los entrenamientos.
  */
 export const ROWS = `c-3-4-sit-up|Abdominales tres cuartos|abdominals||nada|r
@@ -743,4 +743,39 @@ c-wrist-rotations-with-straight-bar|Giros de muñeca con barra|forearms||barra|p
 c-yoke-walk|Paseo con yugo|quadriceps|abdominals,abductors,adductors,calves,glutes,hamstrings,lower-back|otro|t
 c-zercher-squats|Sentadilla Zercher|quadriceps|calves,glutes,hamstrings|barra|p
 c-zottman-curl|Curl Zottman|biceps|forearms|mancuernas|p
-c-zottman-preacher-curl|Curl Zottman en banco Scott|biceps|forearms|mancuernas|p`;
+c-zottman-preacher-curl|Curl Zottman en banco Scott|biceps|forearms|mancuernas|p
+c-aqua-jogging|Correr en el agua|quadriceps|calves,hamstrings|otro|o
+c-assault-runner|Cinta curva sin motor|quadriceps|calves,glutes,hamstrings|maquina|c
+c-bicycling|Montar en bici|quadriceps|calves,glutes,hamstrings|otro|b**
+c-bicycling-stationary|Bici estática|quadriceps|calves,glutes,hamstrings|maquina|e**
+c-burpees|Burpees|quadriceps|abdominals,calves,chest,hamstrings,shoulders|nada|o*
+c-butt-kicks|Talones al glúteo|hamstrings|calves,quadriceps|nada|o
+c-elliptical-trainer|Elíptica|quadriceps|calves,glutes,hamstrings|maquina|l**
+c-fan-bike|Bici de aire|quadriceps|calves,chest,hamstrings,shoulders|maquina|e*
+c-high-knees|Skipping, rodillas arriba|quadriceps|abdominals,calves,hamstrings|nada|o
+c-hiking|Senderismo|quadriceps|calves,glutes,hamstrings|nada|f*
+c-hill-sprints|Sprints en cuesta|quadriceps|calves,glutes,hamstrings|nada|f
+c-jogging-treadmill|Trotar en cinta|quadriceps|glutes,hamstrings|maquina|c*
+c-jumping-jacks|Jumping jacks|quadriceps|calves,shoulders|nada|o*
+c-kickboard-swimming|Nadar con tabla, solo piernas|quadriceps|calves,glutes|otro|n
+c-prowler-sprint|Sprints empujando el trineo|hamstrings|calves,chest,glutes,quadriceps,shoulders|otro|f
+c-recumbent-bike|Bici reclinada|quadriceps|calves,glutes,hamstrings|maquina|e
+c-rope-jumping|Comba|quadriceps|calves,hamstrings|otro|o**
+c-rowing-on-water|Remar en el agua|lats|abdominals,biceps,shoulders|otro|m
+c-rowing-stationary|Máquina de remo|quadriceps|biceps,calves,glutes,hamstrings,lower-back,middle-back|maquina|m**
+c-rucking|Andar con mochila cargada|quadriceps|calves,hamstrings,shoulders,traps|otro|f
+c-running-outdoor|Correr fuera|quadriceps|calves,glutes,hamstrings|nada|f**
+c-running-treadmill|Correr en cinta|quadriceps|calves,glutes,hamstrings|maquina|c**
+c-shadow-boxing|Boxeo al aire|shoulders|abdominals,calves,triceps|nada|o
+c-shuttle-runs|Carreras de ida y vuelta|quadriceps|calves,hamstrings|nada|f
+c-skating|Patinar|quadriceps|abductors,adductors,calves,glutes,hamstrings|otro|s*
+c-sprints|Sprints|quadriceps|calves,hamstrings|nada|f*
+c-stairmaster|Escaladora|quadriceps|calves,glutes,hamstrings|maquina|o**
+c-step-mill|Escalera sin fin|quadriceps|calves,glutes,hamstrings|maquina|o*
+c-swimming-backstroke|Nadar a espalda|lats|calves,shoulders,triceps|nada|n*
+c-swimming-breaststroke|Nadar a braza|chest|calves,quadriceps,shoulders|nada|n*
+c-swimming-butterfly|Nadar a mariposa|lats|abdominals,chest,shoulders|nada|n
+c-swimming-freestyle|Nadar a crol|lats|calves,shoulders,triceps|nada|n**
+c-trail-running-walking|Correr o andar por el monte|quadriceps|calves,glutes,hamstrings|nada|f*
+c-walking-outdoor|Andar fuera|quadriceps|calves,glutes,hamstrings|nada|f**
+c-walking-treadmill|Andar en cinta|quadriceps|calves,glutes,hamstrings|maquina|c**`;

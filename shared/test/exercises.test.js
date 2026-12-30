@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { CARDIO, isCardio } from '../src/cardio.js';
 import { CATALOG, fromOwn, GEAR, MEASURES, plain, search } from '../src/exercises.js';
 import { isMuscleList, MUSCLES } from '../src/muscles.js';
 import { ID, isCatalog } from '../src/schema.js';
@@ -7,7 +8,7 @@ import { ID, isCatalog } from '../src/schema.js';
 const names = (/** @type {string} */ q, /** @type {string} */ m = '') => search(CATALOG, q, m).map((x) => x.name);
 
 test('T06-C1 · cada ejercicio tiene nombre en español sin repetir, músculo principal y forma de medir', () => {
-  assert.equal(CATALOG.length, 741); const seen = new Set(), ids = new Set();
+  assert.equal(CATALOG.length, 776); assert.equal(CATALOG.filter((x) => isCardio(x.measure)).length, 35); const seen = new Set(), ids = new Set();
   for (const x of CATALOG) {
     assert.ok(x.name.length >= 3 && x.name.length <= 60 && x.name === x.name.trim(), x.name); assert.ok(!seen.has(plain(x.name)), `repetido: ${x.name}`); seen.add(plain(x.name));
     assert.ok(ID.test(x.id) && isCatalog(x.id) && !ids.has(x.id), x.id); ids.add(x.id);
@@ -25,7 +26,12 @@ test('T06-C2 · se encuentra sin escribir tildes, por músculo o por material', 
   for (const [q, name] of first) assert.equal(names(q)[0], name, q);
   for (const [q, m] of [['biceps', 'biceps'], ['gemelos', 'calves'], ['femoral', 'hamstrings'], ['pectoral', 'chest']]) assert.ok(search(CATALOG, q).slice(0, 5).every((x) => x.muscles.includes(m)), q);
   assert.ok(search(CATALOG, 'espalda polea').slice(0, 10).every((x) => x.gear === 'polea')); assert.ok(names('bench press').includes('Press de banca con barra')); assert.deepEqual(names('no existe esto'), []);
-  assert.ok(search(CATALOG, '', 'chest').every((x) => x.muscles[0] === 'chest')); assert.equal(names('').length, 741); assert.ok(CATALOG.find((x) => x.name === names('')[0])?.common, 'sin buscar, primero los habituales');
+  assert.ok(search(CATALOG, '', 'chest').every((x) => x.muscles[0] === 'chest')); assert.equal(names('').length, 776); assert.ok(CATALOG.find((x) => x.name === names('')[0])?.common, 'sin buscar, primero los habituales');
+});
+test('el cardio se busca por su nombre, su tipo o «cardio», y no sale al buscar un músculo', () => {
+  for (const [q, name] of [['cinta', 'Andar en cinta'], ['correr', 'Correr en cinta'], ['eliptica', 'Elíptica'], ['nadar', 'Nadar a crol'], ['comba', 'Comba'], ['bici', 'Bici estática'], ['maquina de remo', 'Máquina de remo'], ['treadmill', 'Correr en cinta']]) assert.ok(names(q).slice(0, 3).includes(name), `${q}: ${names(q).slice(0, 3)}`);
+  assert.equal(names('cardio').length, 35); assert.equal(names('', 'cardio').length, 35); assert.ok(names('cardio natacion').every((n) => n.startsWith('Nadar'))); for (const m of Object.keys(MUSCLES)) assert.ok(!search(CATALOG, '', m).some((x) => isCardio(x.measure)), m); assert.ok(!search(CATALOG, 'cuadriceps').some((x) => isCardio(x.measure)));
+  const kinds = new Set(CATALOG.map((x) => x.measure)); for (const k of Object.keys(CARDIO)) assert.ok(kinds.has(/** @type {any} */ (k)), `ninguno de ${k}`);
 });
 test('los propios salen primero, y los archivados no salen', () => {
   const own = fromOwn({ id: 'mio1', name: 'Press en la máquina roja', muscles: 'chest', secondary: '', measure: 'weight' }), old = fromOwn({ id: 'mio2', name: 'Press viejo', muscles: 'chest', gear: 'maquina', photo: 'foto1', measure: 'weight', archived: true });
