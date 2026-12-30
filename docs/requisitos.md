@@ -10,7 +10,7 @@ Cada requisito dice de dónde sale: **pedido** por el propietario, **aceptado** 
 | R03 | El cronómetro sigue al cambiar a otra app | Pedido | T02 |
 | R04 | Cifras muy grandes, legibles de lejos, y pantalla encendida durante la sesión | Aceptado | T08, T11 |
 | R05 | La app no mide series ni descansos: se calculan mirando el cronómetro | Pedido | T02, T08 |
-| R06 | La duración de la sesión va aparte y no se pierde al reiniciar el cronómetro | Aceptado | T10 |
+| R06 | La duración de la sesión va aparte y no se pierde al reiniciar el cronómetro. Se ve al terminar, en el resumen | Aceptado | T10, T20 |
 | R07 | Pausar y reiniciar desde la notificación | Propuesto | T02 |
 | R08 | Cada ejercicio es una pastilla con su imagen de fondo, fundido lateral a negro y su nombre | Pedido | T08 |
 | R09 | Solo se desplaza la lista de ejercicios; lo demás queda fijo | Pedido | T08 |
@@ -21,7 +21,10 @@ Cada requisito dice de dónde sale: **pedido** por el propietario, **aceptado** 
 | R14 | Cambiar todas las series a la vez o solo una | Aceptado | T09 |
 | R15 | Ejercicios por tiempo y sin peso | Aceptado | T09 |
 | R16 | Histórico del ejercicio desde su detalle | Pedido | T09, T16 |
-| R17 | Música en la parte de abajo, pensada para Spotify | Pedido | T03, T11 |
+| R17 | Música en la parte de abajo, pensada para Spotify, solo con una sesión en marcha | Pedido | T03, T11, T20 |
+| R37 | Encima del cronómetro solo sale un aviso, y solo si falla la sincronización | Pedido | T20 |
+| R38 | El ejercicio que se empieza se coloca detrás del último terminado y se ve el primero; al completarlo, la lista va al siguiente | Pedido | T20 |
+| R39 | Los avisos, como el de «Deshacer», se quitan deslizándolos a los lados | Pedido | T20 |
 
 ## Datos
 | Id | Requisito | Origen | Tarea |
@@ -56,7 +59,9 @@ Se han tomado para poder avanzar. Cualquiera se puede cambiar antes de empezar s
 | Decisión | Tarea |
 |---|---|
 | Los temas son los seis de Ogaspendio, más «Automático» | T07 |
-| El fondo es la imagen original (Android la publica con licencia Apache 2.0), con una versión para cada tema. Con el cronómetro parado, las cifras van directamente sobre él; en marcha, la banda tiene color propio para distinguirlo de lejos | T19 |
+| El fondo es la imagen original (Android la publica con licencia Apache 2.0), con una versión para cada tema. Las cifras del cronómetro van directamente sobre él, también en marcha: lo pidió el propietario tras probar la banda de color | T19, T20 |
+| Estar sin conexión no cuenta como fallo: en el gimnasio es lo normal. Lo que falta por subir se ve en Ajustes → Cuenta | T20 |
+| Al deshacer, el ejercicio vuelve a su puesto. Las series siguientes no lo mueven, y «Ordenar» sigue sirviendo para cambiar el orden a mano | T20 |
 | Un ejercicio preparado recuerda lo último que se hizo en esa misma sesión, salvo que se cambie después. Así un día pesado y otro ligero del mismo ejercicio no se pisan | T13 |
 | Al añadir ejercicios van primero los ya usados, de más a menos veces; las recomendaciones salen de los habituales, uno por músculo, empezando por el menos trabajado esa semana | T13 |
 | En un grupo, la siguiente es la primera que falte de la vuelta en curso, aunque se salten días o se haga otra distinta. No depende del día de la semana | T14 |

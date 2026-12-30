@@ -29,6 +29,14 @@ export function move(cards, from, to) {
   const l = cards.map((c) => c.item); l.splice(to, 0, ...l.splice(from, 1));
   return l.flatMap(({ id, order }, i) => (order === i ? [] : [{ do: 'edit', id, changes: { order: i } }]));
 }
+/** Apunta series y, si con ellas se empieza el ejercicio, lo coloca detrás del último terminado. @param {Card[]} cards @param {Card} c @param {Row[]} rows @param {number} at @returns {Change[]} */
+export function record(cards, c, rows, at) {
+  const out = log(c, rows, at); if (c.done || !out.length) return out;
+  const from = cards.indexOf(c), to = cards.filter((x) => x !== c).map(isFull).lastIndexOf(true) + 1;
+  return from === to ? out : [...out, ...move(cards, from, to)];
+}
+/** El que toca después de un ejercicio: el primero sin terminar que tenga detrás o, si no hay, el primero de todos. @template {Card} T @param {T[]} cards @param {string} id @returns {T | null} */
+export const nextOf = (cards, id) => { const i = cards.findIndex((c) => c.item.id === id); return [...cards.slice(i + 1), ...cards.slice(0, i)].find((c) => !isFull(c)) ?? null; };
 
 const load = (/** @type {Load} */ { weight, reps, secs }) => ({ weight, reps, secs });
 /** El plan con sitio para cada serie, también para las que se apuntaron de más. @param {Card} c */

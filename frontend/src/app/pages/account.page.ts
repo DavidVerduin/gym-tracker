@@ -48,7 +48,7 @@ export class AccountPage {
       case 'offline': return n ? `${up}. Se hará solo cuando haya conexión.` : 'No se llega al servidor. Puedes seguir apuntando.';
       case 'update': return 'Esta versión es antigua y no puede sincronizar. Actualízala: lo apuntado se conserva.';
       case 'error': return `${n ? `${up}. ` : ''}El servidor no contesta bien. Se volverá a intentar.`;
-      default: return n ? `${up}.` : 'Todo está subido.';
+      default: return n ? `${up}.` : this.d.ready() ? 'Todo está subido.' : 'Abriendo…';
     }
   });
   constructor() {

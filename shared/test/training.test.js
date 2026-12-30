@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { isReady, kg, loadText, readValue, setsText, showValue, stepOf } from '../src/load.js';
 import { decodePlan } from '../src/plan.js';
-import { activeOf, add, addRow, begin, cardsOf, change, drop, endOf, IDLE, isForgotten, isFull, joinOpen, log, move, pastOf, planFor, recent, removeRow, setsOf, unlog } from '../src/training.js';
+import { activeOf, add, addRow, begin, cardsOf, change, drop, endOf, IDLE, isForgotten, isFull, joinOpen, log, move, nextOf, pastOf, planFor, recent, record, removeRow, setsOf, unlog } from '../src/training.js';
 import { ago, daysBetween, duration } from '../src/when.js';
 
 const L = (/** @type {number | null} */ weight, /** @type {number | null} */ reps = null, /** @type {number | null} */ secs = null) => ({ weight, reps, secs });
@@ -97,4 +97,18 @@ test('las duraciones y los días se dicen como se hablan', () => {
   assert.deepEqual([0, 59_999, 52 * 60_000, H, 65 * 60_000, -5].map(duration), ['0 min', '0 min', '52 min', '1 h', '1 h 5 min', '0 min']);
   const at = (/** @type {number} */ m, /** @type {number} */ d, h = 12) => new Date(2026, m, d, h).getTime(), now = at(5, 20, 0); assert.deepEqual([at(5, 20), at(5, 19, 23), at(5, 17), at(5, 7), at(5, 6), at(3, 25), at(2, 1), at(5, 21)].map((x) => ago(x, now)), ['Hoy', 'Ayer', 'Hace 3 días', 'Hace 13 días', 'Hace 2 semanas', 'Hace 8 semanas', 'Hace 3 meses', 'Hoy']);
   assert.equal(daysBetween(at(2, 28), at(2, 30)), 2); assert.equal(daysBetween(at(9, 24, 0), at(9, 26, 23)), 2);
+});
+test('T20-C2 · el ejercicio que se empieza va detrás del último terminado', () => {
+  const ids = ['a', 'b', 'c', 'd', 'e'], items = ids.map((id, i) => item(id, i, '1:1:;1:1:')), full = (/** @type {string[]} */ ...l) => l.flatMap((i) => [done(`${i}0`, i, 0), done(`${i}1`, i, 1)]);
+  const after = (/** @type {string} */ id, /** @type {any[]} */ sets) => {
+    const cards = cardsOf('s1', items, sets), c = /** @type {any} */ (cards.find((x) => x.item.id === id)), l = record(cards, c, c.rows.slice(0, 1), 9), order = new Map(items.map((i) => [i.id, i.order]));
+    for (const x of l) if (x.do === 'edit') order.set(x.id, /** @type {any} */ (x.changes).order); return [ids.toSorted((x, y) => Number(order.get(x)) - Number(order.get(y))).join(''), l.filter((x) => x.do === 'create').length];
+  };
+  assert.deepEqual(after('d', full('a')), ['adbce', 1]); assert.deepEqual(after('b', full('a')), ['abcde', 1]); assert.deepEqual(after('e', []), ['eabcd', 1]);
+  assert.deepEqual(after('a', full('c')), ['bcade', 1], 'también hacia abajo'); assert.deepEqual(after('e', [...full('a', 'c'), done('x', 'b', 0)]), ['abced', 1], 'lo que está a medias no cuenta como terminado');
+  assert.deepEqual(after('d', [...full('a'), done('x', 'd', 1)]), ['abcde', 1], 'solo se mueve al empezarlo'); assert.deepEqual(after('a', full('a')), ['abcde', 0], 'sin nada que apuntar no se mueve');
+});
+test('T20-C3 · después de un ejercicio toca el siguiente sin terminar', () => {
+  const items = ['a', 'b', 'c'].map((id, i) => item(id, i, '1:1:')), next = (/** @type {string} */ id, /** @type {string[]} */ ...l) => nextOf(cardsOf('s1', items, l.map((i) => done(`${i}0`, i, 0))), id)?.item.id;
+  assert.equal(next('a', 'a'), 'b'); assert.equal(next('a', 'a', 'b'), 'c'); assert.equal(next('c', 'c'), 'a', 'si detrás no queda ninguno, el primero'); assert.equal(next('b', 'a', 'b', 'c'), undefined);
 });

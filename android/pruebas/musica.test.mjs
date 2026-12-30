@@ -9,7 +9,7 @@ const player = (who, order) => sh(`am start-foreground-service -n ${P[who]}/musi
 /** Las órdenes que han recibido los reproductores, en orden. */
 const got = () => sh('logcat -d -s musica:I -v raw').split('\n').filter((l) => /^(Uno|Dos) /.test(l));
 const quiet = () => { for (const p of Object.values(P)) sh(`am force-stop ${p}`); sh('logcat -c'); };
-const start = async (permission = true) => { quiet(); reset(); sh(`pm grant ${APP} android.permission.POST_NOTIFICATIONS`); if (permission) await allow(true); return open(); };
+const start = async (permission = true) => { quiet(); reset(); sh(`pm grant ${APP} android.permission.POST_NOTIFICATIONS`); if (permission) await allow(true); const app = await open(); await app.tap('Empezar una sesión vacía'); await app.see('Añade el primer ejercicio'); return app; }; // la música solo sale con una sesión en marcha
 
 before(() => { helper(); for (const p of Object.keys(P)) adb('install', '-r', `test-results/apk/musica-${p}.apk`); });
 after(() => { airplane(false); quiet(); });

@@ -19,7 +19,7 @@ export function createServer(port, more = {}) {
     renew: () => /Contraseña: (.+)/.exec(execFileSync('node', [...node, 'backend/src/account.js', 'oga'], { env, encoding: 'utf8' }))[1],
     /** Lo que tiene guardado de un tipo de dato. */
     stored(entity) { const db = new DatabaseSync(path.join(dir, 'gym.db'), { readOnly: true }); try { return db.prepare('SELECT body FROM records WHERE entity = ?').all(entity).map((r) => view(JSON.parse(r.body))).filter(Boolean); } finally { db.close(); } },
-    async enter(app, password = this.password()) { await type(app, 'Dirección de tu servidor', `10.0.2.2:${port}`); await type(app, 'Usuario', 'oga'); await type(app, 'Contraseña', password); await app.tap('Entrar'); },
+    async enter(app, password = this.password()) { await app.see('Dirección de tu servidor'); await type(app, 'Dirección de tu servidor', `10.0.2.2:${port}`); await type(app, 'Usuario', 'oga'); await type(app, 'Contraseña', password); await app.tap('Entrar'); },
   };
 }
 /** Escribe en el campo que tenga esa etiqueta. */

@@ -95,6 +95,7 @@ El panel de la maqueta elegida, funcionando de verdad dentro de la APK.
 | T11 | Sesión completa dentro de la APK | T02, T03, T09, T10 | [#11](https://github.com/DavidVerduin/gym-tracker/issues/11) |
 | T12 | Instalar y actualizar | T05, T11 | [#12](https://github.com/DavidVerduin/gym-tracker/issues/12) |
 | T19 | Fondo de la app | T08 | [#27](https://github.com/DavidVerduin/gym-tracker/issues/27) |
+| T20 | Panel de sesión: cambios tras usarlo | T08, T09, T10 | [#48](https://github.com/DavidVerduin/gym-tracker/issues/48) |
 | M3.1–M3.7 | Pruebas manuales de la fase | Todas las anteriores | [#21](https://github.com/DavidVerduin/gym-tracker/issues/21) |
 
 ### Fase 4 · Preparar la semana

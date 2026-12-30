@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { expect, Page, test } from '@playwright/test';
-import { login, newAccount, run, serveShared, session } from './account';
+import { login, newAccount, run, serveShared, session, synced } from './account';
 import { errorsOf, shot } from './helpers';
 import { music, native, timer } from './native';
 import { begin, card, DAY } from './session';
@@ -64,6 +64,6 @@ test.describe('la APK', () => {
   test('T12-C4 · si el servidor ya no la entiende, lo dice, ofrece la nueva y conserva lo pendiente', async ({ page, baseURL }) => {
     await open(page, baseURL!, () => 31); await page.route('**/api/sync', (r) => r.fulfill({ status: 426, json: { error: 'Esta versión de la app es antigua', code: 'update' } })); await run(page, [session('Pendiente')]);
     await page.getByRole('button', { name: 'Sincronizar ahora' }).click(); await expect(page.getByText('Esta versión es antigua y no puede sincronizar')).toBeVisible(); await expect(notice(page).getByRole('link', { name: 'Descargar' })).toBeVisible();
-    await page.goto('/'); await expect(page.locator('sync-badge')).toHaveText('Actualiza la app · 1 por subir'); await page.unroute('**/api/sync'); await page.reload(); await expect(page.locator('sync-badge')).toHaveText('Al día');
+    await page.goto('/'); await expect(page.locator('sync-badge')).toHaveText('Actualiza la app · 1 por subir'); await page.unroute('**/api/sync'); await synced(page); await expect(page.locator('sync-badge button')).toHaveCount(0);
   });
 });

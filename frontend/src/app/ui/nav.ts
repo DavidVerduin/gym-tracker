@@ -9,4 +9,4 @@ import { Icon } from './icon';
   styles: `:host{position:sticky;bottom:0;z-index:3;background:var(--surface);border-top:1px solid var(--line);padding-bottom:var(--bottom)} :host(.inline){position:static;background:none;padding:0} nav{display:flex;flex-wrap:wrap;max-width:720px;margin:0 auto}
     a{flex:1 1 5rem;display:grid;justify-items:center;align-content:center;gap:2px;min-height:60px;padding:6px 2px;font-size:.8125rem;line-height:1.2;font-weight:600;color:var(--muted);text-decoration:none} a ui-icon{width:24px;height:24px} .on{color:var(--accent)}`,
 })
-export class Nav { readonly tabs = [['/', 'dumbbell', 'Sesión'], ['/preparar', 'list', 'Preparar'], ['/progreso', 'chart', 'Progreso'], ['/ajustes', 'settings', 'Ajustes']]; }
+export class Nav { readonly tabs = [['/', 'dumbbell', 'Sesión'], ['/preparar', 'list', 'Preparar'], ['/progreso', 'chart', 'Progreso'], ['/ajustes', 'settings', 'Ajustes']] as const; }
