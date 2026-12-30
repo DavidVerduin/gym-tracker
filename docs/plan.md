@@ -12,10 +12,12 @@ Aplicación propia para entrenar en el gimnasio sin salir de ella: cronómetro, 
 3. No perder nunca nada: sin cobertura, si Android cierra la app o si se toca sin querer.
 4. Saber qué falta por entrenar esta semana y si se progresa.
 
-**Fuera de alcance por ahora:** iPhone, reloj inteligente, Google Play, compartir con otras personas, estiramientos y cardio, nutrición, y entrenamientos generados automáticamente.
+**Fuera de alcance por ahora:** iPhone, reloj inteligente, Google Play, compartir con otras personas, estiramientos, nutrición, y entrenamientos generados automáticamente.
 
 ## Vocabulario
 - **Serie:** un peso y unas repeticiones, o un tiempo.
+- **Vuelta:** en el cardio, lo que se repite. De seguido hay una sola.
+- **Tramo:** la parte de una vuelta a una misma velocidad.
 - **Sesión:** un entrenamiento, con sus ejercicios y series.
 - **Sesión preparada:** la que se configura antes de ir.
 - **Grupo de sesiones:** una rutina repartida en días, por ejemplo Empuje, Tirón y Pierna.
@@ -38,7 +40,7 @@ android/    la APK: cronómetro en la notificación, música y pantalla encendid
 | Pesos | Gramos enteros | Sin errores de redondeo |
 | Acceso de la APK | Una llave por dispositivo, que se puede retirar | La cookie de Ogaspendio solo sirve dentro de su propia web |
 | Conexión | HTTPS con Tailscale, sin abrir nada a internet | Como el resto del ecosistema |
-| Ejercicios | Datos de [free-exercise-db](https://github.com/yuhonas/free-exercise-db), con nombres propios en español | 897 ejercicios con sus músculos, de dominio público. Entran los 741 de fuerza, potencia y saltos |
+| Ejercicios | Datos de [free-exercise-db](https://github.com/yuhonas/free-exercise-db), con nombres propios en español | 897 ejercicios con sus músculos, de dominio público. Entran los 741 de fuerza, potencia y saltos y, en la fase 7, los 35 de cardio |
 | Fotos | Se descargan en el servidor y nunca van en el repositorio | La propia base avisa de que pueden tener derechos, y este repositorio es público |
 | Puerto | 4600 | Libre |
 
@@ -140,6 +142,36 @@ Que cada persona de la casa tenga su cuenta, y que una administradora las gestio
 | T26 | Administrar cuentas e invitar | T24, T25 | [#59](https://github.com/DavidVerduin/gym-tracker/issues/59) |
 | M6.1–M6.2 | Pruebas manuales de la fase | Todas las anteriores | [#56](https://github.com/DavidVerduin/gym-tracker/issues/56) |
 
+### Fase 7 · Cardio y sesiones de otro día
+
+Apuntar el cardio como se hace de verdad, de seguido o por intervalos, y poder apuntar cualquier sesión después de hecha. Pedida por el propietario el 2026-12-30.
+
+**Cumplida cuando:** Apuntas tus dos formas de hacer cardio y una sesión de otro día sin pararte a pensar cómo, y ves si mejoras.
+
+| Tarea | Qué | Depende de | Issue |
+|---|---|---|---|
+| T27 | Apuntar y corregir una sesión de otro día | T10, T13, T16 | [#65](https://github.com/DavidVerduin/gym-tracker/issues/65) |
+| T28 | Datos y cuentas del cardio | T05, T09 | [#66](https://github.com/DavidVerduin/gym-tracker/issues/66) |
+| T29 | Cardio en la sesión | T28 | [#67](https://github.com/DavidVerduin/gym-tracker/issues/67) |
+| T30 | Apuntar cardio desde el inicio | T27, T29 | [#68](https://github.com/DavidVerduin/gym-tracker/issues/68) |
+| T31 | Progreso y metas de cardio | T29 | [#69](https://github.com/DavidVerduin/gym-tracker/issues/69) |
+| M7.1–M7.4 | Pruebas manuales de la fase | Todas las anteriores | [#64](https://github.com/DavidVerduin/gym-tracker/issues/64) |
+
+La T27 va primero porque no depende del cardio y ya sirve para las pesas. La maqueta del cardio y de «Apuntar otro día» está en `docs/maqueta/cardio.html`.
+
+**Cómo se guarda el cardio.** Un ejercicio de cardio de la sesión tiene vueltas, igual que uno de pesas tiene series: por eso «+1», el borde, el orden y la sincronización sirven tal cual. Cada vuelta lleva uno o varios tramos.
+
+| Dato de un tramo | Cómo se guarda | En qué cardio |
+|---|---|---|
+| Distancia | Metros enteros | Todos menos los que van solo por tiempo |
+| Tiempo | Segundos | Todos |
+| Velocidad o ritmo | Metros por hora, y se enseña en km/h, min/km, por 500 m o por 100 m | Los que tienen distancia |
+| Inclinación | Décimas de punto | Cinta |
+| Desnivel | Metros | A pie y en bici, fuera |
+| Nivel | Número | Bici estática, elíptica, remo, escaladora y otros |
+
+«5 km andando» es una vuelta con un tramo. «4 × 7:30 a 10 km/h y 2:30 a 12» son cuatro vueltas de dos tramos.
+
 La fase 1 va primero porque es la que puede cambiar el resto. T02 y T03 se pueden hacer a la vez.
 
 ## Cómo se comprueba cada cambio
@@ -165,3 +197,5 @@ En cada PR el CI ejecuta las pruebas de reglas, de servidor, de navegador (móvi
 | Sin Tailscale activo no se sincroniza | Lo pendiente se queda en el móvil y el contador lo enseña siempre |
 | La sincronización es la parte más delicada | Se parte de un motor ya probado y va antes que las pantallas |
 | La repetición máxima y los objetivos de series son estimaciones | La app lo dice, enseña de dónde salen y deja cambiarlos |
+| La app se actualiza a mano y el servidor solo: durante unas horas pueden no ir a la par, y lo que un servidor antiguo no entiende lo rechaza | La app espera a que el servidor la entienda y lo guarda mientras tanto. Una app anterior pide actualizarse sin perder nada (T28-C7) |
+| El cardio toca casi todas las pantallas que ya se usan | Primero los datos y sus cuentas, sin nada a la vista. Las pruebas de las pesas no se cambian: tienen que seguir pasando tal cual (T29-C8) |

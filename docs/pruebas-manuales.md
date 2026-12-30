@@ -253,3 +253,46 @@ Comprueba el recorrido entre dos personas.
 
 - **Bien si:** Entra con la nueva, la antigua ya no vale y no ha perdido nada.
 - **Si falla:** Se corrige en la T24 o la T25.
+
+## Fase 7 · Cardio y sesiones de otro día · [#64](https://github.com/DavidVerduin/gym-tracker/issues/64)
+
+### M7.1 · El cardio del gimnasio
+
+Si es cómodo con las manos ocupadas y si los números cuadran con los de la máquina solo se ve allí.
+
+1. Haz un cardio de seguido y apúntalo al bajar de la máquina.
+2. Otro día, haz uno por intervalos y apúntalo con «+1» o todo al final.
+3. Compara el total con el de la pantalla de la máquina.
+
+- **Bien si:** Tardas menos de medio minuto, no dudas de dónde va cada dato y el total coincide, salvo el redondeo de la máquina.
+- **Si falla:** Apunta qué dato no encontrabas o qué sobraba: se corrige en la T29.
+
+### M7.2 · Un entrenamiento sin el móvil
+
+Comprueba que sirve cuando se apunta de memoria.
+
+1. Entrena un día sin apuntar nada.
+2. En casa, usa «Apuntar otro día».
+
+- **Bien si:** Lo apuntas en un par de minutos, y al entrenar otra vez sale como última vez.
+- **Si falla:** Se corrige en la T27.
+
+### M7.3 · Cardio fuera del gimnasio
+
+El caso real de «Apuntar cardio».
+
+1. Sal a andar, a correr o en bici.
+2. Apúntalo al día siguiente desde el inicio.
+
+- **Bien si:** Queda en su día y no has tenido que abrir una sesión.
+- **Si falla:** Se corrige en la T30.
+
+### M7.4 · Ver si mejoras
+
+Que las gráficas digan algo útil solo se sabe con datos propios.
+
+1. Tras dos o tres semanas de cardio, abre su progreso y la semana.
+2. Repasa los minutos de una semana a mano.
+
+- **Bien si:** Los minutos cuadran y la gráfica te dice algo que no sabías o te lo confirma.
+- **Si falla:** Di qué esperabas ver: se corrige en la T31.

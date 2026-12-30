@@ -2,7 +2,7 @@
 
 Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 
-**Ahora:** las 19 tareas del plan están hechas y desplegadas desde el 2026-12-29. El propietario ya la usa en su móvil y ha pedido cambios: T20 a T23, hechas, y T24 a T26 (cuentas de la casa), hechas. Siguen pendientes sus pruebas manuales; cada fallo que encuentre pasa a ser una issue. Los PR se fusionan solos con el CI en verde.
+**Ahora:** las 19 tareas del plan están hechas y desplegadas desde el 2026-12-29. El propietario ya la usa en su móvil y ha pedido cambios: T20 a T23, hechas, y T24 a T26 (cuentas de la casa), hechas. La fase 7 (cardio y sesiones de otro día) está en marcha: aprobó el plan el 2026-12-30 y las tareas van en orden, de la T27 a la T31. Siguen pendientes sus pruebas manuales; cada fallo que encuentre pasa a ser una issue. Los PR se fusionan solos con el CI en verde.
 
 | Tarea | Qué | Estado |
 |---|---|---|
@@ -38,11 +38,17 @@ Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 | T25 | Entrar o crear una cuenta desde la app | Hecha |
 | T26 | Administrar cuentas e invitar | Hecha |
 | F6 | Pruebas manuales de la fase 6 | Pendiente |
+| T27 | Apuntar y corregir una sesión de otro día | Pendiente |
+| T28 | Datos y cuentas del cardio | Pendiente |
+| T29 | Cardio en la sesión | Pendiente |
+| T30 | Apuntar cardio desde el inicio | Pendiente |
+| T31 | Progreso y metas de cardio | Pendiente |
+| F7 | Pruebas manuales de la fase 7 | Pendiente |
 
 En ese orden. T02 y T03 se pueden hacer a la vez.
 
 ## Pendiente del propietario
-- Las pruebas manuales de cada fase: issues #19 a #23 y #56.
+- Las pruebas manuales de cada fase: issues #19 a #23, #56 y #64.
 - Revisar en `requisitos.md` lo marcado como «propuesto» y las «Decisiones por defecto».
 - Guardar fuera del servidor una copia de la clave de firma de la APK. Sin ella no se podría actualizar la app sin desinstalarla.
 - Activar «HTTPS Certificates» en Tailscale (M2.1).
