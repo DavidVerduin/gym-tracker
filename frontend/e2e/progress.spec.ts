@@ -33,8 +33,8 @@ test('la repetición máxima dice que es una estimación y de dónde sale', asyn
 });
 
 test('T16-C3 · corregir una serie antigua corrige la gráfica', async ({ page }) => {
-  await past(page, ...BENCHES); await page.goto(`/progreso/${BENCH}`); await expect.poll(() => drawn(page)).toEqual([62.5, 65, 62.5]); await page.getByText('Ver como tabla').click(); await page.getByRole('link', { name: '16 may 2026' }).click(); await button(page, 'Volver a abrir').click();
-  await card(page, 'Press de banca').locator('.open').click(); const sheet = page.getByRole('dialog'); await sheet.getByRole('button', { name: 'Serie 1' }).click(); await expect(sheet.getByRole('textbox', { name: 'Peso' })).toHaveValue('65'); await sheet.getByRole('textbox', { name: 'Peso' }).fill('56'); await sheet.getByRole('textbox', { name: 'Peso' }).press('Enter'); await sheet.getByRole('button', { name: 'Cerrar' }).click(); await button(page, 'Terminar sesión').click(); await expect(page.getByText('16 de mayo')).toBeVisible();
+  await past(page, ...BENCHES); await page.goto(`/progreso/${BENCH}`); await expect.poll(() => drawn(page)).toEqual([62.5, 65, 62.5]); await page.getByText('Ver como tabla').click(); await page.getByRole('link', { name: '16 may 2026' }).click(); await page.getByRole('link', { name: 'Corregir' }).click();
+  await card(page, 'Press de banca').locator('.open').click(); const sheet = page.getByRole('dialog'); await sheet.getByRole('button', { name: 'Serie 1' }).click(); await expect(sheet.getByRole('textbox', { name: 'Peso' })).toHaveValue('65'); await sheet.getByRole('textbox', { name: 'Peso' }).fill('56'); await sheet.getByRole('textbox', { name: 'Peso' }).press('Enter'); await sheet.getByRole('button', { name: 'Cerrar' }).click(); await button(page, 'Listo').click(); await expect(page.getByText('16 de mayo')).toBeVisible();
   await page.goto(`/progreso/${BENCH}`); await expect(page.locator('line-chart')).toBeVisible(); await expect.poll(() => drawn(page)).toEqual([62.5, 56, 62.5]); await expect(page.getByRole('region', { name: 'Mejores marcas' }).locator('dd').first()).toHaveText('62,5 kg62,5 kg × 8 · 16 abr 2026');
 });
 
@@ -45,7 +45,7 @@ test('T16-C5 · la gráfica también se puede leer como tabla', async ({ page },
   await bigText(page); await fits(page); await uncut(page); await page.screenshot({ path: `test-results/shots/114-ejercicio-doble-${info.project.name}.png`, fullPage: true });
 });
 
-test('T16-C4 · con tres años de datos, la pantalla abre en menos de un segundo', async ({ page }, info) => {
+test('T16-C4 y T27-C8 · con tres años de datos, el progreso y la lista de sesiones abren en menos de un segundo', async ({ page }, info) => {
   test.slow(); await page.goto('/'); await serveShared(page);
   const made = await page.evaluate(async () => {
     const { openEngine } = await import('/shared/client/engine.js' as string), e = await openEngine({ name: 'gym', channel: new BroadcastChannel('gym') }), now = Date.now(), X = ['c-barbell-bench-press-medium-grip', 'c-barbell-squat', 'c-pullups', 'c-seated-cable-rows', 'c-standing-military-press', 'c-dumbbell-bicep-curl', 'c-barbell-deadlift', 'c-wide-grip-lat-pulldown'];
@@ -54,9 +54,9 @@ test('T16-C4 · con tres años de datos, la pantalla abre en menos de un segundo
   }); expect(made).toEqual([450, 10_800]);
   /** Lo que se tarda desde el toque hasta que está pintado. */
   const opens = (touch: string, seen: string) => page.evaluate(([a, b]) => new Promise<number>((ok) => { const t = performance.now(), look = () => (document.querySelector(b) ? requestAnimationFrame(() => setTimeout(() => ok(performance.now() - t))) : requestAnimationFrame(look)); document.querySelector<HTMLElement>(a)!.click(); look(); }), [touch, seen]);
-  await page.goto('/'); await expect(page.getByRole('link', { name: 'Progreso' })).toBeVisible(); await expect(page.getByRole('heading', { name: 'Repetir' })).toBeVisible(); const list = await opens('ui-nav a[href="/progreso"]', 'page-progress a.panel'), one = await opens(`a[href="/progreso/c-barbell-bench-press-medium-grip"]`, 'line-chart polyline'), all = await opens('.chip:last-child', 'line-chart polyline'), table = await opens('summary', 'tbody tr:nth-child(100)');
+  await page.goto('/'); await expect(page.getByRole('link', { name: 'Progreso' })).toBeVisible(); await expect(page.getByRole('heading', { name: 'Repetir' })).toBeVisible(); const list = await opens('ui-nav a[href="/progreso"]', 'page-progress a.panel'), days = await opens('a[href="/sesiones"]', 'page-sessions section:last-of-type li:last-child'); await expect(page.locator('page-sessions li')).toHaveCount(450); await page.goBack(); await expect(page.locator('page-progress a.panel').first()).toBeVisible(); const one = await opens(`a[href="/progreso/c-barbell-bench-press-medium-grip"]`, 'line-chart polyline'), all = await opens('.chip:last-child', 'line-chart polyline'), table = await opens('summary', 'tbody tr:nth-child(100)');
   // Al poco de abrirse, la aplicación deja una copia en un bloque para que la próxima vez sea rápida.
   await expect.poll(() => page.evaluate(() => new Promise((ok) => { const q = indexedDB.open('gym'); q.onsuccess = () => { const g = q.result.transaction('block').objectStore('block').get('loose'); g.onsuccess = () => { q.result.close(); ok(g.result ?? null); }; }; })), { timeout: 30_000 }).toEqual([]);
-  const start = Date.now(); await page.reload(); await expect(page.locator('line-chart polyline')).toBeVisible(); const cold = Date.now() - start; info.annotations.push({ type: 'tiempos', description: JSON.stringify({ list, one, all, table, cold }) }); console.log(info.project.name, JSON.stringify({ list, one, all, table, cold }));
-  for (const [what, ms] of Object.entries({ 'la lista': list, 'un ejercicio': one, 'cambiar de periodo': all, 'la tabla': table, 'la aplicación, desde cero': cold })) expect(ms, what).toBeLessThan(1000);
+  const start = Date.now(); await page.reload(); await expect(page.locator('line-chart polyline')).toBeVisible(); const cold = Date.now() - start; info.annotations.push({ type: 'tiempos', description: JSON.stringify({ list, days, one, all, table, cold }) }); console.log(info.project.name, JSON.stringify({ list, days, one, all, table, cold }));
+  for (const [what, ms] of Object.entries({ 'la lista': list, 'las sesiones': days, 'un ejercicio': one, 'cambiar de periodo': all, 'la tabla': table, 'la aplicación, desde cero': cold })) expect(ms, what).toBeLessThan(1000);
 });

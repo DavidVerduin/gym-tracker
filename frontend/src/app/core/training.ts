@@ -10,14 +10,21 @@ import { Exercises } from './exercises';
 import { Stopwatch } from './stopwatch';
 import { Toast } from './toast';
 
+/** Cuándo empezó una sesión que ya pasó, y cuál es si ya existe. */
+export interface Moment { id?: string; start: number }
 /** Un ejercicio con lo que hace falta para enseñarlo. */
 export interface View extends Card { x: Exercise; full: boolean; next: string; ready: boolean }
 const KEEP = 'gym.sigo', weekday = new Intl.DateTimeFormat('es-ES', { weekday: 'long' });
+/** El nombre que lleva una sesión si no se le pone otro. */
+export const nameOf = (start: number) => `Entrenamiento del ${weekday.format(start)}`;
 /** El propio que aún no ha llegado a este dispositivo. */
 const unknown = (id: string): Exercise => ({ id, name: 'Ejercicio', muscles: [], secondary: [], gear: '', measure: 'weight', photo: null, own: true, common: 0, archived: false });
 
 /** «5 ejercicios: Press de banca, Remo, Curl…» */
-export const listed = (l: View[]) => { const n = l.length; return n ? `${n === 1 ? '1 ejercicio' : `${n} ejercicios`}: ${l.slice(0, 3).map((c) => c.x.name).join(', ')}${n > 3 ? '…' : ''}` : 'Sin ejercicios'; };
+export const listed = (names: string[], none = 'Sin ejercicios') => { const n = names.length; return n ? `${n === 1 ? '1 ejercicio' : `${n} ejercicios`}: ${names.slice(0, 3).join(', ')}${n > 3 ? '…' : ''}` : none; };
+/** La siguiente serie por hacer, y cómo se dice que se ha apuntado. */
+export const nextRow = (c?: View | null) => c?.rows.find((r) => !r.id) ?? null;
+export const sayNext = (c?: View | null) => { const r = nextRow(c); return c && r ? `${c.x.name}, serie ${c.rows.indexOf(r) + 1}: ${loadText(r, c.x.measure)}` : ''; };
 
 /** La sesión en marcha y lo que se puede hacer con ella. Cada cambio se guarda al momento y se puede deshacer. */
 @Injectable({ providedIn: 'root' })
@@ -58,10 +65,7 @@ export class Training {
     } catch (e: any) { this.toast.show(e?.message || 'No se ha podido guardar', true); return null; }
   }
   /** Un toque: la siguiente serie, con lo previsto. */
-  one(id: string) {
-    const next = (c: View) => c.rows.find((x) => !x.id);
-    return this.mark(id, (c) => { const r = next(c); return r ? [r] : []; }, () => { const c = this.card(id), r = c && next(c); return r ? `${c.x.name}, serie ${c.rows.indexOf(r) + 1}: ${loadText(r, c.x.measure)}` : ''; });
-  }
+  one(id: string) { return this.mark(id, (c) => c.rows.filter((r) => r === nextRow(c)), () => sayNext(this.card(id))); }
   /** Da por hechas unas series. El ejercicio que se empieza pasa detrás del último terminado, y la lista va a él o, si ya está completo, al siguiente. */
   async mark(id: string, pick: (c: View) => Row[], text?: () => string) {
     let some = false, first = false, went = false;
@@ -70,11 +74,13 @@ export class Training {
   }
   move(from: number, by: number) { return this.act(() => move(this.cards(), from, from + by)); }
   /** Empieza una sesión, vacía o con unos ejercicios. `template`: la preparada de la que sale. */
-  start(name = () => `Entrenamiento del ${weekday.format(Date.now())}`, todo: () => Todo[] = () => [], template?: string) {
+  start(name = () => nameOf(Date.now()), todo: () => Todo[] = () => [], template?: string) {
     this.now.set(Date.now()); return this.act(() => (this.active() ? [] : begin({ id: randomId(), name: name(), start: Date.now(), template }, todo())));
   }
   /** Los ejercicios de otra sesión, con lo que se hizo la última vez en cada uno. */
-  repeat(s: Session) { return this.start(() => s.name, () => this.cardsOf(s.id).map(({ item: { exercise, plan, rest }, x }) => ({ exercise, rest, plan: planFor(this.past(exercise)[0], x.measure, plan) }))); }
+  repeat(s: Session) { return this.start(() => s.name, () => this.again(s)); }
+  /** Los ejercicios de una sesión para hacerlos otra vez. `of`: si es para apuntar otro día, en qué momento. */
+  again(s: Session, of?: Moment): Todo[] { return this.cardsOf(s.id).map(({ item: { exercise, plan, rest }, x }) => ({ exercise, rest, plan: planFor(this.past(exercise, of)[0], x.measure, plan) })); }
   add(x: Exercise) { return this.act(() => { const a = this.active(), l = this.cards(), p = this.past(x.id)[0]; return a ? add(a.id, [{ exercise: x.id, plan: planFor(p, x.measure), rest: p?.item.rest }], (l.at(-1)?.item.order ?? -1) + 1) : []; }, `${x.name}, añadido`); }
   drop(id: string) { const name = this.card(id)?.x.name; return this.act(() => { const c = this.card(id); return c ? drop([c]) : []; }, `${name}, quitado`); }
   /** Termina la sesión y devuelve cuál era. Si no se apuntó nada, no se guarda. */
@@ -87,9 +93,9 @@ export class Training {
   reopen(id: string) { if (this.active()) { this.toast.show('Ya hay otra sesión en marcha', true); return null; } this.keep(); return this.act(() => [{ do: 'edit', id, changes: { end: null } }]); }
   keep() { this.now.set(Date.now()); this.kept.set(Date.now()); localStorage.setItem(KEEP, String(Date.now())); }
   /** Lo que se hizo en una sesión, en una línea. */
-  about(id: string) { return listed(this.cardsOf(id).filter((c) => c.done)); }
+  about(id: string) { return listed(this.cardsOf(id).filter((c) => c.done).map((c) => c.x.name)); }
   card(id: string) { return this.cards().find((c) => c.item.id === id) ?? null; }
   /** Las series hechas de cada ejercicio de sesión. */ readonly by = computed(() => setsOf(this.sets())); /** Los ejercicios hechos alguna vez, del más reciente al más antiguo. */ readonly done = computed(() => doneOf(this.sessions(), this.items(), this.by()));
-  /** Lo hecho de un ejercicio antes de la sesión en marcha, de lo más nuevo a lo más antiguo. */
-  past(exercise: string) { return pastOf(exercise, this.sessions(), this.items(), this.by(), this.active()?.id); }
+  /** Lo hecho de un ejercicio antes de la sesión en marcha o de otro momento, de lo más nuevo a lo más antiguo. */
+  past(exercise: string, of?: Moment) { return pastOf(exercise, this.sessions(), this.items(), this.by(), of ? of.id : this.active()?.id, of?.start); }
 }

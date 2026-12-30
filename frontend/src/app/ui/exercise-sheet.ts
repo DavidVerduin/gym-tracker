@@ -33,11 +33,11 @@ const day = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' })
     ol{list-style:none;padding:4px 0;display:grid;gap:14px} li{display:grid;grid-template-columns:4rem minmax(0,1fr);gap:4px 10px;font-size:.9375rem} li span{color:var(--muted)} li.muted{display:block} li b{overflow-wrap:anywhere} li i{grid-column:2;height:8px;border-radius:9px;background:var(--line)} li:first-child i{background:var(--accent)}`,
 })
 export class ExerciseSheet {
-  private readonly t = inject(Training); readonly c = input.required<View>(); readonly closed = output(); /** De qué lista es: si no se dice, de la sesión en marcha. */ readonly from = input<Pick<Source, 'card' | 'drop'>>(this.t); readonly planning = input(false); readonly history = signal(false); private readonly x = viewChild.required<ElementRef<HTMLButtonElement>>('x');
+  private readonly t = inject(Training); readonly c = input.required<View>(); readonly closed = output(); /** De qué lista es: si no se dice, de la sesión en marcha. */ readonly from = input<Pick<Source, 'card' | 'drop' | 'past' | 'mark'>>(this.t); readonly planning = input(false); readonly history = signal(false); private readonly x = viewChild.required<ElementRef<HTMLButtonElement>>('x');
   /** Qué series se cambian: la que diga el número, o todas con -1. Si la elegida desaparece, todas. */
   readonly pick = linkedSignal<number, number>({ source: () => this.c().rows.length, computation: (n, old) => (old && old.value < n ? old.value : -1) });
   readonly rows = computed(() => (this.pick() < 0 ? this.c().rows : [this.c().rows[this.pick()]]));
-  readonly past = computed(() => this.t.past(this.c().item.exercise)); readonly extra = signal(false); readonly weighs = computed(() => this.c().x.measure === 'weight' || this.extra() || this.c().rows.some((r) => r.weight !== null));
+  readonly past = computed(() => this.from().past(this.c().item.exercise)); readonly extra = signal(false); readonly weighs = computed(() => this.c().x.measure === 'weight' || this.extra() || this.c().rows.some((r) => r.weight !== null));
   readonly done = computed(() => this.rows().every((r) => r.id)); readonly ready = computed(() => this.rows().every((r) => r.id || (this.c().x.measure === 'time' ? r.secs !== null : r.reps !== null && (this.c().x.measure !== 'weight' || r.weight !== null))));
   readonly label = computed(() => { const i = this.pick(), all = i < 0; return this.done() ? (all ? 'Todas hechas' : `Serie ${i + 1} hecha`) : !this.ready() ? (this.c().x.measure === 'weight' ? 'Pon el peso y las repeticiones' : 'Pon cuánto has hecho') : all ? 'Marcar todas hechas' : `Marcar serie ${i + 1} hecha`; });
   constructor() { afterNextRender(() => this.x().nativeElement.focus({ preventScroll: true })); }
@@ -56,7 +56,7 @@ export class ExerciseSheet {
   put(f: Field, v: number | null) { void this.act((c, rows) => change(c, rows, f, () => v)); }
   rest(k: number) { void this.act((c) => [{ do: 'edit', id: c.item.id, changes: { rest: Math.min(3600, Math.max(0, (c.item.rest ?? 60) + k * stepOf('rest', ''))) } }]); }
   setRest(rest: number | null) { void this.act((c) => [{ do: 'edit', id: c.item.id, changes: { rest } }]); }
-  mark() { if (this.done()) void this.act((c, rows) => unlog(c, rows), this.pick() < 0 ? 'Series desmarcadas' : 'Serie desmarcada'); else { const i = this.pick(); void this.t.mark(this.c().item.id, (c) => (i < 0 ? c.rows : c.rows.slice(i, i + 1))); } }
+  mark() { if (this.done()) void this.act((c, rows) => unlog(c, rows), this.pick() < 0 ? 'Series desmarcadas' : 'Serie desmarcada'); else { const i = this.pick(); void this.from().mark?.(this.c().item.id, (c) => (i < 0 ? c.rows : c.rows.slice(i, i + 1))); } }
   drop() { this.closed.emit(); void this.from().drop(this.c().item.id); }
   async add() { if (await this.act((c) => addRow(c))) this.pick.set(this.from().card(this.c().item.id)!.rows.length - 1); }
   async remove() { await this.act((c, [r]) => removeRow(c, r), 'Serie quitada'); this.pick.set(-1); }

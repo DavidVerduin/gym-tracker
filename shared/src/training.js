@@ -66,9 +66,9 @@ export function removeRow(c, row) {
 }
 
 /** Lo hecho de un ejercicio en cada sesión, de la más nueva a la más antigua. `plan` son todas sus series, también las que quedaron sin hacer. @typedef {{ session: Session, item: Item, rows: Row[], plan: string }} Past */
-/** @param {string} exercise @param {Session[]} sessions @param {Item[]} items @param {Map<string, Done[]>} by @param {string} [skip] sesión que no cuenta @returns {Past[]} */
-export function pastOf(exercise, sessions, items, by, skip) {
-  const names = new Map(sessions.map((s) => [s.id, s])), out = [];
+/** @param {string} exercise @param {Session[]} sessions @param {Item[]} items @param {Map<string, Done[]>} by @param {string} [skip] sesión que no cuenta @param {number} [before] solo las que empezaron antes @returns {Past[]} */
+export function pastOf(exercise, sessions, items, by, skip, before = Infinity) {
+  const names = new Map(sessions.filter((s) => s.start < before).map((s) => [s.id, s])), out = [];
   for (const item of items) { const session = names.get(item.session), sets = by.get(item.id); if (item.exercise === exercise && session && sets && session.id !== skip) { const rows = rowsOf(item, sets); out.push({ session, item, rows: rows.filter((r) => r.id), plan: encodePlan(rows) }); } }
   return out.sort((a, b) => b.session.start - a.session.start || byOrder(a.item, b.item));
 }
@@ -85,8 +85,8 @@ export const endOf = (s, sets, now) => (isForgotten(s, sets, now) ? lastOf(s, se
 /** Lo que se va a hacer de un ejercicio: lo de la última vez o, si no hay, lo dado o tres series por rellenar. @param {Past | undefined} past @param {import('./exercises.js').Measure} measure @param {string} [plan] */
 export const planFor = (past, measure, plan) => past?.plan ?? plan ?? Array(3).fill(measure === 'time' ? '::30' : ':10:').join(';');
 /** @typedef {{ exercise: string, plan: string, rest?: number | null }} Todo */
-/** Empieza una sesión. @param {{ id: string, name: string, start: number, template?: string | null }} s @param {Todo[]} todo @returns {Change[]} */
-export const begin = ({ id, name, start, template }, todo) => [{ do: 'create', entity: 'session', id, fields: { name, start, ...(template ? { template } : {}) } }, ...add(id, todo, 0)];
+/** Empieza una sesión o, con `end`, guarda una que ya pasó. @param {{ id: string, name: string, start: number, end?: number, template?: string | null }} s @param {Todo[]} todo @returns {Change[]} */
+export const begin = ({ id, name, start, end, template }, todo) => [{ do: 'create', entity: 'session', id, fields: { name, start, ...(end === undefined ? {} : { end }), ...(template ? { template } : {}) } }, ...add(id, todo, 0)];
 /** @param {string} session @param {Todo[]} todo @param {number} order a partir de qué puesto @returns {Change[]} */
 export const add = (session, todo, order) => todo.map(({ exercise, plan, rest }, i) => ({ do: 'create', entity: 'item', fields: { session, exercise, order: order + i, plan, ...(rest == null ? {} : { rest }) } }));
 /** Quita un ejercicio con sus series, o una sesión entera. @param {Card[]} cards @param {string} [session] @returns {Change[]} */

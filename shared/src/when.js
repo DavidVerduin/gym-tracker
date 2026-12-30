@@ -8,3 +8,6 @@ export function ago(from, now) {
   const n = Math.max(0, daysBetween(from, now)), w = Math.floor(n / 7);
   return n === 0 ? 'Hoy' : n === 1 ? 'Ayer' : n < 14 ? `Hace ${n} días` : n < 60 ? `Hace ${w} semanas` : `Hace ${Math.floor(n / 30)} meses`;
 }
+const day = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }), hour = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' });
+/** «Martes, 16 de junio, de 19:00 a 20:00», o «a las 19:00» si no se sabe cuánto duró. @param {number} start @param {number} end */
+export function spoken(start, end) { const d = day.format(start); return `${d[0].toUpperCase()}${d.slice(1)}, ${end > start ? `de ${hour.format(start)} a ${hour.format(end)}` : `a las ${hour.format(start)}`}`; }
