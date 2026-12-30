@@ -8,6 +8,10 @@ export function newAccount() {
   const user = `prueba-${process.pid}-${++n}`, out = execFileSync('node', ['--disable-warning=ExperimentalWarning', '../backend/src/account.js', 'crear', user], { env: { ...process.env, DATA_DIR: '/tmp/gym-e2e' }, encoding: 'utf8' });
   return { user, password: /Contraseña: (.+)/.exec(out)![1] };
 }
+/** Una cuenta que administra las demás. */
+export function newAdmin() { const a = newAccount(); execFileSync('node', ['--disable-warning=ExperimentalWarning', '../backend/src/account.js', 'admin', a.user], { env: { ...process.env, DATA_DIR: '/tmp/gym-e2e' } }); return a; }
+/** Como si hiciera más de 15 minutos que esa cuenta puso su contraseña. */
+export function stale(user: string) { execFileSync('node', ['--disable-warning=ExperimentalWarning', '--input-type=module', '-e', `import { openDb } from '../backend/src/db.js'; const db = openDb('/tmp/gym-e2e/gym.db'); db.run('UPDATE keys SET confirmed_at=confirmed_at-901000 WHERE user_id=(SELECT id FROM users WHERE username=?)', process.argv[1]); db.close();`, '--', user]); }
 /** Una invitación de quien administra, o un enlace de contraseña nueva si se dice de quién. Devuelve el código, de cuatro en cuatro. */
 export function newInvite(user = '', ttl = 86_400_000) {
   const code = `import { openDb } from '../backend/src/db.js'; import { createInvite } from '../backend/src/accounts.js'; import { showCode } from '../shared/src/account.js';

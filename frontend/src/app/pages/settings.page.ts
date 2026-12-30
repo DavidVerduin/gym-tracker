@@ -23,6 +23,7 @@ import { NewVersion } from '../ui/new-version';
     <label class="panel row switch"><ui-icon name="sun"/><span><b>Pantalla encendida</b><small>No se apaga mientras haya una sesión en marcha</small></span><input type="checkbox" role="switch" [checked]="awake.wanted()" (change)="stay($any($event.target).checked)"></label>
     <button type="button" class="panel row" (click)="watch.open()"><ui-icon name="dumbbell"/><span><b>Músculos que vigilar</b><small>{{ week.watch().length ? week.watch().length + ' de 17. Avisa si alguno se queda sin trabajar en la semana' : 'Ninguno: no hay avisos al preparar una sesión' }}</small></span><ui-icon name="go"/></button><muscle-watch #watch/>
     <a class="panel row" routerLink="/cuenta"><ui-icon name="user"/><span><b>Cuenta</b><small>{{ a.user() ? a.user()!.username : 'Entra para sincronizar con tus otros dispositivos' }}</small></span><ui-icon name="go"/></a>
+    @if (a.user()?.admin) { <a class="panel row" routerLink="/cuentas"><ui-icon name="users"/><span><b>Cuentas de la casa</b><small>Invitar a alguien y gestionar quién entra</small></span><ui-icon name="go"/></a> }
     @if (r.prompt()) { <button type="button" class="panel row" (click)="r.install()"><ui-icon name="download"/><span><b>Instalar en este equipo</b><small>Se abre como una aplicación más, también sin conexión</small></span><ui-icon name="go"/></button> }
     @if (a.native) { @if (r.current()) { <p class="muted">Versión {{ r.current() }}</p> } } @else { <a class="panel row" [href]="apk"><ui-icon name="device"/><span><b>Aplicación para Android</b><small>Descarga la última versión. Es la que tiene el cronómetro en la notificación y la música</small></span><ui-icon name="go"/></a> }</main><ui-nav/>`,
   styles: `button.panel{width:100%;border:0;text-align:left} fieldset{border:0;margin:0} .themes label{position:relative;display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 14px;border:2px solid;border-radius:16px;cursor:pointer} .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(9.5rem,100%),1fr));gap:10px} .themes label:first-child{grid-column:1/-1} .themes b{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -33,6 +34,7 @@ export class SettingsPage {
   readonly week = inject(Week);
   readonly look = inject(Look); readonly r = inject(Release); readonly apk = APK_URL; readonly awake = inject(Awake); readonly a = inject(Account); private readonly toast = inject(Toast);
   readonly themes = [{ id: AUTO, name: 'Automático', look: themeOf(AUTO, matchMedia('(prefers-color-scheme: dark)').matches) }, ...THEMES.map((t) => ({ id: t.id, name: t.name, look: t }))];
+  constructor() { this.a.refresh().catch(() => {}); }
   stay(on: boolean) { void this.toast.try(() => this.awake.set(on)); }
   set(id: string) { void this.toast.try(() => this.look.set(id)); }
 }

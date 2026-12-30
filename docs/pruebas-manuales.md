@@ -238,7 +238,7 @@ Comprueba el recorrido completo en el tiempo.
 
 La cámara, la red y otra persona solo se prueban de verdad.
 
-1. En Ajustes → Cuenta → Cuentas de la casa, crea una invitación.
+1. En Ajustes → Cuentas de la casa, crea una invitación.
 2. La otra persona escanea el QR con la cámara de su móvil y sigue los pasos.
 
 - **Bien si:** Crea su cuenta sin que le expliques nada y ve la app vacía, sin tus datos.
