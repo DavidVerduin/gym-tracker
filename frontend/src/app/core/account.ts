@@ -67,6 +67,8 @@ export class Account {
   invite(server: string, code: string) { return this.call<{ kind: 'account' | 'password'; username: string | null }>('POST', '/auth/invite', { code }, this.to(server)); }
   /** Quien administra ha podido cambiar el nombre o los permisos de esta cuenta. */
   async refresh() { const a = this.access(); if (!a) return; const { user } = await this.call<{ user: User | null }>('GET', '/auth/session'); if (user?.id === a.user.id && JSON.stringify(user) !== JSON.stringify(a.user)) this.keep({ ...a, user }); }
+  /** Vuelve a comprobar la contraseña de quien ya está dentro: administrar las cuentas lo pide. */
+  confirm(password: string) { return this.call('POST', '/auth/confirm', { password }); }
   logout(a?: Access) { return this.call('POST', '/auth/logout', {}, a); }
   async devices() { return (await this.call<{ devices: Device[] }>('GET', '/auth/devices')).devices; }
   retire(id: string) { return this.call('DELETE', `/auth/devices/${id}`); }

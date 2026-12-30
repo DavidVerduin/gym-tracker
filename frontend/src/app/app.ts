@@ -9,6 +9,7 @@ import { Toast } from './core/toast';
 import { AccountPage } from './pages/account.page';
 import { DonePage } from './pages/done.page';
 import { ExercisePage } from './pages/exercise.page';
+import { PeoplePage } from './pages/people.page';
 import { InvitePage } from './pages/invite.page';
 import { ExercisesPage } from './pages/exercises.page';
 import { PlanPage } from './pages/plan.page';
@@ -31,6 +32,7 @@ export const routes: Routes = [
   { path: 'analisis', component: QualityPage, title: 'Análisis · Ogagym' },
   { path: 'ajustes', component: SettingsPage, title: 'Ajustes · Ogagym' },
   { path: 'cuenta', component: AccountPage, title: 'Cuenta · Ogagym' },
+  { path: 'cuentas', component: PeoplePage, title: 'Cuentas de la casa · Ogagym' },
   { path: 'invitacion', component: InvitePage, title: 'Invitación · Ogagym' },
   { path: 'ejercicios', component: ExercisesPage, title: 'Ejercicios · Ogagym' },
   { path: '**', redirectTo: '' },

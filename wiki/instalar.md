@@ -17,6 +17,13 @@ Lo que ya hubieras apuntado sin cuenta se sube a ella. Si olvidas la contraseña
 
 Sin cuenta funciona igual, pero lo apuntado se queda solo en ese móvil.
 
+## Invitar a alguien
+Solo quien administra: Ajustes → Cuentas de la casa → «Crear invitación». Sale un QR y un enlace para copiar o compartir.
+
+Comprueba la dirección que llevan: tiene que valer desde el móvil de la otra persona, que estará en la red de casa o en Tailscale. Si no sirve la que sale, cámbiala ahí mismo; se queda guardada para la próxima.
+
+En la misma pantalla están las invitaciones sin usar, que se pueden anular, y las cuentas: cambiar el nombre, dar o quitar la administración, bloquear, borrar o dar un enlace para otra contraseña.
+
 ## Actualizar
 La aplicación avisa cuando hay una versión nueva, nunca con una sesión en marcha. Se descarga, se abre y se instala encima: conserva los datos, la cuenta y los permisos. Una versión antigua sigue funcionando. Si algún día deja de entenderse con el servidor, lo dice y guarda lo pendiente hasta que actualices.
 
