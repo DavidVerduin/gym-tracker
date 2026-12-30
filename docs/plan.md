@@ -127,6 +127,19 @@ Sacar partido a lo apuntado: evolución, metas y análisis.
 | T18 | Análisis de calidad | T14, T15, T16 | [#18](https://github.com/DavidVerduin/gym-tracker/issues/18) |
 | M5.1–M5.3 | Pruebas manuales de la fase | Todas las anteriores | [#23](https://github.com/DavidVerduin/gym-tracker/issues/23) |
 
+### Fase 6 · Cuentas de la casa
+
+Que cada persona de la casa tenga su cuenta, y que una administradora las gestione desde la app. Añadida por el propietario el 2026-12-30.
+
+**Cumplida cuando:** Alguien de tu casa crea su cuenta con tu invitación y entrena con ella, sin que toques el servidor.
+
+| Tarea | Qué | Depende de | Issue |
+|---|---|---|---|
+| T24 | Cuentas en el servidor: administrador, invitaciones y registro | T05 | [#57](https://github.com/DavidVerduin/gym-tracker/issues/57) |
+| T25 | Entrar o crear una cuenta desde la app | T24 | [#58](https://github.com/DavidVerduin/gym-tracker/issues/58) |
+| T26 | Administrar cuentas e invitar | T24, T25 | [#59](https://github.com/DavidVerduin/gym-tracker/issues/59) |
+| M6.1–M6.2 | Pruebas manuales de la fase | Todas las anteriores | [#56](https://github.com/DavidVerduin/gym-tracker/issues/56) |
+
 La fase 1 va primero porque es la que puede cambiar el resto. T02 y T03 se pueden hacer a la vez.
 
 ## Cómo se comprueba cada cambio

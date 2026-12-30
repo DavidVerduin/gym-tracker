@@ -7,7 +7,9 @@
 - **Música:** maneja la sesión de sonido que Android tenga abierta, sea de la aplicación que sea, sin la API de Spotify. Android exige para eso el acceso a las notificaciones: el servicio está vacío y pide que no se le entregue ninguna. Android solo dice por dónde iba la canción en su último aviso; la línea que avanza la calcula la propia interfaz.
 - **Servidor:** Node, Express y SQLite en un contenedor sin privilegios.
 - **Datos:** cada cambio se guarda primero en el dispositivo, se puede deshacer y se fusiona con los de los demás.
-- **Cuenta:** no hay registro. La primera se crea sola al arrancar y las contraseñas nuevas se ponen con una orden en el servidor. La web entra con una cookie; la aplicación de Android, con una llave propia de cada móvil que se puede retirar.
+- **Cuentas:** la primera se crea sola al arrancar y administra las demás. Para registrarse hace falta una invitación, que caduca y vale una sola vez; del código solo se guarda la huella. Siempre queda alguien que administre, y para hacerlo hay que haber puesto la contraseña en los últimos 15 minutos.
+- **Contraseñas:** se guardan con scrypt, y las antiguas se refuerzan al entrar. Hay límite de intentos en todas las entradas. Quien la olvida pone otra con un enlace de un solo uso.
+- **Accesos:** la web entra con una cookie; la aplicación de Android, con una llave propia de cada móvil que se puede retirar.
 - **Sincronización:** el dispositivo envía lo pendiente y no lo borra de su cola hasta que el servidor lo confirma. Repetir un envío no duplica nada, y cada envío dice de qué cuenta es.
 - **Copias:** un contenedor aparte, sin red, guarda la base cada día donde la aplicación no llega. El CI borra los datos y los restaura desde una copia en cada cambio.
 - **Ejercicios:** 741, con los datos de [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (dominio público) y nombres propios en español. Van dentro del programa.

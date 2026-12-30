@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
 import { OLDEST, PROTOCOL } from '../../shared/src/version.js';
+import { createAdmin } from './admin.js';
 import { createAuth } from './auth.js';
 import { fail } from './lib/util.js';
 import { createPhotos } from './photos.js';
@@ -37,6 +38,7 @@ export function createApp({ db, config, log = console, now, oldest }) {
   // Sin cuenta a propósito: quien tiene que actualizar puede no poder entrar. No dice nada que no esté en GitHub.
   app.get('/api/version', (_req, res) => res.json({ protocol: PROTOCOL, oldest: oldest ?? OLDEST, apk: config.apk || null }));
   app.use('/api/auth', auth.router);
+  app.use('/api/admin', auth.requireUser, createAdmin({ db, now, log }));
   app.use('/api', auth.requireUser, createSync({ db, now, oldest }), createPhotos({ db, config, now }));
   app.use('/api', () => fail(404, 'No existe'));
 

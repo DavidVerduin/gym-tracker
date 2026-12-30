@@ -56,6 +56,6 @@ scripts/restaurar.sh ultima; ready
 [ "$(login)" = 200 ] || fallo "tras restaurar no se puede entrar"
 now=$(sync ''); [[ $now == *'"id":"sesion-1"'* ]] || fallo "falta lo que había en la copia"
 [[ $now != *'"id":"sesion-2"'* ]] || fallo "la prueba no ha restaurado nada"
-[[ $(scripts/cuenta.sh oga) == *'Contraseña cambiada'* ]] && [ "$(login)" = 401 ] || fallo "no se puede cambiar la contraseña desde el servidor"
+[[ $(scripts/cuenta.sh clave oga) == *'Contraseña cambiada'* ]] && [ "$(login)" = 401 ] || fallo "no se puede cambiar la contraseña desde el servidor"
 rm -f "$jar"
 echo "imagen correcta"

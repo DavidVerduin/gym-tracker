@@ -2,7 +2,7 @@
 
 Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 
-**Ahora:** las 19 tareas del plan están hechas y desplegadas desde el 2026-12-29. El propietario ya la usa en su móvil y ha pedido cambios: T20 a T23, hechas. Siguen pendientes sus pruebas manuales; cada fallo que encuentre pasa a ser una issue. Los PR se fusionan solos con el CI en verde.
+**Ahora:** las 19 tareas del plan están hechas y desplegadas desde el 2026-12-29. El propietario ya la usa en su móvil y ha pedido cambios: T20 a T23, hechas, y la fase 6 (cuentas de la casa), en marcha. Siguen pendientes sus pruebas manuales; cada fallo que encuentre pasa a ser una issue. Los PR se fusionan solos con el CI en verde.
 
 | Tarea | Qué | Estado |
 |---|---|---|
@@ -34,11 +34,15 @@ Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 | T17 | Metas | Hecha |
 | T18 | Análisis de calidad | Hecha |
 | F5 | Pruebas manuales de la fase 5 | Pendiente |
+| T24 | Cuentas en el servidor: administrador, invitaciones y registro | Hecha |
+| T25 | Entrar o crear una cuenta desde la app | Pendiente |
+| T26 | Administrar cuentas e invitar | Pendiente |
+| F6 | Pruebas manuales de la fase 6 | Pendiente |
 
 En ese orden. T02 y T03 se pueden hacer a la vez.
 
 ## Pendiente del propietario
-- Las pruebas manuales de cada fase: issues #19 a #23.
+- Las pruebas manuales de cada fase: issues #19 a #23 y #56.
 - Revisar en `requisitos.md` lo marcado como «propuesto» y las «Decisiones por defecto».
 - Guardar fuera del servidor una copia de la clave de firma de la APK. Sin ella no se podría actualizar la app sin desinstalarla.
 - Activar «HTTPS Certificates» en Tailscale (M2.1).

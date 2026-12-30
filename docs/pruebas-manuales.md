@@ -231,3 +231,25 @@ Comprueba el recorrido completo en el tiempo.
 
 - **Bien si:** El avance ha sido correcto y el aviso ha salido al terminar la sesión.
 - **Si falla:** Se corrige en la T17.
+
+## Fase 6 · Cuentas de la casa · [#56](https://github.com/DavidVerduin/gym-tracker/issues/56)
+
+### M6.1 · Invitar a alguien de casa
+
+La cámara, la red y otra persona solo se prueban de verdad.
+
+1. En Ajustes → Cuenta → Cuentas de la casa, crea una invitación.
+2. La otra persona escanea el QR con la cámara de su móvil y sigue los pasos.
+
+- **Bien si:** Crea su cuenta sin que le expliques nada y ve la app vacía, sin tus datos.
+- **Si falla:** Apunta en qué paso se ha parado: se corrige en la T25 o la T26.
+
+### M6.2 · Olvidar la contraseña
+
+Comprueba el recorrido entre dos personas.
+
+1. Desde tu cuenta, crea un enlace de contraseña nueva para la otra persona y envíaselo.
+2. La otra persona lo abre y pone una contraseña.
+
+- **Bien si:** Entra con la nueva, la antigua ya no vale y no ha perdido nada.
+- **Si falla:** Se corrige en la T24 o la T25.

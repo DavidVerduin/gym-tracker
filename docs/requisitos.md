@@ -57,6 +57,17 @@ Cada requisito dice de dónde sale: **pedido** por el propietario, **aceptado** 
 | R35 | Temas de colores | Pedido | T07 |
 | R36 | De fondo, la mancha azul sobre negro de la pantalla de bloqueo de Android | Pedido | T19 |
 
+## Cuentas
+| Id | Requisito | Origen | Tarea |
+|---|---|---|---|
+| R44 | Una cuenta administradora con toda la gestión de cuentas en la app | Pedido | T24, T26 |
+| R45 | Una sección para invitar que da el enlace y el QR | Pedido | T24, T26 |
+| R46 | Autenticación robusta con usuario y contraseña | Pedido | T24 |
+| R47 | Al entrar en la cuenta, la opción de registrarse además de la de iniciar sesión | Pedido | T25 |
+| R48 | Se puede usar todo en local, sin cuenta. Una cuenta por dispositivo | Pedido | T25 |
+| R49 | La dirección del servidor la escribe cada persona, también al registrarse | Pedido | T25 |
+| R50 | Abrir el enlace de la invitación rellena la dirección y el código | Propuesto | T25 |
+
 ## Decisiones por defecto
 Se han tomado para poder avanzar. Cualquiera se puede cambiar antes de empezar su tarea.
 
@@ -79,6 +90,11 @@ Se han tomado para poder avanzar. Cualquiera se puede cambiar antes de empezar s
 | El aviso vigila once músculos principales; se cambian en Ajustes | T15 |
 | El descanso es uno por ejercicio, no por serie | T09 |
 | El histórico se conserva entero | T04 |
+| Registrarse exige una invitación: un registro abierto dejaría crear cuentas a cualquiera que llegue al servidor. Vale 7 días si no se dice otra cosa, y una sola vez | T24 |
+| La cuenta que ya había pasa a ser la administradora. Puede haber más de una, y siempre queda al menos una | T24 |
+| Administrar pide la contraseña si hace más de 15 minutos que se puso, por si alguien coge un dispositivo abierto | T24 |
+| Las contraseñas piden 10 caracteres y que no sean fáciles de adivinar, sin obligar a mezclar símbolos. Las que ya había siguen valiendo | T24 |
+| Quien administra ve quién hay y cuándo entró, nunca lo que entrena. Si alguien olvida su contraseña, le da un enlace para que ponga otra | T24, T26 |
 | Una sesión sin actividad durante cuatro horas se considera olvidada | T10 |
 | La repetición máxima se estima con la fórmula de Epley, peso × (1 + repeticiones ÷ 30), y solo con series de 12 repeticiones o menos | T16 |
 | Un dato antiguo se corrige volviendo a abrir su sesión, desde la tabla de progreso | T16 |

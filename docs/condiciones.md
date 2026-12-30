@@ -1,6 +1,6 @@
 # Condiciones de cumplimiento
 
-Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **122 condiciones con prueba automática y 22 pruebas manuales**. Las manuales son solo las que ningún test puede sustituir; sus pasos están en `pruebas-manuales.md`.
+Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **143 condiciones con prueba automática y 24 pruebas manuales**. Las manuales son solo las que ningún test puede sustituir; sus pasos están en `pruebas-manuales.md`.
 
 - **Una tarea está terminada** cuando todas sus condiciones tienen un test en verde. Cada test lleva en el nombre el identificador de la condición, por ejemplo `T08-C3`, y el CI falla si falta alguno.
 - **Una fase está cumplida** cuando sus tareas están fusionadas y sus pruebas manuales, hechas. El propietario ha pedido dejar las manuales para el final: las fases avanzan sin esperar por ellas, pero ninguna se da por cumplida hasta que se hagan.
@@ -316,3 +316,50 @@ Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **122 con
 | M5.1 | Los números cuadran | Coinciden. |
 | M5.2 | El análisis sirve de algo | Ninguna equivocada y al menos la mitad útiles. |
 | M5.3 | Una meta de verdad | El avance ha sido correcto y el aviso ha salido al terminar la sesión. |
+
+## Fase 6 · Cuentas de la casa
+
+**Cumplida cuando:** alguien de tu casa crea su cuenta con tu invitación y entrena con ella, sin que toques el servidor.
+
+### T24 · Cuentas en el servidor: administrador, invitaciones y registro · [#57](https://github.com/DavidVerduin/gym-tracker/issues/57)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T24-C1 | Registrarse exige una invitación. Cada una caduca y vale una sola vez, también si se usa dos veces a la vez; si el registro falla, la invitación sigue valiendo | Servidor: registros a la vez, caducados y con datos malos |
+| T24-C2 | Al actualizar, la primera cuenta pasa a ser administradora sin perder nada ni tener que volver a entrar. En un servidor nuevo, también lo es | Servidor: parte de una base de la versión anterior |
+| T24-C3 | Solo una cuenta administradora gestiona las demás, y tiene que haber puesto su contraseña en los últimos 15 minutos | Servidor: cada petición con una cuenta normal, sin cuenta y sin confirmar |
+| T24-C4 | Nunca queda el servidor sin nadie que lo administre | Servidor: intenta bloquear, borrar y quitar a la última, también a la vez |
+| T24-C5 | Bloquear una cuenta corta el acceso de todos sus dispositivos al momento, y desbloquearla no pierde nada. Borrarla elimina todo lo suyo y nada de las demás | Servidor: dos cuentas con datos, y cambios sin subir en el dispositivo |
+| T24-C6 | Una contraseña nueva tiene 10 caracteres o más y no es fácil de adivinar. Las guardadas con el cifrado anterior siguen valiendo y se refuerzan al entrar | Reglas: contraseñas buenas y malas. Servidor: una cuenta antigua |
+| T24-C7 | Una contraseña olvidada se cambia con un enlace de un solo uso que cierra los demás dispositivos. Quien administra nunca la ve | Servidor: recorrido entero y qué contesta cada petición |
+| T24-C8 | Probar códigos o contraseñas en serie tiene límite en todas las entradas | Servidor: intentos seguidos en cada una |
+| T24-C9 | La orden del servidor pide decir qué se quiere hacer, y crear una cuenta que ya existe no le cambia la contraseña | Servidor: cada orden, también mal escrita |
+
+### T25 · Entrar o crear una cuenta desde la app · [#58](https://github.com/DavidVerduin/gym-tracker/issues/58)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T25-C1 | Se puede elegir entre entrar y crear una cuenta. Al crearla ya se está dentro, y lo apuntado sin cuenta se sube a ella | Navegador: apunta sin cuenta, se registra y lo busca en otro dispositivo |
+| T25-C2 | Sin cuenta todo sigue igual: se entrena entero y nada pide registrarse | Navegador: una sesión completa sin cuenta y sin una sola petición de entrar |
+| T25-C3 | El enlace de la invitación rellena el código, y en la app también la dirección, tanto si se pega como si se abre desde la web. La dirección se puede escribir a mano | Navegador: enlace, pegado y a mano. Android: abre el enlace con la app cerrada y abierta |
+| T25-C4 | Si algo está mal (invitación gastada, usuario cogido, contraseña floja) se dice cuál es el problema sin borrar lo escrito | Navegador: provoca cada caso |
+| T25-C5 | Con un enlace de contraseña nueva se pone otra y se entra, sin perder lo que hubiera por subir en el dispositivo | Navegador: recorrido entero con un cambio pendiente |
+| T25-C6 | Las pantallas caben en un móvil pequeño, se usan con teclado y lector de pantalla, y los gestores de contraseñas las entienden | Navegador: tamaños, accesibilidad y tipo de cada campo |
+
+### T26 · Administrar cuentas e invitar · [#59](https://github.com/DavidVerduin/gym-tracker/issues/59)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T26-C1 | Solo la ve quien administra, y vuelve a pedir la contraseña si hace más de 15 minutos que la puso | Navegador: con una cuenta normal, una administradora y pasado el plazo |
+| T26-C2 | Invitar da un enlace y un QR que dicen lo mismo. Se puede cambiar la dirección que llevan, por si la de casa y la de fuera son distintas | Navegador: lee el QR con un lector y lo compara |
+| T26-C3 | El recorrido completo funciona: una persona invita, la otra crea su cuenta con el enlace, aparece en la lista y cada una ve solo lo suyo | Navegador: dos dispositivos a la vez |
+| T26-C4 | Desde la app se puede cambiar el nombre, dar y quitar la administración, bloquear, desbloquear, borrar y dar una contraseña nueva. Borrar pide escribir el nombre | Navegador: cada acción y lo que nota la otra persona |
+| T26-C5 | Las invitaciones sin usar se ven con su fecha, y anular una hace que su enlace deje de valer | Navegador: la anula e intenta usarla |
+| T26-C6 | Copiar y compartir funcionan en el móvil, y todo cabe y se usa con teclado y lector de pantalla | Navegador: tamaños y accesibilidad. Android: comparte de verdad |
+
+### Pruebas manuales de la fase 6 · [#56](https://github.com/DavidVerduin/gym-tracker/issues/56)
+
+| Id | Prueba | Se da por buena si |
+|---|---|---|
+| M6.1 | Invitar a alguien de casa | Crea su cuenta sin que le expliques nada y ve la app vacía, sin tus datos. |
+| M6.2 | Olvidar la contraseña | Entra con la nueva, la antigua ya no vale y no ha perdido nada. |
