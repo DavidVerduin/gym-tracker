@@ -1,12 +1,13 @@
 /** Los ejercicios que se pueden hacer: los del catálogo y los propios, con la misma forma. */
+import { CARDIO } from './cardio.js';
 import { ROWS } from './catalog.js';
 import { MUSCLES, muscleList } from './muscles.js';
 
-/** @typedef {'weight' | 'reps' | 'time'} Measure Qué se apunta en cada serie: peso y repeticiones, solo repeticiones, o segundos. */
+/** @typedef {'weight' | 'reps' | 'time' | import('./cardio.js').Cardio} Measure Qué se apunta en cada serie: peso y repeticiones, solo repeticiones, o segundos. En el cardio, de qué tipo es. */
 /** @typedef {{ id: string, name: string, muscles: string[], secondary: string[], gear: string, measure: Measure, photo: string | null, own: boolean, common: number, archived: boolean }} Exercise `common`: 1 si es de los habituales, 2 si es de los básicos */
 
 /** @type {Record<Measure, string>} */
-export const MEASURES = { weight: 'Peso y repeticiones', reps: 'Solo repeticiones', time: 'Tiempo' };
+export const MEASURES = { weight: 'Peso y repeticiones', reps: 'Solo repeticiones', time: 'Tiempo', .../** @type {Record<import('./cardio.js').Cardio, string>} */ (Object.fromEntries(Object.entries(CARDIO).map(([k, c]) => [k, `Cardio · ${c.name}`]))) };
 /** @type {Record<string, string>} */
 export const GEAR = { barra: 'Barra', 'barra-z': 'Barra Z', mancuernas: 'Mancuernas', polea: 'Polea', maquina: 'Máquina', kettlebell: 'Kettlebell', goma: 'Goma', balon: 'Balón medicinal', fitball: 'Fitball', nada: 'Sin material', otro: 'Otro material' };
 /** Otras formas de llamar a cada músculo al buscar. @type {Record<string, string>} */

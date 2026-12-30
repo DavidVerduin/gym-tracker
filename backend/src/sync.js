@@ -2,14 +2,14 @@ import { Router } from 'express';
 import { DEVICE, deviceOf, MAX_AHEAD_MS, msOf } from '../../shared/src/hlc.js';
 import { applyOp, MAX_GROUP, validateOp } from '../../shared/src/ops.js';
 import { isCatalog, SCHEMA } from '../../shared/src/schema.js';
-import { OLDEST } from '../../shared/src/version.js';
+import { OLDEST, PROTOCOL } from '../../shared/src/version.js';
 import { fail, need } from './lib/util.js';
 
 const PAGE = 2000;
 class Reject extends Error {}
 
 /** Recibe lo pendiente de un dispositivo, lo fusiona y le devuelve lo que han hecho los demás. */
-export function createSync({ db, now = Date.now, oldest = OLDEST }) {
+export function createSync({ db, now = Date.now, oldest = OLDEST, protocol: mine = PROTOCOL }) {
   const record = (user, id) => { const r = db.get('SELECT body FROM records WHERE user_id=? AND id=?', user, id); return r ? JSON.parse(r.body) : null; };
 
   /** Aplica una operación ya validada. Debe ir dentro de una transacción. */
@@ -48,6 +48,8 @@ export function createSync({ db, now = Date.now, oldest = OLDEST }) {
     const user = req.user.id, { protocol, device, cursor, groups } = req.body;
     need(Number.isSafeInteger(protocol), 'Versión no válida');
     if (protocol < oldest) fail(426, 'Esta versión de la app es antigua. Actualízala: lo pendiente se conserva', 'update');
+    // De una app más nueva podrían llegar datos que aquí no se conocen: rechazarlos sería perderlos, así que se le pide que espere.
+    if (protocol > mine) fail(412, 'El servidor aún no conoce esta versión de la app. Lo pendiente se conserva y se subirá cuando se actualice', 'wait');
     // La web cambia de cuenta con la cookie: sin esto, lo pendiente de la anterior acabaría en la nueva.
     if (req.body.user !== user) fail(401, 'Los datos de este dispositivo son de otra cuenta');
     need(typeof device === 'string' && DEVICE.test(device), 'Dispositivo no válido');

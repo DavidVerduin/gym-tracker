@@ -5,7 +5,7 @@ import { muscleSeries, seriesBetween, weekStart } from './week.js';
 
 /** @typedef {import('./prepared.js').Template} Template */
 /** @typedef {import('./training.js').Session} Session */
-/** @typedef {{ muscles: string[], secondary: string[] }} Worked */
+/** @typedef {{ muscles: string[], secondary: string[], measure?: string }} Worked */
 /** Series de un músculo. `here`: en la sesión que se prepara. `done`: ya hechas. `ahead`: las de otros días de esta semana. `total`: todas las de la semana. @typedef {{ m: string, here: number, done: number, ahead: number, total: number }} Muscle */
 
 /** Las del grupo que aún se harán esta semana. No cuenta las que ya no caben en los días que quedan: el domingo no se da por hecho lo de tres días. @param {Template[]} templates @param {Session[]} sessions @param {number} perWeek @param {number} now */

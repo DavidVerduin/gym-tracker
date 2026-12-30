@@ -1,4 +1,5 @@
 /** Cómo se escribe y se lee lo que se levanta. Los pesos se guardan en gramos enteros: 57,5 kg son 57500. */
+import { isCardio, isKnown, lapsText } from './cardio.js';
 import { MAX_REPS, MAX_SECS, MAX_WEIGHT } from './plan.js';
 
 /** @typedef {import('./plan.js').Load} Load */
@@ -8,16 +9,18 @@ import { MAX_REPS, MAX_SECS, MAX_WEIGHT } from './plan.js';
 /** @param {number} g */
 export const kg = (g) => String(g / 1000).replace('.', ',');
 const times = (/** @type {number} */ n) => (n === 1 ? '1 repetición' : `${n} repeticiones`);
-/** «60 kg × 10», «45 s» o «12 repeticiones», con el peso añadido si lo hay. @param {Load} l @param {Measure} measure */
-export function loadText({ weight, reps, secs }, measure) {
+/** «60 kg × 10», «45 s» o «12 repeticiones», con el peso añadido si lo hay. En el cardio, una vuelta. @param {Load} l @param {Measure} measure */
+export function loadText({ weight, reps, secs, legs }, measure) {
+  if (isCardio(measure)) return lapsText([legs], measure);
   if (measure === 'weight') return weight === null ? (reps === null ? 'Sin apuntar' : times(reps)) : reps === null ? `${kg(weight)} kg` : `${kg(weight)} kg × ${reps}`;
   const main = measure === 'time' ? (secs === null ? 'Sin apuntar' : `${secs} s`) : reps === null ? 'Sin apuntar' : times(reps);
   return weight ? `${main} con ${kg(weight)} kg` : main;
 }
 /** Si tiene lo que hace falta para darla por hecha con un toque. @param {Load} l @param {Measure} measure */
-export const isReady = (l, measure) => (measure === 'time' ? l.secs !== null : l.reps !== null && (measure !== 'weight' || l.weight !== null));
+export const isReady = (l, measure) => (isCardio(measure) ? isKnown(l.legs) : measure === 'time' ? l.secs !== null : l.reps !== null && (measure !== 'weight' || l.weight !== null));
 /** Varias series seguidas, sin repetir el peso: «60 kg × 10, 10, 8 · 62,5 kg × 6». @param {Load[]} l @param {Measure} measure */
 export function setsText(l, measure) {
+  if (isCardio(measure)) return lapsText(l.map((s) => s.legs), measure);
   /** @type {{ weight: number | null, n: (number | string)[] }[]} */
   const groups = [];
   for (const s of l) { const n = (measure === 'time' ? s.secs : s.reps) ?? '?', g = groups.at(-1); if (g && g.weight === s.weight) g.n.push(n); else groups.push({ weight: s.weight, n: [n] }); }

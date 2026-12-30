@@ -21,7 +21,7 @@ export function trusted(req) {
   try { return new URL(o).host === req.headers.host; } catch { return false; }
 }
 
-export function createApp({ db, config, log = console, now, oldest }) {
+export function createApp({ db, config, log = console, now, oldest, protocol }) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', config.trustProxy);
@@ -39,7 +39,7 @@ export function createApp({ db, config, log = console, now, oldest }) {
   app.get('/api/version', (_req, res) => res.json({ protocol: PROTOCOL, oldest: oldest ?? OLDEST, apk: config.apk || null }));
   app.use('/api/auth', auth.router);
   app.use('/api/admin', auth.requireUser, createAdmin({ db, now, log }));
-  app.use('/api', auth.requireUser, createSync({ db, now, oldest }), createPhotos({ db, config, now }));
+  app.use('/api', auth.requireUser, createSync({ db, now, oldest, protocol }), createPhotos({ db, config, now }));
   app.use('/api', () => fail(404, 'No existe'));
 
   if (fs.existsSync(config.staticDir)) {

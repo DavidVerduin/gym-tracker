@@ -1,4 +1,5 @@
 /** Lo entrenado en una semana, contado en series por músculo. Es la única cuenta: la usan las recomendaciones, el mapa muscular y el análisis. */
+import { isCardio } from './cardio.js';
 import { setsOf } from './training.js';
 
 /** @typedef {import('./training.js').Session} Session */
@@ -13,10 +14,10 @@ export function seriesBetween(sessions, items, sets, from, to) {
   for (const i of items) { const n = inside.has(i.session) ? by.get(i.id)?.length ?? 0 : 0; if (n) out.set(i.exercise, (out.get(i.exercise) ?? 0) + n); }
   return out;
 }
-/** Series por músculo: cada serie cuenta 1 para los principales y media para los secundarios. @param {Iterable<[{ muscles: string[], secondary: string[] } | null | undefined, number]>} list @returns {Record<string, number>} */
+/** Series por músculo: cada serie cuenta 1 para los principales y media para los secundarios. El cardio no cuenta: taparía el aviso de los que faltan. @param {Iterable<[{ muscles: string[], secondary: string[], measure?: string } | null | undefined, number]>} list @returns {Record<string, number>} */
 export function muscleSeries(list) {
   /** @type {Record<string, number>} */
   const out = {};
-  for (const [x, n] of list) { for (const m of x?.muscles ?? []) out[m] = (out[m] ?? 0) + n; for (const m of x?.secondary ?? []) if (!x?.muscles.includes(m)) out[m] = (out[m] ?? 0) + n / 2; }
+  for (const [x, n] of list) { if (isCardio(x?.measure)) continue; for (const m of x?.muscles ?? []) out[m] = (out[m] ?? 0) + n; for (const m of x?.secondary ?? []) if (!x?.muscles.includes(m)) out[m] = (out[m] ?? 0) + n / 2; }
   return out;
 }

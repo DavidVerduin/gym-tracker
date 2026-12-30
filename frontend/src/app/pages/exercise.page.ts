@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import type { Measure } from '@shared/src/exercises.js';
 import { loadText, setsText } from '@shared/src/load.js';
 import { bestOf, daysOf, MAX_ESTIMATE, metricsOf, PERIODS, pointsOf, since, valueText } from '@shared/src/progress.js';
 import { Data } from '../core/data';
@@ -43,6 +44,6 @@ export class ExercisePage {
   readonly bests = computed(() => this.metrics().flatMap((m) => { const b = bestOf(pointsOf(this.days(), m)); return b ? [{ id: m.id, name: m.name, value: valueText(b.value, m.unit, m.id === 'max'), note: [b.row && m.unit === 'kg' ? loadText(b.row, this.measure()) : '', day.format(b.at)].filter(Boolean).join(' · ') }] : []; }));
   private readonly goals = inject(Goals); readonly mine = computed(() => this.goals.live().filter((v) => v.goal.exercise === this.id()));
   /** La meta que se puede señalar en la gráfica que se está viendo. */
-  readonly goal = computed(() => { const g = this.mine()[0]?.goal, v = g && (this.pick() === 'top' ? { weight: g.weight, reps: g.reps, time: g.secs }[this.measure()] : this.pick() === 'added' ? g.weight : null); return v ? { value: v, text: `Meta: ${this.text()(v)}` } : null; });
+  readonly goal = computed(() => { const g = this.mine()[0]?.goal, v = g && (this.pick() === 'top' ? ({ weight: g.weight, reps: g.reps, time: g.secs } as Partial<Record<Measure, number | null>>)[this.measure()] : this.pick() === 'added' ? g.weight : null); return v ? { value: v, text: `Meta: ${this.text()(v)}` } : null; });
   readonly rows = computed(() => { const by = new Map(this.inside().map((d) => [d.id, d])); return this.points().map((p) => ({ id: p.id, date: day.format(p.at), sets: setsText(by.get(p.id)!.rows, this.measure()), value: this.text()(p.value) })).reverse(); });
 }
