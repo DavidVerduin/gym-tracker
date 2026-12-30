@@ -35,7 +35,7 @@ Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 | T18 | Análisis de calidad | Hecha |
 | F5 | Pruebas manuales de la fase 5 | Pendiente |
 | T24 | Cuentas en el servidor: administrador, invitaciones y registro | Hecha |
-| T25 | Entrar o crear una cuenta desde la app | Pendiente |
+| T25 | Entrar o crear una cuenta desde la app | Hecha |
 | T26 | Administrar cuentas e invitar | Pendiente |
 | F6 | Pruebas manuales de la fase 6 | Pendiente |
 

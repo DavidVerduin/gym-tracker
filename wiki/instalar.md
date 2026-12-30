@@ -5,7 +5,15 @@
 2. La primera vez, Android pide permiso para instalar aplicaciones desde el navegador. Dáselo.
 3. Al poner en marcha el cronómetro, acepta las notificaciones: ahí sigue el tiempo al salir de la aplicación.
 4. Para manejar la música, empieza una sesión, toca «Cómo se activa» en la barra negra de abajo y sigue los pasos.
-5. Para no perder nada si cambias de móvil, entra en tu cuenta: Ajustes → Cuenta. La dirección es la de tu servidor.
+5. Para no perder nada si cambias de móvil, usa una cuenta: Ajustes → Cuenta. La dirección es la de tu servidor.
+
+## Crear tu cuenta
+Hace falta una invitación de quien administra el servidor. Vale una sola vez y caduca.
+
+- **Con el enlace o el QR:** ábrelo en el móvil. Si ya tienes la aplicación, toca «Abrir en la aplicación» y saldrán puestos la dirección y el código; solo falta elegir usuario y contraseña. Si no la tienes, instálala y vuelve a abrir el enlace.
+- **A mano:** Ajustes → Cuenta → «Crear una cuenta». Escribe la dirección del servidor y el código, o pega el enlace entero en cualquiera de los dos campos.
+
+Lo que ya hubieras apuntado sin cuenta se sube a ella. Si olvidas la contraseña, quien administra te da un enlace para poner otra; no se pierde nada.
 
 Sin cuenta funciona igual, pero lo apuntado se queda solo en ese móvil.
 

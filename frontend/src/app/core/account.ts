@@ -2,7 +2,7 @@ import { computed, Injectable, signal } from '@angular/core';
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { serverUrl } from '@shared/src/server.js';
 
-export interface User { id: string; username: string }
+export interface User { id: string; username: string; admin?: boolean }
 /** Lo que se recuerda para seguir sin red. En la web, el servidor es el suyo y la llave es una cookie que aquí no se ve. */
 export interface Access { user: User; server: string; key: string }
 export interface Device { id: string; kind: 'web' | 'app'; label: string; createdAt: number; lastSeen: number; current: boolean }
@@ -52,11 +52,21 @@ export class Account {
     const r = await fetch(path); return r.status === 404 ? null : r.ok ? r.arrayBuffer() : fail(r.status);
   }
   /** Entra, pero aún no lo recuerda: antes hay que ver si los datos de aquí son de otra cuenta. */
-  async login(server: string, username: string, password: string): Promise<Access> {
-    const to = { server: this.native ? serverUrl(server).url : '', key: '' }, b = await this.call('POST', '/auth/login', { username, password, app: this.native, label: deviceName() }, to);
+  login(server: string, username: string, password: string) { return this.join('login', server, { username, password }); }
+  /** Lo mismo, creando la cuenta con una invitación. */
+  register(server: string, code: string, username: string, password: string) { return this.join('register', server, { code, username, password }); }
+  /** Lo mismo, poniendo otra contraseña con el enlace que da quien administra. */
+  reset(server: string, code: string, password: string) { return this.join('reset', server, { code, password }); }
+  private to(server: string) { return { server: this.native ? serverUrl(server).url : '', key: '' }; }
+  private async join(how: string, server: string, what: Record<string, string>): Promise<Access> {
+    const to = this.to(server), b = await this.call('POST', `/auth/${how}`, { ...what, app: this.native, label: deviceName() }, to);
     if (!b?.user?.id || (this.native && !b.key)) throw new ApiError(502, 'Ahí no contesta Ogagym. Revisa la dirección');
     return { ...to, user: b.user, key: b.key ?? '' };
   }
+  /** Para qué es una invitación. Falla con `invite` si ya no vale. */
+  invite(server: string, code: string) { return this.call<{ kind: 'account' | 'password'; username: string | null }>('POST', '/auth/invite', { code }, this.to(server)); }
+  /** Quien administra ha podido cambiar el nombre o los permisos de esta cuenta. */
+  async refresh() { const a = this.access(); if (!a) return; const { user } = await this.call<{ user: User | null }>('GET', '/auth/session'); if (user?.id === a.user.id && JSON.stringify(user) !== JSON.stringify(a.user)) this.keep({ ...a, user }); }
   logout(a?: Access) { return this.call('POST', '/auth/logout', {}, a); }
   async devices() { return (await this.call<{ devices: Device[] }>('GET', '/auth/devices')).devices; }
   retire(id: string) { return this.call('DELETE', `/auth/devices/${id}`); }
