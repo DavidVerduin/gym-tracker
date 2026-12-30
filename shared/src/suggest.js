@@ -1,5 +1,7 @@
 /** En qué orden se ofrecen los ejercicios al preparar una sesión: primero los que ya has usado y después las recomendaciones. */
 
+import { isCardio } from './cardio.js';
+
 /** @typedef {import('./exercises.js').Exercise} Exercise */
 /** @typedef {{ used: Exercise[], more: Exercise[] }} Offer */
 
@@ -16,7 +18,7 @@ export function usedOf(sessions, items, todos) {
  */
 export function offer(all, used, series, muscles, rounds = 3) {
   const none = { times: 0, last: 0 }, of = (/** @type {Exercise} */ x) => used.get(x.id) ?? none, live = all.filter((x) => !x.archived);
-  const mine = live.filter((x) => x.own || used.has(x.id)).sort((a, b) => of(b).times - of(a).times || of(b).last - of(a).last || a.name.localeCompare(b.name, 'es')), rest = live.filter((x) => !x.own && !used.has(x.id) && x.common);
+  const mine = live.filter((x) => x.own || used.has(x.id)).sort((a, b) => of(b).times - of(a).times || of(b).last - of(a).last || a.name.localeCompare(b.name, 'es')), rest = live.filter((x) => !x.own && !used.has(x.id) && x.common && !isCardio(x.measure));
   const lists = [...muscles].sort((a, b) => (series[a] ?? 0) - (series[b] ?? 0) || muscles.indexOf(a) - muscles.indexOf(b)).map((m) => rest.filter((x) => x.muscles[0] === m).sort((a, b) => b.common - a.common || a.name.localeCompare(b.name, 'es')));
   return { used: mine, more: Array.from({ length: rounds }, (_, i) => lists.flatMap((l) => l.slice(i, i + 1))).flat() };
 }

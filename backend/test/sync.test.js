@@ -5,6 +5,7 @@ import { openEngine } from '../../shared/client/engine.js';
 import { createSync } from '../../shared/client/sync.js';
 import { stampOf } from '../../shared/src/hlc.js';
 import { applyOp, createOp, editOp } from '../../shared/src/ops.js';
+import { rowsOf } from '../../shared/src/plan.js';
 import { SCHEMA } from '../../shared/src/schema.js';
 import { rebuild } from '../src/sync.js';
 import { device, SESSION, start } from './helpers.js';
@@ -76,6 +77,24 @@ test('reloj adelantado: corrige sus marcas y no gana por ello', async (t) => {
   const s = await start(t), c = await s.enter(), b = await device(c), a = await device(c, { now: () => Date.now() + 30 * 864e5 }), id = await b.add(); await b.sync();
   a.net.mode = 'down'; const mine = await a.add(); await a.edit(mine, { start: 6 }); await a.engine.run([{ do: 'delete', id: mine }]); await a.engine.undo(); a.net.mode = 'ok'; await a.sync(); assert.equal(a.get(mine).start, 6); assert.equal(a.get(id).start, 1200); assert.equal(a.engine.pending, 0);
   await a.edit(id, { start: 1 }); await a.sync(); await b.sync(); assert.equal(b.get(id).start, 1); await new Promise((r) => setTimeout(r, 5)); await b.edit(id, { start: 2 }); await b.sync(); await a.sync(); assert.equal(a.get(id).start, 2); assert.ok(server(s, c.user.id).length);
+});
+/** Un cardio en la cinta de cuatro vueltas, sin apuntar ninguna. */
+const LAP = 't450v10000+t150v12000', cardio = (item = {}) => [{ do: 'create', entity: 'exercise', id: 'cinta-1', fields: { name: 'Cinta de casa', muscles: 'quadriceps', measure: 'treadmill' } }, { do: 'create', entity: 'session', id: 'sesion-1', fields: SESSION }, { do: 'create', entity: 'item', id: 'correr-1', fields: { session: 'sesion-1', exercise: 'cinta-1', order: 0, plan: Array(4).fill(LAP).join(';'), ...item } }];
+const lap = (id, slot, legs = LAP) => ({ do: 'create', entity: 'set', id, fields: { item: 'correr-1', slot, at: 5, legs } });
+test('T28-C4 · el servidor guarda el cardio y rechaza los datos imposibles, aunque la app los dejara pasar', async (t) => {
+  const s = await start(t), c = await s.enter(), a = await device(c); await a.engine.run(cardio()); await a.engine.run([lap('vuelta-1', 0), lap('vuelta-2', 1, 'd5000t1800i10')]); await a.sync(); assert.deepEqual([a.engine.pending, a.engine.rejected], [0, 0]);
+  const send = async (entity, id, fields, n) => { const op = createOp(entity, id, fields, { id: `op-${n}`, group: `gr-${n}`, stamp: stampOf(n, 0, 'zzzzzz') }), r = await c.post('/api/sync', { protocol: 1, user: c.user.id, device: 'zzzzzz', cursor: 0, groups: [{ group: op.group, ops: [op] }] }); assert.equal(r.status, 200); return r.body.acks[0].error ?? null; };
+  let n = 10; for (const legs of ['d1', 'd1000000', 't86400', 'v100', 'v150000', 'i400', 'c20000', 'l99', Array(10).fill('t60').join('+')]) assert.equal(await send('set', `bien-${++n}`, { item: 'correr-1', slot: 2, at: 1, legs }, n), null, legs);
+  for (const legs of ['', 'd0', 'd1000001', 't86401', 'v99', 'v150001', 'i401', 'c20001', 'l100', 'd5000t1800v10000', '60000:10:', Array(11).fill('t60').join('+'), 5]) assert.match(await send('set', `mal-${++n}`, { item: 'correr-1', slot: 2, at: 1, legs }, n), /legs/, String(legs));
+  for (const plan of ['t0', 't60;60000:10:', Array(31).fill('t60').join(';')]) assert.match(await send('item', `mal-${++n}`, { session: 'sesion-1', exercise: 'cinta-1', order: 1, plan }, n), /plan/, plan); assert.match(await send('exercise', `mal-${++n}`, { name: 'Otro', muscles: 'quadriceps', measure: 'cardio' }, n), /measure/);
+  assert.equal(s.db.get("SELECT count(*) n FROM records WHERE id LIKE 'mal-%'").n, 0); server(s, c.user.id);
+});
+test('T28-C5 · dos dispositivos apuntan sin conexión vueltas del mismo cardio y se conservan todas', async (t) => {
+  const s = await start(t), c = await s.enter(), a = await device(c), b = await device(c); await a.engine.run(cardio()); await a.sync(); await b.sync(); a.net.mode = b.net.mode = 'down';
+  // La primera, los dos a la vez y distinta; después, cada uno las suyas. Uno además corrige lo que falta por hacer.
+  await a.engine.run([lap('movil-0', 0)]); await a.engine.run([lap('movil-1', 1)]); await b.engine.run([lap('web-0', 0, 't450v10000+t150v12500')]); await b.engine.run([lap('web-2', 2)]); await b.engine.run([{ do: 'edit', id: 'correr-1', changes: { plan: Array(5).fill(LAP).join(';') } }]);
+  a.net.mode = b.net.mode = 'ok'; for (const d of [a, b, a]) await d.sync(); const rows = (d) => rowsOf(d.get('correr-1'), d.engine.all('set')).map((r) => [r.slot, r.id, r.legs]);
+  assert.deepEqual(rows(a), [[0, 'movil-0', LAP], [0, 'web-0', 't450v10000+t150v12500'], [1, 'movil-1', LAP], [2, 'web-2', LAP], [3, null, LAP], [4, null, LAP]]); assert.deepEqual(rows(b), rows(a)); assert.deepEqual([a.engine.rejected, b.engine.rejected], [0, 0]); server(s, c.user.id);
 });
 test('peticiones mal formadas', async (t) => {
   const s = await start(t), c = await s.enter(), ok = { protocol: 1, user: c.user.id, device: 'aaaaaa', cursor: null, groups: [] }; assert.equal((await c.post('/api/sync', ok)).status, 200);

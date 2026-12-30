@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { Data, type SyncState } from '../core/data';
 import { Icon } from './icon';
 
-const BAD: Partial<Record<SyncState, string>> = { login: 'Vuelve a entrar', update: 'Actualiza la app', error: 'No se ha podido sincronizar' };
+const BAD: Partial<Record<SyncState, string>> = { login: 'Vuelve a entrar', update: 'Actualiza la app', wait: 'El servidor está por actualizar', error: 'No se ha podido sincronizar' };
 /** Avisa solo si la sincronización falla y hay que hacer algo; estar sin conexión es lo normal en el gimnasio. Al tocarlo lleva a la cuenta, donde está el estado completo. */
 @Component({
   selector: 'sync-badge', imports: [Icon], changeDetection: ChangeDetectionStrategy.OnPush,

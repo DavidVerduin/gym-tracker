@@ -1,4 +1,5 @@
 /** Metas: cuánto falta y cuándo se consiguieron. Sale siempre de lo apuntado y no se guarda: si se deshace la serie que cumplió una, vuelve a estar pendiente. */
+import { isCardio } from './cardio.js';
 import { loadText } from './load.js';
 import { MUSCLES } from './muscles.js';
 import { muscleSeries, weekStart } from './week.js';
@@ -17,7 +18,7 @@ import { muscleSeries, weekStart } from './week.js';
 /** Cuándo se acaba el plazo: al terminar ese día, en la hora del dispositivo. @param {string | null | undefined} due */
 export function dueEnd(due) { if (!due) return Infinity; const [y, m, d] = due.split('-').map(Number); return new Date(y, m - 1, d + 1).getTime(); }
 /** Cuánto se acerca una serie a la marca: manda lo que más le falta. @param {Goal} g @param {Load} s */
-const near = (g, s) => Math.min(1, ...(/** @type {(keyof Load)[]} */ (['weight', 'reps', 'secs'])).flatMap((k) => (g[k] ? [(s[k] ?? 0) / /** @type {number} */ (g[k])] : [])));
+const near = (g, s) => Math.min(1, ...(/** @type {('weight' | 'reps' | 'secs')[]} */ (['weight', 'reps', 'secs'])).flatMap((k) => (g[k] ? [(s[k] ?? 0) / /** @type {number} */ (g[k])] : [])));
 
 /** @param {Goal} g @param {Log} log @param {number} now @returns {Check} */
 export function check(g, { sessions, items, by, exercise }, now) {
@@ -35,7 +36,7 @@ export function check(g, { sessions, items, by, exercise }, now) {
   for (const s of done) {
     if (s.start < from || s.start >= end) continue;
     const mine = (of.get(s.id) ?? []).map((i) => /** @type {[string, number]} */ ([i.exercise, by.get(i.id)?.length ?? 0])).filter(([, n]) => n); if (!mine.length) continue;
-    const w = weekStart(s.start), n = (weeks.get(w) ?? 0) + (g.type === 'sessions' ? 1 : muscleSeries(mine.map(([x, k]) => [exercise(x), k]))[g.muscle ?? ''] ?? 0); weeks.set(w, n); if (n >= target && !hits.has(w)) hits.set(w, { session: s.id, at: s.start });
+    const w = weekStart(s.start), n = (weeks.get(w) ?? 0) + (g.type === 'sessions' ? Number(mine.some(([x]) => !isCardio(exercise(x)?.measure))) : muscleSeries(mine.map(([x, k]) => [exercise(x), k]))[g.muscle ?? ''] ?? 0); weeks.set(w, n); if (n >= target && !hits.has(w)) hits.set(w, { session: s.id, at: s.start });
   }
   const week = weekStart(now), value = weeks.get(week) ?? 0; let streak = 0; for (let k = hits.has(week) ? 0 : -1; hits.has(weekStart(now, k)); k--) streak++;
   return { state: state(hits.has(week) && now < end), ratio: Math.min(1, value / target), value, best: null, hits: [...hits.values()], streak };

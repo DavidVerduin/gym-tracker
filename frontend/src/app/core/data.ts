@@ -6,8 +6,8 @@ import { isCatalog } from '@shared/src/schema.js';
 import { Account, ApiError, deviceName, type Access } from './account';
 import { Photos } from './photos';
 
-/** `local`: sin cuenta, solo en este dispositivo. `login`: el servidor ya no reconoce a este dispositivo. */
-export type SyncState = 'local' | 'ok' | 'busy' | 'offline' | 'login' | 'update' | 'error';
+/** `local`: sin cuenta, solo en este dispositivo. `login`: el servidor ya no reconoce a este dispositivo. `update`: esta app es demasiado antigua para el servidor. `wait`: es el servidor el que aún no la conoce. */
+export type SyncState = 'local' | 'ok' | 'busy' | 'offline' | 'login' | 'update' | 'wait' | 'error';
 const NAME = 'gym';
 
 /** Puerta de la interfaz a los datos: señales para leer y `run` para cambiar. Nunca espera a la red. */
@@ -30,7 +30,7 @@ export class Data {
   readonly state = computed<SyncState>(() => {
     const { busy, error } = this.net();
     if (!this.account.user()) return 'local';
-    return error ? (({ 0: 'offline', 401: 'login', 426: 'update' } as Record<number, SyncState>)[error.status] ?? 'error') : busy ? 'busy' : 'ok';
+    return error ? (({ 0: 'offline', 401: 'login', 412: 'wait', 426: 'update' } as Record<number, SyncState>)[error.status] ?? 'error') : busy ? 'busy' : 'ok';
   });
 
   open() {

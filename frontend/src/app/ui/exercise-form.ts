@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { isCardio } from '@shared/src/cardio.js';
 import { GEAR, MEASURES, type Exercise, type Measure } from '@shared/src/exercises.js';
 import { MUSCLES } from '@shared/src/muscles.js';
 import { Data } from '../core/data';
@@ -22,7 +23,7 @@ import { Icon } from './icon';
 })
 export class ExerciseForm {
   private readonly data = inject(Data); private readonly photos = inject(Photos); private readonly box = viewChild.required<ElementRef<HTMLDialogElement>>('box');
-  readonly saved = output<string>(); readonly muscles = Object.entries(MUSCLES); readonly gears = Object.entries(GEAR); readonly measures = Object.entries(MEASURES);
+  readonly saved = output<string>(); readonly muscles = Object.entries(MUSCLES); readonly gears = Object.entries(GEAR); readonly measures = Object.entries(MEASURES).filter(([m]) => !isCardio(m));
   readonly old = signal<Exercise | null>(null); readonly main = signal(''); readonly extra = signal<string[]>([]); readonly error = signal(''); readonly busy = signal(false);
   private readonly photo = signal<string | null>(null); readonly url = computed(() => { const p = this.photo(); return p ? this.photos.url(p)() : null; });
   name = ''; gear = 'maquina'; measure: Measure = 'weight';

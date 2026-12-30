@@ -29,6 +29,12 @@ test('T12-C4 · si ya no se entienden, pide actualizar sin guardar nada a medias
   const s = await start(t), updated = await device(await s.enter(), { idb }); assert.equal(updated.engine.pending, 1); await updated.sync(); assert.equal(updated.engine.pending, 0); assert.equal(s.db.get('SELECT count(*) n FROM records').n, 1);
 });
 
+test('T28-C7 · si la app es más nueva que el servidor, espera sin enviar ni perder nada, y al actualizarse el servidor llega todo', async (t) => {
+  const idb = new IDBFactory(), old = await start(t, {}, { protocol: 0, oldest: 0 }), a = await device(await old.enter(), { idb }); await a.add(); await a.add({ name: 'Tirón' }); await assert.rejects(a.sync(), { status: 412, message: /se conserva/ });
+  assert.deepEqual([a.engine.pending, a.engine.rejected, old.db.get('SELECT count(*) n FROM records').n], [2, 0, 0]); a.engine.close();
+  const s = await start(t), b = await device(await s.enter(), { idb }); assert.equal(b.engine.pending, 2); await b.sync(); assert.deepEqual([b.engine.pending, b.engine.rejected, s.db.get('SELECT count(*) n FROM records').n], [0, 0, 2]);
+});
+
 test('hay un envío grabado con cada dato que existe: si cambia lo que se envía, graba otro con test/grabar.js', () => {
   const sent = {}; for (const r of recorded) for (const { body } of r.steps) for (const g of body.groups) for (const op of g.ops) Object.assign((sent[op.entity] ??= {}), op.after);
   for (const [entity, { fields }] of Object.entries(SCHEMA)) for (const f of Object.keys(fields)) assert.ok(f in (sent[entity] ?? {}), `${entity}.${f} no está en ninguna grabación`);

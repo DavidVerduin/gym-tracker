@@ -1,5 +1,6 @@
 /** Qué cambios hay que guardar en cada paso de una sesión. Aquí no se guarda nada: solo se calcula, igual en la web y en la APK. */
-import { decodePlan, encodePlan, MAX_SETS, rowsOf } from './plan.js';
+import { isCardio } from './cardio.js';
+import { decodePlan, encodePlan, isLaps, loadOf, MAX_SETS, NO_LEGS, rowsOf } from './plan.js';
 
 /** @typedef {import('../client/engine.js').Change} Change */
 /** @typedef {import('./plan.js').Done} Done */
@@ -23,7 +24,7 @@ export function cardsOf(session, items, sets) {
 export const isFull = (c) => c.done === c.rows.length;
 
 /** Apunta series con lo que tienen previsto. @param {Card} c @param {Row[]} rows @param {number} at @returns {Change[]} */
-export const log = ({ item }, rows, at) => rows.filter((r) => !r.id).map(({ slot, weight, reps, secs }, i) => ({ do: 'create', entity: 'set', fields: { item: item.id, slot, at: at + i, weight, reps, secs } }));
+export const log = ({ item }, rows, at) => rows.filter((r) => !r.id).map(({ slot, weight, reps, secs, legs }, i) => ({ do: 'create', entity: 'set', fields: { item: item.id, slot, at: at + i, ...(legs ? { legs } : { weight, reps, secs }) } }));
 /** Sube o baja un ejercicio. Dos dispositivos pueden haber dado el mismo puesto a dos ejercicios, así que se numeran todos. @param {{ item: { id: string, order: number } }[]} cards @param {number} from @param {number} to @returns {Change[]} */
 export function move(cards, from, to) {
   const l = cards.map((c) => c.item); l.splice(to, 0, ...l.splice(from, 1));
@@ -38,24 +39,23 @@ export function record(cards, c, rows, at) {
 /** El que toca después de un ejercicio: el primero sin terminar que tenga detrás o, si no hay, el primero de todos. @template {Card} T @param {T[]} cards @param {string} id @returns {T | null} */
 export const nextOf = (cards, id) => { const i = cards.findIndex((c) => c.item.id === id); return [...cards.slice(i + 1), ...cards.slice(0, i)].find((c) => !isFull(c)) ?? null; };
 
-const load = (/** @type {Load} */ { weight, reps, secs }) => ({ weight, reps, secs });
 /** El plan con sitio para cada serie, también para las que se apuntaron de más. @param {Card} c */
-function planOf({ item, rows }) { const p = decodePlan(item.plan); for (const r of rows) while (p.length <= r.slot) p.push(load(r)); return p; }
+function planOf({ item, rows }) { const p = decodePlan(item.plan); for (const r of rows) while (p.length <= r.slot) p.push(loadOf(r)); return p; }
 /** @param {Card} c @param {Load[]} p @returns {Change[]} */
 const edit = ({ item }, p) => { const plan = encodePlan(p); return plan === item.plan ? [] : [{ do: 'edit', id: item.id, changes: { plan } }]; };
 
 /** Desmarca series. Lo que se apuntó en ellas queda como previsto, para no tener que escribirlo otra vez. @param {Card} c @param {Row[]} rows @returns {Change[]} */
 export function unlog(c, rows) {
-  const p = planOf(c), gone = rows.filter((r) => r.id); for (const r of gone) p[r.slot] = load(r);
+  const p = planOf(c), gone = rows.filter((r) => r.id); for (const r of gone) p[r.slot] = loadOf(r);
   return [...edit(c, p), ...gone.map((r) => /** @type {Change} */ ({ do: 'delete', id: r.id }))];
 }
-/** Cambia un dato en unas series: en las hechas, lo que se hizo; en las demás, lo previsto. @param {Card} c @param {Row[]} rows @param {keyof Load} field @param {(v: number | null) => number | null} to @returns {Change[]} */
+/** Cambia un dato en unas series: en las hechas, lo que se hizo; en las demás, lo previsto. @param {Card} c @param {Row[]} rows @template {keyof Load} F @param {F} field @param {(v: Load[F]) => Load[F]} to @returns {Change[]} */
 export function change(c, rows, field, to) {
   const p = decodePlan(c.item.plan); for (const r of rows) if (!r.id) p[r.slot] = { ...p[r.slot], [field]: to(r[field]) };
   return [...edit(c, p), ...rows.filter((r) => r.id).map((r) => /** @type {Change} */ ({ do: 'edit', id: r.id, changes: { [field]: to(r[field]) } }))];
 }
 /** Una serie más, igual que la última. @param {Card} c @returns {Change[]} */
-export function addRow(c) { const p = planOf(c); return p.length < MAX_SETS ? edit(c, [...p, load(c.rows[c.rows.length - 1])]) : []; }
+export function addRow(c) { const p = planOf(c); return p.length < MAX_SETS ? edit(c, [...p, loadOf(c.rows[c.rows.length - 1])]) : []; }
 /** Quita una serie y recoloca las siguientes. @param {Card} c @param {Row} row @returns {Change[]} */
 export function removeRow(c, row) {
   /** @type {Change[]} */
@@ -82,8 +82,8 @@ export const isForgotten = (s, sets, now) => now - lastOf(s, sets) > IDLE;
 /** Cuándo termina una sesión que se cierra ahora. Si se quedó olvidada, en su última serie: así no se guarda con horas de más. @param {Session} s @param {Done[]} sets @param {number} now */
 export const endOf = (s, sets, now) => (isForgotten(s, sets, now) ? lastOf(s, sets) : Math.max(now, s.start));
 
-/** Lo que se va a hacer de un ejercicio: lo de la última vez o, si no hay, lo dado o tres series por rellenar. @param {Past | undefined} past @param {import('./exercises.js').Measure} measure @param {string} [plan] */
-export const planFor = (past, measure, plan) => past?.plan ?? plan ?? Array(3).fill(measure === 'time' ? '::30' : ':10:').join(';');
+/** Lo que se va a hacer de un ejercicio: lo de la última vez o, si no hay, lo dado, tres series o un cardio de seguido por rellenar. Lo de cuando se medía de otra forma no vale. @param {Past | undefined} past @param {import('./exercises.js').Measure} measure @param {string} [plan] */
+export const planFor = (past, measure, plan) => [past?.plan, plan].find((p) => p && isLaps(p) === isCardio(measure)) ?? (isCardio(measure) ? NO_LEGS : Array(3).fill(measure === 'time' ? '::30' : ':10:').join(';'));
 /** @typedef {{ exercise: string, plan: string, rest?: number | null }} Todo */
 /** Empieza una sesión o, con `end`, guarda una que ya pasó. @param {{ id: string, name: string, start: number, end?: number, template?: string | null }} s @param {Todo[]} todo @returns {Change[]} */
 export const begin = ({ id, name, start, end, template }, todo) => [{ do: 'create', entity: 'session', id, fields: { name, start, ...(end === undefined ? {} : { end }), ...(template ? { template } : {}) } }, ...add(id, todo, 0)];

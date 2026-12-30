@@ -38,6 +38,7 @@ export class AccountPage {
     switch (this.d.state()) {
       case 'offline': return n ? `${up}. Se hará solo cuando haya conexión.` : 'No se llega al servidor. Puedes seguir apuntando.';
       case 'update': return 'Esta versión es antigua y no puede sincronizar. Actualízala: lo apuntado se conserva.';
+      case 'wait': return `${n ? `${up}. ` : ''}El servidor tiene una versión anterior a la de esta app. Se subirá todo en cuanto se actualice: lo apuntado se conserva.`;
       case 'error': return `${n ? `${up}. ` : ''}El servidor no contesta bien. Se volverá a intentar.`;
       default: return n ? `${up}.` : this.d.ready() ? 'Todo está subido.' : 'Abriendo…';
     }

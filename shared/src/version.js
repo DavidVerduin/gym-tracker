@@ -1,4 +1,4 @@
-/** Versión del protocolo entre dispositivo y servidor. Solo sube cuando un dispositivo antiguo dejaría de entenderse con el servidor. */
+/** Versión del protocolo entre dispositivo y servidor. Solo sube cuando uno de los dos dejaría de entender al otro. Si el dispositivo es más nuevo que el servidor, espera sin enviar nada. */
 export const PROTOCOL = 1;
 /** El más antiguo que el servidor aún entiende. A los anteriores les pide actualizar, sin perder lo que tengan pendiente. */
 export const OLDEST = 1;
