@@ -27,7 +27,7 @@ const flat = matchMedia('(prefers-reduced-motion:reduce)');
       <a class="credit" target="_blank" rel="noreferrer" [href]="source().link">{{ source().credit }}</a> }
     <p class="note" role="status">@if (plain()) { Este móvil no puede dibujar el mapa } @else if (maps.missing()) { Sin conexión: falta parte del mapa }</p>`,
   styles: `:host{--route:#d1370f;display:block;position:relative;overflow:hidden;background:var(--raised);isolation:isolate} :host-context(.dark){--route:#ff7a4d}
-    .box{position:absolute;inset:0} .off{display:none} route-shape{position:absolute;inset:56px 12px 34px;--width:5}
+    .box{position:absolute;inset:0} .off{display:none} route-shape{position:absolute;inset:56px 12px calc(var(--note,0px) + 34px);--width:5}
     .tools{position:absolute;inset:10px 10px auto;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none} .tools button{pointer-events:auto} .side{display:grid;gap:8px}
     .base{display:flex;padding:3px;border-radius:99px;background:var(--surface);box-shadow:0 1px 6px #0004} .base button{min-height:44px;padding:4px 16px;border:0;border-radius:99px;background:none;font-weight:600} .base [aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
     .round{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--surface);box-shadow:0 1px 6px #0004;font-weight:700} .round[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
