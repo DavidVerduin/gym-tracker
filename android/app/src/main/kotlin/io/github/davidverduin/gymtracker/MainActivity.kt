@@ -17,6 +17,7 @@ class MainActivity : BridgeActivity() {
         registerPlugin(ScreenPlugin::class.java)
         registerPlugin(VersionPlugin::class.java)
         registerPlugin(LinkPlugin::class.java)
+        registerPlugin(RoutePlugin::class.java)
         super.onCreate(savedInstanceState)
         // Android apagaría poco a poco el icono de arranque antes de enseñar la aplicación, y la mancuerna parpadearía: detrás ya está la misma.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) splashScreen.setOnExitAnimationListener { it.remove() }

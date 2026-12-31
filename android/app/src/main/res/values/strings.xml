@@ -8,5 +8,6 @@
     <string name="pause">Pausa</string>
     <string name="resume">Seguir</string>
     <string name="reset">Reiniciar</string>
+    <string name="route_cut">Abre Ogagym para seguir grabando la ruta</string>
     <string name="music_access">Ogagym: manejar la música</string>
 </resources>

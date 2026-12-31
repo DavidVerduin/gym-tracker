@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFile, writeFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import fc from 'fast-check';
-import { at, climbs, decodeRoute, encodeRoute, MAX_ROUTE, metres, relief, RISE, speedAt, splits, summary, tracker } from '../src/route.js';
+import { at, climbs, decodeRoute, encodeRoute, feed, MAX_ROUTE, metres, readLine, relief, RISE, speedAt, splits, summary, tracker } from '../src/route.js';
 import { noisy, place, SHAPES } from './rutas.js';
 
 /** @typedef {import('../src/route.js').Fix} Fix */
@@ -119,4 +120,26 @@ test('T32-C9 · cada punto nuevo cuesta lo mismo en el primer minuto que tras cu
   // Se mide dos veces cada tramo para que un parón del equipo no cuente: el primero sirve además para calentar.
   all.forEach((p, i) => { const k = i >= tenth && i < 2 * tenth ? 0 : i >= n - tenth ? 1 : -1, was = k >= 0 ? performance.now() : 0; t.push(p); t.speed(p.t); if (k >= 0) took[k] += performance.now() - was; });
   assert.ok(took[1] < took[0] * 3 + 20, `${took[0].toFixed(0)} ms al principio y ${took[1].toFixed(0)} al final`); assert.ok(took[1] / tenth < 1, 'menos de un milisegundo por punto'); assert.ok(t.spots.length > 3500 && length(t.finish(4 * 3600)) > 42_000);
+});
+
+test('T33-C3 · las cuentas de Android se comprueban con estas mismas rutas', async () => {
+  // Si cambian las cuentas, `RUTAS=1 npm test` escribe el fichero otra vez y hay que cambiar también `Tracker.kt`.
+  const file = new URL('rutas.txt', import.meta.url), num = (/** @type {number | null | undefined} */ n) => (n == null ? '-' : n.toFixed(2)), out = /** @type {string[]} */ ([]);
+  const write = (/** @type {string} */ name, /** @type {string} */ kind, /** @type {(Fix | null)[]} */ fixes) => {
+    const t = tracker(kind); out.push(`ruta ${name} ${kind}`); let last = 0, n = 0;
+    for (const f of fixes) {
+      if (!f) { t.pause(); out.push('x'); continue; } const p = { ...f, lat: Number(f.lat.toFixed(7)), lon: Number(f.lon.toFixed(7)), v: f.v == null ? null : Number(f.v.toFixed(2)) };
+      t.push(p); last = p.t; out.push(`p ${p.t.toFixed(3)} ${p.lat.toFixed(7)} ${p.lon.toFixed(7)} ${p.acc.toFixed(1)} ${num(p.v)} ${num(p.alt)} ${num(p.baro)}`); if (++n % 20 === 0) out.push(`= ${last} ${t.dist.toFixed(4)} ${t.speed(last).toFixed(5)}`);
+    }
+    t.pause(); out.push('x', `= ${last} ${t.dist.toFixed(4)} ${t.speed(last).toFixed(5)}`); const r = t.finish(last), kms = splits(r).filter((x) => x.whole); let at = 0; out.push(['km', ...kms.map((x) => Math.round((at += x.secs) * 100) / 100)].join(' '));
+  };
+  const line = [...noisy('recta', { v: 3, total: 1500, seed: 21, doppler: true, baro: true, stopAt: 600, stop: 60 })];
+  write('recta-con-parada', 'outdoor', line); write('calles', 'outdoor', [...noisy('calles', { v: 1.3, total: 450, seed: 22 })]); write('pista', 'outdoor', [...noisy('pista', { v: 4, total: 1300, seed: 23 })]);
+  write('bici-con-hueco', 'cycling', [...noisy('curva', { v: 8, total: 2600, seed: 24, doppler: true })].filter((p) => p.t < 100 || p.t > 150));
+  write('pausas-y-saltos', 'outdoor', [...line.slice(0, 150), null, ...line.slice(230, 300).map((p) => ({ ...p, t: p.t - 60 })), ...[241, 242].map((t) => ({ ...line[300], t, ...place(0, 4000) })), ...line.slice(300, 340).map((p) => ({ ...p, t: p.t - 50 })), ...Array.from({ length: 30 }, (_, k) => ({ ...line[300], t: 300 + k, ...place(3000 + 3 * k, 900) }))]);
+  const text = `${out.join('\n')}\n`; if (process.env.RUTAS) await writeFile(file, text); assert.equal(await readFile(file, 'utf8'), text);
+  // Leído línea a línea da lo mismo, y una línea a medias no estropea nada.
+  let t = tracker('outdoor'), seen = 0; for (const l of text.split('\n')) { const [what, , kind] = l.split(' '); if (what === 'ruta') t = tracker(kind); else if (what === '=') { near(t.dist, Number(l.split(' ')[2]), 0.001, l); seen++; } else feed(t, l); } assert.ok(seen > 60);
+  assert.equal(readLine('x'), 'pause'); for (const bad of ['', 'p 1 2', 'p 1 40 -3 5 - -', 'p a 40 -3 5 - - -', 'p - 40 -3 5 - - -', 'km 3']) assert.equal(readLine(bad), null, bad);
+  assert.deepEqual(readLine('p 1.500 40.1 -3.2 4.5 - 650.00 -'), { t: 1.5, lat: 40.1, lon: -3.2, acc: 4.5, v: null, alt: 650, baro: null });
 });

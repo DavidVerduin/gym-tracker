@@ -146,6 +146,13 @@ export function tracker(kind) {
     },
   };
 }
+/** Una línea de lo que guarda Android: un punto («p segundos lat lon error velocidad altura barómetro»), una pausa («x») o nada, si se quedó a medias. @param {string} line @returns {Fix | 'pause' | null} */
+export function readLine(line) {
+  if (line === 'x') return 'pause'; const w = line.split(' '); if (w.length !== 8 || w[0] !== 'p') return null;
+  const [t, lat, lon, acc, v, alt, baro] = w.slice(1).map((x) => (x === '-' || x === '' ? null : Number(x))); return t === null || lat === null || lon === null || acc === null || [t, lat, lon, acc, v, alt, baro].some((n) => Number.isNaN(n)) ? null : { t, lat, lon, acc, v, alt, baro };
+}
+/** Le da una línea a quien lleva la cuenta. @param {ReturnType<typeof tracker>} to @param {string} line */
+export function feed(to, line) { const f = readLine(line); if (f === 'pause') to.pause(); else if (f) to.push(f); return f; }
 /** Puntos seguidos con los que se promedia la altura. */
 const EVEN = 5;
 
