@@ -11,8 +11,8 @@ const PAGE = 30;
 /** Buscador de ejercicios. Enseña los primeros y, al llegar abajo, los siguientes. */
 @Component({
   selector: 'exercise-list', imports: [ExercisePill], changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<div class="tools"><input type="search" aria-label="Buscar ejercicio" placeholder="Nombre, músculo o material" [value]="query()" (input)="query.set($any($event.target).value)" autocomplete="off" enterkeyhint="search">
-    <select aria-label="Músculo" (change)="muscle.set($any($event.target).value)"><option value="">Todos los músculos</option>@for (m of muscles; track m[0]) { <option [value]="m[0]" [selected]="m[0] === muscle()">{{ m[1] }}</option> }<option value="cardio" [selected]="muscle() === 'cardio'">Cardio</option></select></div>
+  template: `<div class="tools"><input type="search" aria-label="Buscar ejercicio" [placeholder]="only() ? 'Nombre o tipo' : 'Nombre, músculo o material'" [value]="query()" (input)="query.set($any($event.target).value)" autocomplete="off" enterkeyhint="search">
+    @if (!only()) { <select aria-label="Músculo" (change)="muscle.set($any($event.target).value)"><option value="">Todos los músculos</option>@for (m of muscles; track m[0]) { <option [value]="m[0]" [selected]="m[0] === muscle()">{{ m[1] }}</option> }<option value="cardio" [selected]="muscle() === 'cardio'">Cardio</option></select> }</div>
     <p class="muted" role="status">{{ found().length === 1 ? '1 ejercicio' : found().length + ' ejercicios' }}</p>
     @for (g of shown(); track g.name) { @if (g.name) { <h3>{{ g.name }}@if (g.note) { <small>{{ g.note }}</small> }</h3> }<ul [attr.aria-label]="g.name || null">@for (x of g.list; track x.id) { <li><button type="button" (click)="pick.emit(x)"><exercise-pill [x]="x">{{ chosen().has(x.id) ? 'Añadido · ' : x.own ? 'Tuyo · ' : '' }}{{ about(x) }}</exercise-pill></button></li> }</ul> }<div #end class="end"></div>`,
   styles: `:host{display:grid;gap:10px} .tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;position:sticky;top:0;clip-path:inset(0 -6px);padding:6px 0;z-index:2}
@@ -22,7 +22,7 @@ const PAGE = 30;
 })
 export class ExerciseList {
   private readonly all = inject(Exercises).all; readonly chosen = input<ReadonlySet<string>>(new Set()); readonly pick = output<Exercise>(); readonly muscles = Object.entries(MUSCLES);
-  readonly query = signal(''); readonly muscle = signal(''); readonly found = computed(() => search(this.all(), this.query(), this.muscle())); /** Lo que va por delante al añadir. Sin esto salen todos juntos. */ readonly offer = input<Offer | null>(null);
+  readonly query = signal(''); readonly muscle = signal(''); /** Solo los de ese filtro, sin poder cambiarlo. */ readonly only = input(''); readonly found = computed(() => search(this.all(), this.query(), this.only() || this.muscle())); /** Lo que va por delante al añadir. Sin esto salen todos juntos. */ readonly offer = input<Offer | null>(null);
   /** Primero los usados; si no se ha buscado nada, las recomendaciones; y después, el resto. */
   private readonly groups = computed<Group[]>(() => {
     const o = this.offer(), all = this.found(); if (!o) return [{ name: '', list: all }];

@@ -9,9 +9,9 @@ const day = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric' }
 /** Todas las sesiones hechas, por meses. Desde el resumen de cada una se corrige o se borra. */
 @Component({
   selector: 'page-sessions', imports: [Back, Icon, RouterLink], changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<header class="bar"><ui-back to="/progreso"/><h1>Sesiones hechas</h1></header>@if (data.ready()) { <main class="page"><a class="btn" routerLink="/otro-dia"><ui-icon name="plus"/>Apuntar otro día</a>
+  template: `<header class="bar"><ui-back to="/progreso"/><h1>Sesiones hechas</h1></header>@if (data.ready()) { <main class="page"><div class="act"><a class="btn" routerLink="/otro-dia"><ui-icon name="plus"/>Apuntar otro día</a><a class="btn" routerLink="/cardio"><ui-icon name="cardio"/>Apuntar cardio</a></div>
     @for (m of months(); track m.name) { <section [attr.aria-label]="m.name"><h2>{{ m.name }}<small>{{ m.list.length === 1 ? '1 sesión' : m.list.length + ' sesiones' }}</small></h2><ul>@for (x of m.list; track x.s.id) { <li><a class="panel" [routerLink]="['/hecha', x.s.id]"><b>{{ x.s.name }}</b><small>{{ x.day }} · {{ x.about }}</small></a></li> }</ul></section> } @empty { <p class="muted">Aquí saldrán las sesiones que vayas terminando.</p> }</main> }`,
-  styles: `section,ul{display:grid;gap:10px} ul{list-style:none;padding:0} li{content-visibility:auto;contain-intrinsic-size:auto 78px;border-radius:20px} h2 small{margin-left:8px;font:500 .9375rem/1.4 var(--body);color:var(--muted)} a.panel{gap:2px;padding:14px 18px;color:inherit;text-decoration:none;overflow-wrap:anywhere} a.panel small{color:var(--muted);font-size:.9375rem} .btn{min-height:52px}`,
+  styles: `section,ul{display:grid;gap:10px} ul{list-style:none;padding:0} li{content-visibility:auto;contain-intrinsic-size:auto 78px;border-radius:20px} h2 small{margin-left:8px;font:500 .9375rem/1.4 var(--body);color:var(--muted)} a.panel{gap:2px;padding:14px 18px;color:inherit;text-decoration:none;overflow-wrap:anywhere} a.panel small{color:var(--muted);font-size:.9375rem} .act{flex-wrap:wrap} .btn{flex:1 1 10rem;min-height:52px}`,
 })
 export class SessionsPage {
   readonly data = inject(Data); private readonly history = inject(History);

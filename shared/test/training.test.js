@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { isReady, kg, loadText, readValue, setsText, showValue, stepOf } from '../src/load.js';
 import { decodePlan } from '../src/plan.js';
-import { activeOf, add, addRow, begin, cardsOf, change, drop, endOf, IDLE, isForgotten, isFull, joinOpen, log, move, nextOf, pastOf, planFor, recent, record, removeRow, setsOf, unlog } from '../src/training.js';
+import { IDLE, activeOf, add, addRow, begin, cardsOf, change, drop, endOf, isForgotten, isFull, joinOpen, log, move, nextOf, pastOf, planFor, recent, record, removeRow, setsOf, unlog, whole } from '../src/training.js';
 import { ago, daysBetween, duration } from '../src/when.js';
 
 const L = (/** @type {number | null} */ weight, /** @type {number | null} */ reps = null, /** @type {number | null} */ secs = null) => ({ weight, reps, secs });
@@ -111,4 +111,11 @@ test('T20-C2 · el ejercicio que se empieza va detrás del último terminado', (
 test('T20-C3 · después de un ejercicio toca el siguiente sin terminar', () => {
   const items = ['a', 'b', 'c'].map((id, i) => item(id, i, '1:1:')), next = (/** @type {string} */ id, /** @type {string[]} */ ...l) => nextOf(cardsOf('s1', items, l.map((i) => done(`${i}0`, i, 0))), id)?.item.id;
   assert.equal(next('a', 'a'), 'b'); assert.equal(next('a', 'a', 'b'), 'c'); assert.equal(next('c', 'c'), 'a', 'si detrás no queda ninguno, el primero'); assert.equal(next('b', 'a', 'b', 'c'), undefined);
+});
+
+test('una sesión de un solo ejercicio se guarda entera, terminada y con todo hecho', () => {
+  const l = whole({ id: 'ses1', item: 'item1', name: 'Correr en cinta', start: 1000, end: 5000, exercise: 'c-running-treadmill', plan: 't450v10000+t150v12000;t450v10000' });
+  assert.deepEqual(l.map((x) => [x.do, x.entity]), [['create', 'session'], ['create', 'item'], ['create', 'set'], ['create', 'set']]); assert.deepEqual(l[0].fields, { name: 'Correr en cinta', start: 1000, end: 5000 });
+  assert.deepEqual(l.slice(2).map((x) => x.fields), [{ item: 'item1', slot: 0, at: 1000, legs: 't450v10000+t150v12000' }, { item: 'item1', slot: 1, at: 1001, legs: 't450v10000' }]);
+  const [card] = cardsOf('ses1', [{ id: 'item1', ...l[1].fields }], l.slice(2).map((x, i) => ({ id: `set${i}`, ...x.fields }))); assert.equal(card.done, card.rows.length);
 });

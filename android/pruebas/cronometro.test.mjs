@@ -33,7 +33,7 @@ test('T02-C3 · si Android cierra la aplicación, al volver el tiempo es el corr
   await shade(true); const outside = await inNotice(); assert.ok(outside.at >= t + 5, 'la notificación sigue sin la aplicación'); await shade(false);
   app = await open(); const now = await inApp(app); near(now, t + (Date.now() - from) / 1000, 1.3, 'al volver'); app.close();
   // Los botones funcionan con la aplicación cerrada.
-  await home(); await kill(); await shade(true); await touch('Pausa'); const stopped = await inNotice(); assert.equal(stopped.running, false); await shade(false);
+  await home(); await kill(); await shade(true); await touch('Pausa'); const stopped = await until('se ha parado', async () => { const n = await inNotice(); return n.running ? null : n; }); await shade(false); // antes Android tiene que despertarla
   app = await open(); assert.equal(await inApp(app), stopped.at); await app.see('Seguir'); app.close();
 });
 

@@ -36,6 +36,11 @@ export function suggested(sessions, now) {
   const last = new Date(Math.max(0, ...sessions.map((s) => s.start))), d = new Date(now), known = sessions.length > 0;
   const start = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1, known ? last.getHours() : 18, known ? Math.floor(last.getMinutes() / 15) * 15 : 0).getTime(); return { start, end: start };
 }
+/** Cuándo fue algo de lo que solo se sabe cuánto duró. Sin decir cuándo, acaba de terminar; si se dice sin duración, vale la suya, sin pasarse de ahora. @param {When | null} when @param {{ secs: number, noSecs: number }} took lo que suma, y a cuántas partes les falta el tiempo @param {number} now @returns {When} */
+export function endingAt(when, { secs, noSecs }, now) {
+  const ms = noSecs ? 0 : Math.min(MAX_LENGTH, secs * 1000); if (!when) return { start: now - ms, end: now };
+  return when.end > when.start ? when : { start: when.start, end: Math.min(Math.max(now, when.start), when.start + ms) };
+}
 /** Solo la que se acaba de terminar se puede volver a poner en marcha: con una de otro día, contaría todo el tiempo que ha pasado. @param {Session} s @param {number} now */
 export const canReopen = (s, now) => !!s.end && now - s.end <= IDLE;
 /** Las terminadas, de la más nueva a la más antigua. @param {Session[]} sessions */

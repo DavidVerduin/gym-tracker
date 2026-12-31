@@ -65,6 +65,12 @@ test('la ficha aguanta al recargar y con el texto al doble', async ({ page }, in
   await page.goto('/'); await begin(page, DAY); await open(page, 'Press de banca'); await page.reload(); await expect(sheet(page)).toBeVisible(); await bigText(page); await fits(page); await uncut(page); await page.screenshot({ path: `test-results/shots/64-ficha-doble-${info.project.name}.png` }); await page.keyboard.press('Escape'); await expect(sheet(page)).toHaveCount(0); await expect(page).toHaveURL(/\/$/);
 });
 
+test('lo que se empieza a escribir nada más confirmar otra cifra no lo borra la pantalla al repintarse', async ({ page }) => {
+  await page.goto('/'); await begin(page, [[BENCH, bench]]); await open(page, 'Press de banca'); const rest = field(page, 'Descanso'), saved = async () => (await dump(page, 'item'))[0][0]['rest'] ?? null; await retype(rest, '90'); await rest.press('Enter'); await expect.poll(saved).toBe(90);
+  // Todo de un tirón, sin dejar que repinte entre medias: escribiendo desde fuera solo pasaría alguna vez.
+  await rest.evaluate((i: HTMLInputElement) => { const write = (text: string) => { i.focus(); i.select(); if (text) document.execCommand('insertText', false, text); else document.execCommand('delete'); }; write(''); i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); write('45'); });
+  await expect.poll(saved).toBeNull(); await expect(rest).toHaveValue('45'); await rest.press('Enter'); await expect.poll(saved).toBe(45); await expect(rest).toHaveValue('45');
+});
 test('si un dato cambia por otro lado mientras se escribe, no se pierde lo escrito', async ({ page }) => {
   await page.goto('/'); await begin(page, [[BENCH, bench]]); await open(page, 'Press de banca'); const weight = field(page, 'Peso'), from = (kg: number) => run(page, [{ do: 'edit', id: 'ses1-i0', changes: { plan: bench.replaceAll('60000', String(kg * 1000)).replace(':8:', ':10:') } }]);
   // En Safari la cifra se queda seleccionada un instante después del toque.

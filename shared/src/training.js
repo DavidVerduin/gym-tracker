@@ -96,6 +96,8 @@ export const planFor = (past, measure, plan) => [past?.plan, plan].find((p) => p
 export const begin = ({ id, name, start, end, template }, todo) => [{ do: 'create', entity: 'session', id, fields: { name, start, ...(end === undefined ? {} : { end }), ...(template ? { template } : {}) } }, ...add(id, todo, 0)];
 /** @param {string} session @param {Todo[]} todo @param {number} order a partir de qué puesto @returns {Change[]} */
 export const add = (session, todo, order) => todo.map(({ exercise, plan, rest }, i) => ({ do: 'create', entity: 'item', fields: { session, exercise, order: order + i, plan, ...(rest == null ? {} : { rest }) } }));
+/** Una sesión ya terminada, con un solo ejercicio y todo hecho. @param {{ id: string, item: string, name: string, start: number, end: number, exercise: string, plan: string }} s @returns {Change[]} */
+export const whole = ({ id, item, name, start, end, exercise, plan }) => [...begin({ id, name, start, end }, []), { do: 'create', entity: 'item', id: item, fields: { session: id, exercise, order: 0, plan } }, ...log({ item: { id: item, session: id, exercise, order: 0, plan }, rows: [], done: 0 }, rowsOf({ plan }, []), start)];
 /** Quita un ejercicio con sus series, o una sesión entera. @param {Card[]} cards @param {string} [session] @returns {Change[]} */
 export const drop = (cards, session) => [...cards.flatMap((c) => [...c.rows.flatMap((r) => (r.id ? [r.id] : [])), c.item.id]), ...(session ? [session] : [])].map((id) => ({ do: 'delete', id }));
 
