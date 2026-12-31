@@ -21,7 +21,7 @@ const flat = matchMedia('(prefers-reduced-motion:reduce)');
   selector: 'route-map', imports: [Icon, RouteShape], changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[attr.data-view]': 'maps.view().base', '[attr.data-ready]': 'ready() || null', '[attr.data-at]': 'where()' },
   template: `<div #box class="box" [class.off]="plain()"></div>
-    @if (plain()) { <route-shape role="img" [attr.aria-label]="label()" [spots]="spots()" [here]="here()"/> }
+    @if (plain()) { <route-shape role="img" [attr.aria-label]="label()" [spots]="spots()" [colors]="colors()" [pick]="pick()" [here]="here() ?? point()"/> }
     @else { <div class="tools"><div class="base" role="group" aria-label="Tipo de mapa">@for (b of bases; track b.id) { <button type="button" [attr.aria-pressed]="maps.view().base === b.id" (click)="maps.set({ base: b.id })">{{ b.name }}</button> }</div>
       <div class="side"><button type="button" class="round" aria-label="Vista 3D" [attr.aria-pressed]="maps.view().tilt" (click)="maps.set({ tilt: !maps.view().tilt })">3D</button>@if (away()) { <button type="button" class="round" [attr.aria-label]="follow() ? 'Volver a donde estoy' : 'Ver la ruta entera'" (click)="home()"><ui-icon [name]="follow() ? 'here' : 'fit'"/></button> }</div></div>
       <a class="credit" target="_blank" rel="noreferrer" [href]="source().link">{{ source().credit }}</a> }

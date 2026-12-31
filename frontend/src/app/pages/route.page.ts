@@ -25,7 +25,7 @@ const COLORS = Array.from({ length: TONES }, (_, i) => toneColor(i / (TONES - 1)
   selector: 'page-route', imports: [AltProfile, Back, Icon, KmList, RouteMap, RouterLink], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<header class="bar"><ui-back [to]="back()"/><h1>{{ name() }}</h1>@if (r()) { <button type="button" class="btn icon" aria-label="Borrar la ruta" (click)="remove()"><ui-icon name="trash"/></button> }</header>
     <main class="page">@if (r(); as r) {
-      <div class="map"><route-map [label]="'Mapa de la ruta: ' + name()" [spots]="r.spots" [colors]="colors()" [marks]="marks()" [pick]="part()" [point]="point()"/><p class="key" aria-hidden="true">Lento<i [style.background-image]="ramp"></i>Rápido</p></div>
+      <div class="map"><route-map label="Mapa de la ruta" [spots]="r.spots" [colors]="colors()" [marks]="marks()" [pick]="part()" [point]="point()"/><p class="key" aria-hidden="true">Lento<i [style.background-image]="ramp"></i>Rápido</p></div>
       @if (met().length) { <section class="panel met" aria-labelledby="met"><h2 id="met">{{ met().length === 1 ? '¡Meta conseguida!' : '¡Metas conseguidas!' }}</h2><ul>@for (v of met(); track v.goal.id) { <li><ui-icon name="check"/><b>{{ v.text }}</b></li> }</ul></section> }
       <section class="panel" aria-label="La ruta"><p class="muted">{{ when() }}</p><dl>@for (n of nums(); track n.name) { <div><dt>{{ n.name }}</dt><dd>{{ n.text }}</dd></div> }</dl>
         @if (r.source === 'gps') { <p class="muted" role="status">El desnivel es aproximado, porque sale del GPS. Se corrige solo con un mapa de alturas en cuanto haya conexión.</p> } @else if (r.source === 'none') { <p class="muted">El GPS no dio la altura, así que no hay desnivel.</p> }

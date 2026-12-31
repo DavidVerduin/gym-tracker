@@ -107,7 +107,7 @@ test('T36-C7 · se lee en un móvil pequeño, con el texto al doble, en los seis
   await maps(page); await page.setViewportSize({ width: 360, height: 640 }); await open(page, HILLY); await fits(page, 'la ruta'); await uncut(page, 'la ruta');
   for (const { id } of THEMES) { await page.evaluate((t) => { localStorage.setItem('gym.tema', t); }, id); await page.reload(); await expect(kms(page)).toHaveCount(5); await kms(page).nth(1).click(); await slider(page).focus(); await page.keyboard.press('PageUp'); await a11y(page, id); await page.screenshot({ path: `test-results/shots/212-ruta-${id}-${info.project.name}.png`, fullPage: true }); }
   // Todo está también en palabras: el mapa y el dibujo del perfil no dicen nada que no se pueda leer.
-  await expect(map(page).getByRole('region', { name: 'Mapa de la ruta: Correr fuera' }).or(map(page).getByRole('img', { name: 'Mapa de la ruta: Correr fuera' }))).toHaveCount(1); await expect(slider(page)).toHaveAttribute('aria-valuetext', /Kilómetro 1,0, a .* min\/km, \d+ m de altura/);
+  await expect(map(page).getByRole('region', { name: 'Mapa de la ruta' }).or(map(page).getByRole('img', { name: 'Mapa de la ruta' }))).toHaveCount(1); await expect(slider(page)).toHaveAttribute('aria-valuetext', /Kilómetro 1,0, a .* min\/km, \d+ m de altura/);
   await bigText(page); await fits(page, 'texto al doble'); await uncut(page, 'texto al doble');
 });
 
