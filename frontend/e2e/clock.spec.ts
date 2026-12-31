@@ -1,5 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 import { errorsOf, fits, shot } from './helpers';
+import { native, tell, timer } from './native';
 
 const time = (page: Page) => page.getByRole('timer');
 let since = 0;
@@ -27,6 +28,11 @@ test('T02-C6 · al volver a la pestaña el tiempo es correcto, y también al rec
   await page.getByRole('button', { name: 'Iniciar', exact: true }).click(); await away(page, 12 * 60_000 + 34_000); await reads(page, 754);
   await page.reload(); await page.clock.runFor(1_000); await reads(page, 755);
   await page.clock.setSystemTime(new Date('2026-06-01T08:00:00')); await page.clock.runFor(2_000); await reads(page, 757); // le atrasan la hora
+});
+
+test('en la APK, lo que tarda en llegar el tiempo de Android también cuenta', async ({ page }) => {
+  since = Date.now(); const s = { running: true, elapsed: 60_000, allowed: true, at: since - 30_000 }; await native(page, { Timer: { ...timer, get: s } }); await page.goto('/'); await reads(page, 90);
+  await tell(page, 'Timer', { ...s, running: false }); await expect(time(page)).toHaveAccessibleName('01:00'); // parado, no
 });
 
 test('dos pestañas enseñan el mismo cronómetro', async ({ page, context }) => {

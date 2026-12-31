@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { APP, screen, seconds, until } from './movil.mjs';
 
 export const inApp = async (app) => seconds(await app.eval('document.querySelector("[role=timer]").getAttribute("aria-label")'));
+/** En marcha, el tiempo justo cuando cambia, y la hora del móvil en ese instante. Entre dos lecturas no cuenta ni la parte del segundo que no se ve ni lo que tarde en contestar. */
+export const onTick = async (app) => { const [label, read] = await app.eval('new Promise((ok) => { const c = document.querySelector("[role=timer]"), o = new MutationObserver(() => { o.disconnect(); ok([c.getAttribute("aria-label"), Date.now()]); }); o.observe(c, { attributeFilter: ["aria-label"] }); })'); return { at: seconds(label), read }; };
 /** El tiempo que se lee en la notificación. */
 export const inNotice = () => until('se lee el tiempo en la notificación', () => {
   const l = screen().filter((n) => n.from === 'com.android.systemui' || n.from === APP), i = l.findIndex((n) => /^Cronómetro en marcha$|· en pausa$/.test(n.text));

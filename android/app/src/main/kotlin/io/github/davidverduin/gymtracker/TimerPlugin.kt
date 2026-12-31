@@ -21,7 +21,8 @@ class TimerPlugin : Plugin() {
     override fun load() { TimerStore.listener = { notifyListeners("change", state()) } }
     override fun handleOnDestroy() { TimerStore.listener = null }
 
-    private fun state(): JSObject { val t = store.read(); return JSObject().put("running", t.running).put("elapsed", t.elapsed(store.now())).put("allowed", TimerNotice(context).allowed()) }
+    /** `at`: a qué hora se ha mirado. Con el móvil ocupado tarda en llegar a la interfaz, y ese rato también cuenta. */
+    private fun state(): JSObject { val t = store.read(); val n = store.now(); return JSObject().put("running", t.running).put("elapsed", t.elapsed(n)).put("at", n.wall).put("allowed", TimerNotice(context).allowed()) }
     private fun change(call: PluginCall, f: (Timer, Now) -> Timer) { store.update(f); call.resolve(state()) }
 
     @PluginMethod fun get(call: PluginCall) = call.resolve(state())
