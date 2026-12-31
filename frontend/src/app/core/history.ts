@@ -1,20 +1,24 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { randomId } from '@shared/client/engine.js';
+import { isCardio } from '@shared/src/cardio.js';
 import type { Exercise } from '@shared/src/exercises.js';
-import { isReady } from '@shared/src/load.js';
+import { isReady, setsText } from '@shared/src/load.js';
 import { finished, type When } from '@shared/src/past.js';
 import { add, begin, drop, log, move, planFor, type Todo } from '@shared/src/training.js';
 import type { Source } from './panels';
+import { Routes } from './routes';
 import { listed, nameOf, nextRow, sayNext, Training, type View } from './training';
 
 /** Las sesiones ya hechas: apuntarlas después, corregirlas o borrarlas. Nada de esto toca la que esté en marcha ni el cronómetro. */
 @Injectable({ providedIn: 'root' })
 export class History {
-  private readonly t = inject(Training);
-  /** Todas, de la más nueva a la más antigua, con lo que se hizo. Se reparten los ejercicios una sola vez: con años de datos, buscarlos sesión a sesión tarda. */
+  private readonly t = inject(Training); private readonly routes = inject(Routes);
+  /** Todas, de la más nueva a la más antigua, con lo que se hizo y el dibujo de su ruta, si se grabó. Se reparten los ejercicios una sola vez: con años de datos, buscarlos sesión a sesión tarda. */
   readonly all = computed(() => {
-    const by = this.t.by(), of = new Map<string, { exercise: string; order: number }[]>(); for (const i of this.t.items()) if (by.has(i.id)) { const l = of.get(i.session); if (l) l.push(i); else of.set(i.session, [i]); }
-    return finished(this.t.sessions()).map((s) => ({ s, about: listed((of.get(s.id) ?? []).sort((a, b) => a.order - b.order).map((i) => this.t.exercise(i.exercise).name), 'Nada apuntado') }));
+    const by = this.t.by(), of = new Map<string, { id: string; exercise: string; order: number }[]>(); for (const i of this.t.items()) if (by.has(i.id)) { const l = of.get(i.session); if (l) l.push(i); else of.set(i.session, [i]); }
+    return finished(this.t.sessions()).map((s) => { const l = (of.get(s.id) ?? []).sort((a, b) => a.order - b.order); let shape: string | null = null; for (const i of l) for (const x of by.get(i.id)!) shape ??= this.routes.shape(x.id); const x = l.length === 1 ? this.t.exercise(l[0].exercise) : null;
+      // Una salida suelta ya lleva su nombre: lo que falta por saber es cuánto fue.
+      return { s, shape, about: x && isCardio(x.measure) && x.name === s.name ? setsText([...by.get(l[0].id)!].sort((a, b) => a.slot - b.slot), x.measure).split(' · ').slice(0, 2).join(' · ') : listed(l.map((i) => this.t.exercise(i.exercise).name), 'Nada apuntado') }; });
   });
   /** Guarda una que ya pasó y dice cuál es, para seguir apuntándola. */
   async create({ start, end }: When, todo: () => Todo[], name = nameOf(start), template?: string) { const id = randomId(); return (await this.t.act(() => begin({ id, name, start, end, template }, todo()))) ? id : null; }

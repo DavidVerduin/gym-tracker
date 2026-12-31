@@ -176,6 +176,17 @@ export function at({ spots }, d) {
 /** Metros por hora alrededor de un punto, mirando cien metros. @param {Route} r @param {number} d */
 export function speedAt(r, d) { const end = r.spots.at(-1)?.d ?? 0, a = Math.max(0, Math.min(d - 50, end - 100)), b = Math.min(end, a + 100), secs = b > a ? at(r, b).t - at(r, a).t : 0; return secs > 0 ? ((b - a) / secs) * 3600 : 0; }
 
+/** Segundos del tramo más rápido de esa distancia, esté donde esté. Nulo si la ruta no llega. @param {Pick<Route, 'spots'>} r @param {number} dist metros @returns {number | null} */
+export function fastest({ spots }, dist) {
+  const n = spots.length; if (n < 2 || dist <= 0 || spots[n - 1].d - spots[0].d < dist) return null; let best = Infinity;
+  /** Cuándo se llegó a unos metros, entre un punto y el siguiente. @param {number} i @param {number} d */
+  const when = (i, d) => { const p = spots[i], q = spots[i + 1]; return p.t + ((q.t - p.t) * (d - p.d)) / (q.d - p.d); };
+  // Entre dos puntos se va siempre igual, así que el mejor tramo empieza o acaba justo en uno.
+  for (let i = 0, j = 0; i < n && spots[i].d + dist <= spots[n - 1].d; i++) { const to = spots[i].d + dist; while (spots[j].d < to) j++; best = Math.min(best, (spots[j].d === to ? spots[j].t : when(j - 1, to)) - spots[i].t); }
+  for (let j = n - 1, i = n - 1; j >= 0 && spots[j].d - dist >= spots[0].d; j--) { const from = spots[j].d - dist; while (spots[i].d > from) i--; best = Math.min(best, spots[j].t - (spots[i].d === from ? spots[i].t : when(i, from))); }
+  return Math.round(best);
+}
+
 /** Los niveles con los que se pinta el ritmo en el mapa. */
 export const TONES = 9;
 /** Cómo de deprisa se iba al llegar a cada punto, comparado con el resto de la ruta: de 0, lo más lento, a `TONES - 1`. Lo muy distinto de lo demás no cuenta para la escala, y una ruta pareja sale pareja. @param {Route} r */

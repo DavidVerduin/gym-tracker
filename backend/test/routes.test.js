@@ -75,3 +75,16 @@ test('T37-C7 · con un servidor que aún no guarda rutas, la app espera sin pedi
   // Aunque haya dicho que sí las guarda: si al subirla contesta que eso no existe, no se da por subida.
   let old = true; const e = device(Object.assign(Object.create(c), { req: async (m, ...a) => (old && m === 'PUT' ? { status: 404, body: {} } : c.req(m, ...a)) })); await e.store.write('ruta-2', line()); await e.sync(5); assert.equal(await e.waiting(), 1); old = false; await e.sync(); assert.equal(await e.waiting(), 0); assert.equal((await c.get('/api/routes/ruta-2')).body.text, line());
 });
+test('T38-C4 · lo que se sabe de cada ruta se guarda aparte, se pone al día con ella y se rehace si falta', async () => {
+  const idb = new IDBFactory(), old = await openDbOf(idb, 1); await old.put({ id: 'de-antes', text: line(120), sent: true, at: 1 }); await old.put({ id: 'rota', text: 'AAAA', sent: true, at: 1 }); await old.put({ id: 'borrada', text: null, sent: false, at: 1 }); old.close();
+  const seen = [], store = openRoutes(idb, 'rutas', (l) => seen.push(l)), by = async () => Object.fromEntries((await store.lights()).map((l) => [l.id, l])), a = await by(); assert.deepEqual(Object.keys(a).sort(), ['borrada', 'de-antes', 'rota']); assert.deepEqual([a['de-antes'].brief.dist, a['de-antes'].brief.secs, a['de-antes'].here, a['de-antes'].source], [119 * 33, 1200, true, 'baro']); assert.deepEqual([a.rota.brief, a.borrada.brief, a.borrada.here, a.borrada.sent], [null, null, false, false]); assert.deepEqual(await by(), a);
+  // Marcarla como subida no obliga a leerla; cambiarla o borrarla, sí.
+  await store.change('de-antes', (r) => ({ ...r, sent: false })); assert.equal(seen.at(-1).sent, false); assert.deepEqual(seen.at(-1).brief, a['de-antes'].brief); await store.write('de-antes', line(200)); assert.equal((await by())['de-antes'].brief.dist, 199 * 33); await store.write('de-antes', null); assert.deepEqual([(await by())['de-antes'].brief, (await by())['de-antes'].here], [null, false]);
+  // Hecho con las cuentas de otra versión: se rehace.
+  await store.write('otra', line(50)); await store.close(); const db = await openDbOf(idb, 2), l = await db.brief('otra'); await db.keep({ ...l, brief: { ...l.brief, v: 0, dist: 1 } }); db.close(); const again = openRoutes(idb, 'rutas'); assert.equal((await again.lights()).find((x) => x.id === 'otra').brief.dist, 49 * 33);
+});
+/** La base de un dispositivo, abierta a mano como la dejaría esa versión de la aplicación. */
+async function openDbOf(idb, version) {
+  const wait = (r) => new Promise((ok, ko) => { r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }), o = idb.open('rutas', version); o.onupgradeneeded = () => o.result.createObjectStore('routes', { keyPath: 'id' }); const db = await wait(o), of = (name) => db.transaction(name, 'readwrite').objectStore(name);
+  return { put: (r) => wait(of('routes').put(r)), brief: (id) => wait(of('briefs').get(id)), keep: (l) => wait(of('briefs').put(l)), close: () => db.close() };
+}

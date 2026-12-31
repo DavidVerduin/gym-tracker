@@ -11,8 +11,6 @@ import { CardioEntryPage } from './pages/cardio-entry.page';
 import { CardioPage } from './pages/cardio.page';
 import { DonePage } from './pages/done.page';
 import { ExercisePage } from './pages/exercise.page';
-import { PeoplePage } from './pages/people.page';
-import { InvitePage } from './pages/invite.page';
 import { ExercisesPage } from './pages/exercises.page';
 import { OtherDayPage } from './pages/other-day.page';
 import { PastPage } from './pages/past.page';
@@ -20,12 +18,12 @@ import { PlanPage } from './pages/plan.page';
 import { PreparePage } from './pages/prepare.page';
 import { ProgramPage } from './pages/program.page';
 import { ProgressPage } from './pages/progress.page';
-import { QualityPage } from './pages/quality.page';
 import { SessionPage } from './pages/session.page';
 import { SessionsPage } from './pages/sessions.page';
 import { SettingsPage } from './pages/settings.page';
 import { Toasts } from './ui/toasts';
 
+/** Con `loadComponent`, las que se usan poco: van aparte y solo se cargan al entrar. */
 export const routes: Routes = [
   { path: '', component: SessionPage, title: 'Ogagym' },
   { path: 'hecha/:id', component: DonePage, title: 'Resumen · Ogagym' },
@@ -39,13 +37,12 @@ export const routes: Routes = [
   { path: 'grupo/:id', component: ProgramPage, title: 'Grupo · Ogagym' },
   { path: 'progreso', component: ProgressPage, title: 'Progreso · Ogagym' },
   { path: 'progreso/:id', component: ExercisePage, title: 'Progreso · Ogagym' },
-  { path: 'analisis', component: QualityPage, title: 'Análisis · Ogagym' },
+  { path: 'analisis', loadComponent: () => import('./pages/quality.page').then((m) => m.QualityPage), title: 'Análisis · Ogagym' },
   { path: 'ajustes', component: SettingsPage, title: 'Ajustes · Ogagym' },
   { path: 'cuenta', component: AccountPage, title: 'Cuenta · Ogagym' },
-  { path: 'cuentas', component: PeoplePage, title: 'Cuentas de la casa · Ogagym' },
-  { path: 'invitacion', component: InvitePage, title: 'Invitación · Ogagym' },
+  { path: 'cuentas', loadComponent: () => import('./pages/people.page').then((m) => m.PeoplePage), title: 'Cuentas de la casa · Ogagym' },
+  { path: 'invitacion', loadComponent: () => import('./pages/invite.page').then((m) => m.InvitePage), title: 'Invitación · Ogagym' },
   { path: 'ejercicios', component: ExercisesPage, title: 'Ejercicios · Ogagym' },
-  // Aparte: solo se cargan al entrar.
   { path: 'mapas', loadComponent: () => import('./pages/maps.page').then((m) => m.MapsPage), title: 'Mapas · Ogagym' },
   { path: 'ruta/:id', loadComponent: () => import('./pages/route.page').then((m) => m.RoutePage), title: 'Ruta · Ogagym' },
   { path: '**', redirectTo: '' },

@@ -3,6 +3,7 @@ import { cardioWeek } from '@shared/src/cardio-progress.js';
 import { check, goalText, type Check, type Goal } from '@shared/src/goals.js';
 import { Data } from './data';
 import { Exercises } from './exercises';
+import { Routes } from './routes';
 import { Training } from './training';
 
 export type { Goal };
@@ -11,8 +12,8 @@ export interface GoalView extends Check { goal: Goal; text: string }
 /** Las metas. Lo que se lleva de cada una se calcula de lo apuntado: aquí solo se guarda qué se quiere conseguir. */
 @Injectable({ providedIn: 'root' })
 export class Goals {
-  private readonly exercises = inject(Exercises); private readonly t = inject(Training); private readonly all = inject(Data).list<Goal>('goal');
-  private readonly log = computed(() => ({ sessions: this.t.sessions(), items: this.t.items(), by: this.t.by(), exercise: (id: string) => this.exercises.get(id) }));
+  private readonly exercises = inject(Exercises); private readonly t = inject(Training); private readonly routes = inject(Routes); private readonly all = inject(Data).list<Goal>('goal');
+  private readonly log = computed(() => ({ sessions: this.t.sessions(), items: this.t.items(), by: this.t.by(), exercise: (id: string) => this.exercises.get(id), tracks: this.routes.track }));
   look(goal: Goal): GoalView { return { goal, text: goalText(goal, (id) => this.exercises.get(id)), ...check(goal, this.log(), Date.now()) }; }
   /** El cardio de esta semana. */ readonly week = computed(() => cardioWeek(this.log(), Date.now()));
   private readonly views = computed(() => this.all().map((g) => this.look(g)).sort((a, b) => (a.goal.due ?? '9').localeCompare(b.goal.due ?? '9') || a.goal.from - b.goal.from || (a.goal.id < b.goal.id ? -1 : 1)));
