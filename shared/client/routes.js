@@ -1,24 +1,34 @@
 /** Las rutas grabadas en este dispositivo y cómo se ponen al día con el servidor. Van aparte de los demás datos porque ocupan mucho más: cada una se envía sola y solo si ha cambiado. */
+import { BRIEF, brief } from '../src/brief.js';
+import { decodeRoute, sourceOf } from '../src/route.js';
 import { openDb, req } from './db.js';
 import { SyncError } from './sync.js';
 
 /**
  * `text` es nulo si se ha borrado. `sent`: si el servidor ya lo sabe. `at`: cuándo se cambió, para saber cuál vale. `seq`: el número que le dio el servidor.
  * @typedef {{ id: string, text: string | null, sent: boolean, at: number, seq?: number }} Row
+ * Lo que se sabe de una ruta sin leerla. Sin `brief`, se ha borrado o está estropeada. @typedef {{ id: string, here: boolean, sent: boolean, source?: import('../src/route.js').Source, brief: import('../src/brief.js').Brief | null }} Light
  * @typedef {ReturnType<typeof openRoutes>} Store
  */
 
-/** @param {IDBFactory} idb @param {string} name @param {(row: Row) => void} [changed] Se llama con cada una que cambia. */
+/** @param {IDBFactory} idb @param {string} name @param {(row: Light) => void} [changed] Se llama con cada una que cambia. */
 export function openRoutes(idb, name, changed = () => {}) {
   /** @type {ReturnType<typeof openDb> | undefined} */ let db;
-  /** @template T @param {IDBTransactionMode} mode @param {(s: IDBObjectStore) => Promise<T>} fn @returns {Promise<T>} */
-  const tx = async (mode, fn) => (await (db ??= openDb(idb, name, 1, (d) => { d.createObjectStore('routes', { keyPath: 'id' }); }))).tx(['routes'], mode, (s) => fn(s['routes']));
+  /** @template T @param {IDBTransactionMode} mode @param {(routes: IDBObjectStore, briefs: IDBObjectStore) => Promise<T>} fn @returns {Promise<T>} */
+  const tx = async (mode, fn) => (await (db ??= openDb(idb, name, 2, (d, from) => { if (!from) d.createObjectStore('routes', { keyPath: 'id' }); d.createObjectStore('briefs', { keyPath: 'id' }); }))).tx(['routes', 'briefs'], mode, (s) => fn(s['routes'], s['briefs']));
+  /** @param {Row} row @returns {Light} */
+  const lighten = ({ id, text, sent }) => { const r = decodeRoute(text); return { id, here: !!text, sent, source: text ? sourceOf(text) : undefined, brief: r && brief(r) }; };
   /** Cambia una fila según lo que haya en ese momento: entre leer y guardar no se cuela otro cambio. @param {string} id @param {(old: Row | undefined) => Row | null} fn Nulo: se deja como está. */
-  const change = async (id, fn) => { const row = await tx('readwrite', async (s) => { const next = fn(await req(s.get(id))); if (next) await req(s.put(next)); return next; }); if (row) changed(row); return row; };
+  const change = async (id, fn) => { const done = await tx('readwrite', async (s, briefs) => { const old = await req(s.get(id)), next = fn(old); if (!next) return null; const known = old && old.text === next.text ? await req(briefs.get(id)) : null, light = known ? { ...known, sent: next.sent } : lighten(next); s.put(next); await req(briefs.put(light)); return { next, light }; }); if (done) changed(done.light); return done?.next ?? null; };
   /** Un cambio hecho aquí vale más que lo que había, aunque el reloj vaya atrasado. @param {string} id @param {string | null} text @param {number} [now] */
   const write = (id, text, now = Date.now()) => change(id, (old) => ({ ...old, id, text, sent: false, at: Math.max(now, (old?.at ?? 0) + 1) }));
   return {
     /** @returns {Promise<Row[]>} */ rows: () => tx('readonly', (s) => req(s.getAll())),
+    /** Lo que se sabe de todas. De las que no se sabe, o se sabía con otras cuentas, se averigua ahora y ya queda. @returns {Promise<Light[]>} */
+    async lights() {
+      const [ids, all] = await tx('readonly', async (s, briefs) => /** @type {const} */ ([/** @type {string[]} */ (await req(s.getAllKeys())), /** @type {Light[]} */ (await req(briefs.getAll()))])), known = new Map(all.map((l) => [l.id, l]));
+      for (const id of ids) { const l = known.get(id); if (!l || (l.brief && l.brief.v !== BRIEF)) known.set(id, await tx('readwrite', async (s, briefs) => { const l = lighten(await req(s.get(id))); await req(briefs.put(l)); return l; })); } return [...known.values()];
+    },
     /** @param {string} id @returns {Promise<Row | undefined>} */ get: (id) => tx('readonly', (s) => req(s.get(id))),
     change, write,
     /** Lo que no decide nadie, como corregir la altura con un mapa: vale más que lo que mejora, pero menos que lo que se haya hecho después en otro dispositivo. @param {string} id @param {string} text */

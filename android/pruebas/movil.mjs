@@ -41,8 +41,9 @@ export function pixels(...points) {
 export const alike = (a, b, margin = 6) => [1, 3, 5].every((i) => Math.abs(parseInt(a.slice(i, i + 2), 16) - parseInt(b.slice(i, i + 2), 16)) <= margin);
 
 /** Con el móvil desbloqueado, abre la aplicación y se conecta a su interfaz. */
-export async function open() { await unlock(); sh(`am start -W -n ${APP}/.MainActivity`); return web(); }
-export async function web() {
+export async function open(tours) { await unlock(); sh(`am start -W -n ${APP}/.MainActivity`); return web(tours); }
+/** Sin tutoriales, salvo que se pidan: taparían lo que se quiere tocar. */
+export async function web({ tours = false } = {}) {
   const id = await until('la aplicación está en marcha', pid);
   const port = adb('forward', 'tcp:0', `localabstract:webview_devtools_remote_${id}`).trim();
   const target = await until('la interfaz responde', async () => (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === 'page' && t.url.startsWith('https://localhost')));
@@ -80,6 +81,7 @@ export async function web() {
     close() { ws.close(); try { adb('forward', '--remove', `tcp:${port}`); } catch { /* ya no está */ } },
   };
   await until('la interfaz ha cargado', () => page.eval('document.readyState === "complete" && document.querySelector("app-root")?.innerText.length > 0'));
+  if (!tours) await page.eval(`localStorage.setItem('gym.tutoriales', '*'); document.querySelector('ui-tour dialog[open]')?.close()`);
   return page;
 }
 

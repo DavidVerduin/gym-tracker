@@ -9,6 +9,7 @@ import { Goals, type Goal } from '../core/goals';
 import { Plans } from '../core/plans';
 import { Prefs } from '../core/prefs';
 import { Programs } from '../core/programs';
+import { Routes } from '../core/routes';
 import { Training } from '../core/training';
 import { Stepper } from './stepper';
 
@@ -32,7 +33,7 @@ const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart
   styles: `form{display:grid;gap:16px} .field small{color:var(--muted);font-weight:500} .act{flex-wrap:wrap} .act .btn{flex:1 1 7rem}`,
 })
 export class GoalForm {
-  readonly goals = inject(Goals); private readonly t = inject(Training); private readonly plans = inject(Plans); private readonly programs = inject(Programs); private readonly prefs = inject(Prefs); private readonly box = viewChild.required<ElementRef<HTMLDialogElement>>('box');
+  readonly goals = inject(Goals); private readonly t = inject(Training); private readonly plans = inject(Plans); private readonly programs = inject(Programs); private readonly prefs = inject(Prefs); private readonly routes = inject(Routes); private readonly box = viewChild.required<ElementRef<HTMLDialogElement>>('box');
   readonly old = signal<Goal | null>(null); readonly fixed = signal(false); readonly type = signal<Goal['type']>('mark'); readonly exercise = signal(''); readonly weight = signal<number | null>(null); readonly reps = signal<number | null>(null); readonly secs = signal<number | null>(null); readonly dist = signal<number | null>(null); readonly muscle = signal('chest'); readonly count = signal<number | null>(3); readonly due = signal(''); readonly error = signal('');
   readonly muscles = Object.entries(MUSCLES); /** Los que ya se han hecho o están en una sesión preparada. */ readonly known = signal<{ id: string; name: string }[]>([]); readonly x = computed(() => (this.exercise() ? this.t.exercise(this.exercise()) : null)); today = '';
 
@@ -50,7 +51,7 @@ export class GoalForm {
   /** Propone un poco más que la mejor marca. */
   choose(id: string) {
     this.exercise.set(id); const x = this.x(), past = this.t.past(id); if (!x) return;
-    if (isCardio(x.measure)) { const n = nextRun(daysOf(past.filter((p) => formOf(p) === 'steady')), x.measure); this.dist.set(n.dist); this.secs.set(n.secs); return; }
+    if (isCardio(x.measure)) { const n = nextRun(daysOf(past.filter((p) => formOf(p) === 'steady')), x.measure, this.routes.track); this.dist.set(n.dist); this.secs.set(n.secs); return; }
     const days = daysOf(past), top = bestOf(pointsOf(days, metricsOf(x.measure, days)[0]));
     this.weight.set(x.measure === 'weight' ? (top ? top.value + stepOf('weight', x.gear) : 20_000) : null); this.reps.set(x.measure === 'weight' ? top?.row?.reps ?? 10 : x.measure === 'reps' ? (top?.value ?? 4) + 1 : null); this.secs.set(x.measure === 'time' ? (top?.value ?? 25) + 5 : null);
   }

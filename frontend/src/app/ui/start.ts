@@ -19,7 +19,7 @@ import { PlanRow } from './plan-row';
     @if (again().length) { <section aria-labelledby="again"><h2 id="again">Repetir</h2>@for (s of again(); track s.id) { <button type="button" class="panel row" (click)="t.repeat(s)"><ui-icon name="play"/><span><b>{{ s.name }}</b><small>{{ when(s) }}</small></span><ui-icon name="go"/></button> }</section> }
     @if (!any()) { <p class="muted">Empieza una sesión y añade los ejercicios que vayas a hacer. La próxima vez podrás repetirla con un toque.</p> }
     <button type="button" class="btn" [class.primary]="!any()" (click)="t.start()"><ui-icon name="plus"/>Empezar una sesión vacía</button>
-    <button type="button" class="btn" (click)="out.emit()"><ui-icon name="map"/>Salir a correr</button>
+    <button type="button" class="btn" data-tour="fuera" (click)="out.emit()"><ui-icon name="map"/>Salir a correr</button>
     <a class="btn" routerLink="/cardio"><ui-icon name="cardio"/>Apuntar cardio</a>
     <a class="btn" routerLink="/otro-dia"><ui-icon name="calendar"/>Apuntar otro día</a>`,
   styles: `:host{display:grid;gap:16px} section{display:grid;gap:10px} h2 small{display:block;font:500 .9375rem/1.4 var(--body);color:var(--muted)} .panel{width:100%;border:0;text-align:left;padding:14px 18px} .hot{box-shadow:inset 0 0 0 3px var(--accent)} .btn{min-height:56px}`,

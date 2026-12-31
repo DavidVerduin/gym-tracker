@@ -10,7 +10,7 @@ import { muscleSeries, weekStart } from './week.js';
 /** @typedef {import('./plan.js').Done} Done */
 /** @typedef {import('./training.js').Session} Session */
 /** Una marca en un ejercicio, sesiones por semana, series semanales de un músculo o minutos semanales de cardio. `due`: hasta qué día, incluido. `closed`: cuándo se dejó. @typedef {{ id: string, type: 'mark' | 'sessions' | 'muscle' | 'cardio', exercise?: string | null, weight?: number | null, reps?: number | null, secs?: number | null, dist?: number | null, muscle?: string | null, count?: number | null, from: number, due?: string | null, closed?: number | null }} Goal */
-/** @typedef {{ sessions: Session[], items: import('./training.js').Item[], by: Map<string, Done[]>, exercise: (id: string) => { name: string, muscles: string[], secondary: string[], measure: import('./exercises.js').Measure } | null }} Log */
+/** @typedef {{ sessions: Session[], items: import('./training.js').Item[], by: Map<string, Done[]>, exercise: (id: string) => { name: string, muscles: string[], secondary: string[], measure: import('./exercises.js').Measure } | null, tracks?: import('./cardio-progress.js').Tracks }} Log */
 /**
  * `state`: en marcha, conseguida, vencida o cerrada. Las semanales están conseguidas hasta el lunes, y entonces empiezan de cero.
  * `ratio`: cuánto llevas, de 0 a 1. `value`: en las semanales, las de esta semana. `best`: en las marcas, la serie que más se ha acercado. `hits`: cada vez que se ha conseguido y en qué sesión. `streak`: semanas seguidas.
@@ -23,7 +23,7 @@ export function dueEnd(due) { if (!due) return Infinity; const [y, m, d] = due.s
 const near = (g, s) => Math.min(1, ...(/** @type {('weight' | 'reps' | 'secs')[]} */ (['weight', 'reps', 'secs'])).flatMap((k) => (g[k] ? [(s[k] ?? 0) / /** @type {number} */ (g[k])] : [])));
 
 /** @param {Goal} g @param {Log} log @param {number} now @returns {Check} */
-export function check(g, { sessions, items, by, exercise }, now) {
+export function check(g, { sessions, items, by, exercise, tracks }, now) {
   // Hasta que no se termina, la sesión no cuenta: el aviso sale en el resumen y no a mitad.
   const end = dueEnd(g.due), done = sessions.filter((s) => s.end && s.start < (g.closed ?? Infinity)).sort((a, b) => a.start - b.start || (a.id < b.id ? -1 : 1)), of = new Map(done.map((s) => [s.id, /** @type {import('./training.js').Item[]} */ ([])])); for (const i of items) of.get(i.session)?.push(i);
   const state = (/** @type {boolean} */ met) => (g.closed ? 'closed' : met ? 'met' : now >= end ? 'late' : 'open');
@@ -33,7 +33,7 @@ export function check(g, { sessions, items, by, exercise }, now) {
     let best = null, ratio = 0; const hits = [], cardio = isCardio(exercise(g.exercise ?? '')?.measure);
     // En el cardio cuenta lo hecho de seguido: en unos intervalos, la media no dice lo que se tardó en una distancia.
     const mine = (/** @type {import('./training.js').Item} */ i) => { const sets = by.get(i.id) ?? []; return cardio && sets.length && formOf({ plan: encodePlan(rowsOf(i, sets)) }) !== 'steady' ? [] : sets; };
-    for (const s of done) for (const x of (of.get(s.id) ?? []).filter((i) => i.exercise === g.exercise).flatMap(mine).sort((a, b) => a.at - b.at)) { const r = cardio ? nearRun(g, x.legs) : near(g, x); if (r > ratio) { ratio = r; best = x; } if (r === 1 && !hits.length) hits.push({ session: s.id, at: Math.min(Math.max(x.at, s.start), s.end ?? x.at) }); }
+    for (const s of done) for (const x of (of.get(s.id) ?? []).filter((i) => i.exercise === g.exercise).flatMap(mine).sort((a, b) => a.at - b.at)) { const r = cardio ? nearRun(g, x.legs, tracks?.(x.id)) : near(g, x); if (r > ratio) { ratio = r; best = x; } if (r === 1 && !hits.length) hits.push({ session: s.id, at: Math.min(Math.max(x.at, s.start), s.end ?? x.at) }); }
     return { state: state(hits.length > 0), ratio, value: 0, best, hits, streak: 0 };
   }
   // Los minutos se suman en segundos, para no perder ninguno por el camino.

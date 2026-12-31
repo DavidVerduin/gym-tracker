@@ -7,6 +7,7 @@ import { bestOf, daysOf, MAX_ESTIMATE, metricsOf, PERIODS, pointsOf, since, valu
 import { Data } from '../core/data';
 import { Exercises } from '../core/exercises';
 import { Goals } from '../core/goals';
+import { Routes } from '../core/routes';
 import { Training } from '../core/training';
 import { Back } from '../ui/back';
 import { GoalCard } from '../ui/goal-card';
@@ -21,7 +22,7 @@ const day = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', y
   selector: 'page-exercise', imports: [Back, GoalCard, GoalForm, Icon, LineChart, RouteLinks, RouterLink], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<header class="bar"><ui-back to="/progreso"/><h1>{{ x()?.name ?? 'Progreso' }}</h1></header><main class="page">@if (days().length) {
     @if (both()) { <div class="two" role="group" aria-label="Qué entrenamientos"><button type="button" [attr.aria-pressed]="form() === 'steady'" (click)="form.set('steady')">De seguido</button><button type="button" [attr.aria-pressed]="form() === 'laps'" (click)="form.set('laps')">Por intervalos</button></div> }
-    <section class="panel" aria-labelledby="best"><h2 id="best">Mejores marcas@if (cardio() && !both()) { <small>{{ form() === 'steady' ? 'De seguido' : 'Por intervalos' }}</small> }</h2><dl>@for (b of bests(); track b.id) { <div><dt>{{ b.name }}</dt><dd>{{ b.value }}<small>{{ b.note }}</small></dd></div> }</dl>@if (timed()) { <p class="muted">El tiempo en cada distancia está calculado a ritmo medio, con lo que has hecho de seguido igual de largo o más.</p> }</section>
+    <section class="panel" aria-labelledby="best"><h2 id="best">Mejores marcas@if (cardio() && !both()) { <small>{{ form() === 'steady' ? 'De seguido' : 'Por intervalos' }}</small> }</h2><dl>@for (b of bests(); track b.id) { <div><dt>{{ b.name }}</dt><dd>{{ b.value }}<small>{{ b.note }}</small></dd></div> }</dl>@if (timed()) { <p class="muted">El tiempo en cada distancia está calculado a ritmo medio, con lo que has hecho de seguido igual de largo o más.@if (mapped()) { Si grabaste la ruta, es el de su tramo más rápido.}</p> }</section>
     @for (v of mine(); track v.goal.id) { <goal-card [v]="v" (edit)="aim.open({ goal: v.goal, more: $event })"/> }<button type="button" class="btn" (click)="aim.open({ exercise: id() })"><ui-icon name="plus"/>Poner una meta</button><goal-form #aim/>
     <div class="filters"><select aria-label="Qué mirar" (change)="pick.set($any($event.target).value)">@for (m of metrics(); track m.id) { <option [value]="m.id" [selected]="m.id === metric().id">{{ m.name }}</option> }</select>
       <div role="group" aria-label="Periodo">@for (p of periods; track p.id) { <button type="button" class="chip" [attr.aria-pressed]="p.id === period()" (click)="chosen.set(p.id)">{{ p.name }}</button> }</div></div>
@@ -38,7 +39,7 @@ const day = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', y
     summary{min-height:44px;display:flex;align-items:center;color:var(--accent);font-weight:600;cursor:pointer} table{width:100%;border-collapse:collapse;font-size:.9375rem} :is(th,td){padding:4px 10px 4px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;overflow-wrap:anywhere} :is(th,td):last-child{padding-right:0;text-align:right;font-variant-numeric:tabular-nums} thead th{color:var(--muted);font-weight:600} a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:600}`,
 })
 export class ExercisePage {
-  private readonly t = inject(Training); private readonly exercises = inject(Exercises); readonly data = inject(Data); readonly id = input.required<string>(); readonly periods = PERIODS; readonly most = MAX_ESTIMATE; readonly table = signal(false);
+  private readonly t = inject(Training); private readonly exercises = inject(Exercises); private readonly routes = inject(Routes); readonly data = inject(Data); readonly id = input.required<string>(); readonly periods = PERIODS; readonly most = MAX_ESTIMATE; readonly table = signal(false);
   readonly x = computed(() => this.exercises.get(this.id())); private readonly measure = computed(() => this.x()?.measure ?? 'weight'); private readonly past = computed(() => this.t.past(this.id()));
   readonly cardio = computed(() => { const m = this.measure(); return isCardio(m) ? m : null; });
   /** En el cardio, lo hecho de cada forma. No se mezclan nunca: de entrada sale la última que se hizo. */
@@ -61,9 +62,10 @@ export class ExercisePage {
     return m.unit === 'kg' || m.unit === 'speed' || (m.unit === 'm' && k && !CARDIO[k].metres) ? as(1000, (v) => plain(v / 1000), k ? 0.5 : 1) : as(1, plain);
   });
   readonly bests = computed(() => {
-    const k = this.cardio(), list = k ? cardioBests(this.days(), k, this.form()) : this.metrics().flatMap((m) => { const b = bestOf(pointsOf(this.days(), m)); return b ? [{ id: m.id, name: m.name, value: this.say(b.value, m), note: b.row && m.unit === 'kg' ? loadText(b.row, this.measure()) : '', at: b.at }] : []; });
+    const k = this.cardio(), list = k ? cardioBests(this.days(), k, this.form(), this.routes.track) : this.metrics().flatMap((m) => { const b = bestOf(pointsOf(this.days(), m)); return b ? [{ id: m.id, name: m.name, value: this.say(b.value, m), note: b.row && m.unit === 'kg' ? loadText(b.row, this.measure()) : '', at: b.at }] : []; });
     return list.map((b) => ({ ...b, note: [b.note, day.format(b.at)].filter(Boolean).join(' · ') }));
   });
+  /** Si hay alguna ruta entre lo hecho. */ readonly mapped = computed(() => this.days().some((d) => d.rows.some((r) => r.id && this.routes.track(r.id))));
   readonly timed = computed(() => !!this.cardio() && this.bests().some((b) => /^t\d/.test(b.id)));
   private readonly goals = inject(Goals); readonly mine = computed(() => this.goals.live().filter((v) => v.goal.exercise === this.id()));
   /** La meta que se puede señalar en la gráfica que se está viendo. */
