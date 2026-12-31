@@ -64,6 +64,13 @@ test('T29-C3 · «4 × (7:30 a 10 + 2:30 a 12)» desde cero, con el total a la v
   await sheet(page).getByRole('button', { name: 'Todas', exact: true }).click(); await expect(sheet(page).getByRole('button', { name: /^Tramo 2/ })).toContainText('Distinto en cada vuelta'); expect(errors).toEqual([]);
 });
 
+test('si se piden más o menos vueltas de las que caben, la casilla enseña las que quedan', async ({ page }) => {
+  await page.goto('/'); await begin(page, [[RUN, '_;_']]); await open(page, 'Correr en cinta'); const n = field(page, 'Vueltas');
+  await type(page, 'Vueltas', '1'); await expect(n).toHaveValue('2'); await type(page, 'Vueltas', '99'); await expect(n).toHaveValue('30'); await expect.poll(async () => (await laps(page)).length).toBe(30);
+  // Las hechas no se quitan desde aquí.
+  await type(page, 'Vueltas', '4'); await type(page, 'Tiempo', '5'); await expect.poll(() => laps(page)).toEqual(Array(4).fill('t300')); await sheet(page).getByRole('button', { name: 'Marcar todas', exact: false }).click(); await expect.poll(() => laps(page)).toEqual(Array(4).fill('✓t300')); await type(page, 'Vueltas', '3'); await expect(n).toHaveValue('4'); expect(await laps(page)).toEqual(Array(4).fill('✓t300'));
+});
+
 test('T29-C4 · en la lista es un ejercicio más: «+1», borde, orden, salto al siguiente y «Deshacer»', async ({ page }, info) => {
   const errors = errorsOf(page), names = () => page.locator('session-card h3, session-card b').allTextContents(); await page.goto('/'); await begin(page, [[BENCH, '60000:10:;60000:10:', 1], ['c-plank', '::45'], [RUN, `${LAP};${LAP}`], ['c-pullups', ':8:'], [WALK, 'd5000t3600i10']]);
   const mill = card(page, 'Correr en cinta'), walk = card(page, 'Andar en cinta'); await expect(mill).toContainText('0 de 2 vueltas · 20:00 · 3,5 km'); await expect(mill).toContainText('2 × (7:30 a 10 + 2:30 a 12 km/h)'); await expect(walk).toContainText('De seguido'); await expect(walk).toContainText('5 km · 1:00:00 · 5 km/h · al 1 %'); await shot(page, info, '166-mezclada');

@@ -16,7 +16,7 @@ const NAMES: Record<LegField, string> = { dist: 'Distancia', secs: 'Tiempo', spe
   template: `<div class="two" role="group" aria-label="Cómo lo has hecho"><button type="button" [attr.aria-pressed]="steady()" (click)="shape('steady')">De seguido</button><button type="button" [attr.aria-pressed]="!steady()" (click)="shape('laps')">Por intervalos</button></div>
     @if (steady()) { @for (f of fields(); track f) { <ui-stepper [field]="f" [kind]="kind()" [label]="name(f)" [note]="note(f, 0)" [auto]="auto(0, f)" [value]="value(0, f)" [empty]="true" (step)="by(0, f, $event)" (put)="put(0, f, $event)"/> } }
     @else { <lap-profile [rows]="c().rows" [kind]="kind()"/>@if (sum().length) { <dl>@for (t of sum(); track t.name) { <div><dd>{{ t.value }}</dd><dt>{{ t.name }}</dt></div> }</dl> }<ng-content/>
-      @if (all()) { <ui-stepper field="count" label="Vueltas" note="cuántas haces" [value]="c().rows.length" (step)="laps(c().rows.length + $event)" (put)="laps($event)"/> }
+      @if (all()) { <ui-stepper field="count" label="Vueltas" note="cuántas haces" [least]="least()" [most]="mostLaps" [value]="c().rows.length" (step)="laps(c().rows.length + $event)" (put)="laps($event)"/> }
       @for (l of legs(); track $index; let j = $index) { <section [class.open]="open() === j"><button type="button" class="line" [attr.aria-expanded]="open() === j" (click)="open.set(open() === j ? -1 : j)"><b>Tramo {{ j + 1 }}</b><span>{{ varied(j) ? 'Distinto en cada vuelta' : say(l) }}</span><ui-icon [name]="open() === j ? 'up' : 'down'"/></button>
         @if (open() === j) { @for (f of fields(); track f) { <ui-stepper [field]="f" [kind]="kind()" [label]="name(f)" [note]="note(f, j)" [auto]="auto(j, f)" [value]="value(j, f)" [mixed]="mixed(j, f)" [empty]="true" (step)="by(j, f, $event)" (put)="put(j, f, $event)"/> }@if (legs().length > 1 && !lone()) { <button type="button" class="more" (click)="drop(j)"><ui-icon name="trash"/>Quitar este tramo</button> } }</section> }
       @if (legs().length < most) { <button type="button" class="more" (click)="add()"><ui-icon name="plus"/>Añadir un tramo</button> } }`,
@@ -28,7 +28,7 @@ const NAMES: Record<LegField, string> = { dist: 'Distancia', secs: 'Tiempo', spe
 export class CardioFields {
   readonly c = input.required<View>(); /** Las vueltas que se cambian. */ readonly rows = input.required<Row[]>(); /** Si son todas. */ readonly all = input.required<boolean>(); readonly past = input<Past[]>([]);
   /** Guarda un cambio, calculado sobre cómo esté el ejercicio cuando le toque. */ readonly act = input.required<(build: (c: View, rows: Row[]) => Change[], text?: string) => Promise<unknown>>();
-  readonly most = MAX_LEGS; readonly kind = computed(() => this.c().x.measure as Cardio); readonly steady = computed(() => isSteady(this.c().rows)); /** El tramo que se está cambiando. */ readonly open = signal(0);
+  readonly most = MAX_LEGS; readonly mostLaps = MAX_SETS; readonly kind = computed(() => this.c().x.measure as Cardio); readonly steady = computed(() => isSteady(this.c().rows)); /** El tramo que se está cambiando. */ readonly open = signal(0);
   readonly legs = computed(() => decodeLegs(this.rows()[0].legs));
   /** Con una sola vuelta, si se quitara el penúltimo tramo dejarían de ser intervalos. */ readonly lone = computed(() => this.c().rows.length === 1 && this.legs().length < 3);
   /** De seguido manda la distancia. En los tramos suele saberse el tiempo, salvo nadando y remando. */
@@ -57,8 +57,9 @@ export class CardioFields {
   put(j: number, f: LegField, v: number | null) { void this.edit((t) => editLeg(t, j, (l) => put(l, f, v))); }
   async add() { const n = this.legs().length; await this.edit(addLeg); this.open.set(n); }
   drop(j: number) { this.open.set(-1); void this.edit((v) => dropLeg(v, j)); }
-  /** Con un solo tramo, al menos dos vueltas: una sola sería de seguido. */
-  laps(n: number | null) { const least = this.legs().length > 1 ? 1 : 2; void this.act()((c) => resize(c, Math.min(MAX_SETS, Math.max(least, n ?? least)))); }
+  /** Con un solo tramo, al menos dos vueltas: una sola sería de seguido. Y las hechas no se quitan desde aquí. */
+  readonly least = computed(() => Math.max(this.legs().length > 1 ? 1 : 2, ...this.c().rows.map((r) => (r.id ? r.slot + 1 : 0))));
+  laps(n: number | null) { const to = Math.max(this.least(), n ?? 0); void this.act()((c) => resize(c, to)); }
 
   /** Lo que había en la otra forma, por si se toca sin querer y se vuelve. */
   private readonly kept: Partial<Record<Shape, string>> = {};

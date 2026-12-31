@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { MAX_WEEK } from '@shared/src/program.js';
 import type { Session } from '@shared/src/training.js';
 import { ago } from '@shared/src/when.js';
 import { Data } from '../core/data';
@@ -16,7 +17,7 @@ import { Stepper } from '../ui/stepper';
   selector: 'page-program', imports: [Back, Icon, PlanRow, RouterLink, Stepper], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<header class="bar"><ui-back to="/preparar"/><h1 class="sr">Grupo de sesiones</h1>@if (here()) { <input class="title" aria-label="Nombre del grupo" [value]="g.name()" maxlength="60" autocomplete="off" enterkeyhint="done" (keydown.enter)="$any($event.target).blur()" (change)="rename($any($event.target))">@if (g.saved()) { <button type="button" class="btn icon" aria-label="Borrar grupo" (click)="remove()"><ui-icon name="trash"/></button> } }</header>
     <main class="page">@if (here()) {
-      <section class="panel" aria-label="Cada semana"><ui-stepper field="count" label="Sesiones" note="por semana" [value]="g.perWeek()" (step)="g.step($event)" (put)="g.often($event ?? 1)"/></section>
+      <section class="panel" aria-label="Cada semana"><ui-stepper field="count" label="Sesiones" note="por semana" [least]="1" [most]="maxWeek" [value]="g.perWeek()" (step)="g.step($event)" (put)="g.often($event ?? 1)"/></section>
       @if (programs.all().length > 1 && g.saved()) { <label class="panel row switch"><ui-icon name="check"/><span><b>Seguir este grupo</b><small>Al empezar te propone la que toca de este</small></span><input type="checkbox" role="switch" [checked]="active()" [disabled]="active()" (change)="programs.follow(id())"></label> }
       <section aria-labelledby="list"><div class="head"><h2 id="list">Sesiones</h2>@if (g.list().length > 1) { <button type="button" [attr.aria-pressed]="moving()" (click)="moving.set(!moving())">{{ moving() ? 'Hecho' : 'Ordenar' }}</button> }</div>
         @if (g.list().length) { <ol>@for (x of g.list(); track x.id; let i = $index, f = $first, l = $last) { <li>@if (moving()) { <div class="panel row"><b>{{ x.name }}</b><span class="move"><button type="button" class="btn icon" [attr.aria-label]="'Subir ' + x.name" [disabled]="f" (click)="g.move(i, -1)"><ui-icon name="up"/></button><button type="button" class="btn icon" [attr.aria-label]="'Bajar ' + x.name" [disabled]="l" (click)="g.move(i, 1)"><ui-icon name="down"/></button></span></div> }
@@ -35,7 +36,7 @@ import { Stepper } from '../ui/stepper';
 })
 export class ProgramPage {
   readonly data = inject(Data); readonly programs = inject(Programs); readonly plans = inject(Plans); private readonly t = inject(Training); private readonly router = inject(Router); readonly id = input.required<string>(); /** Recién pedido: aún no existe. */ readonly nuevo = input<string>();
-  readonly g = this.programs.edit(this.id); readonly moving = signal(false); readonly added = signal<string[]>([]); readonly box = viewChild.required<ElementRef<HTMLDialogElement>>('box');
+  readonly maxWeek = MAX_WEEK; readonly g = this.programs.edit(this.id); readonly moving = signal(false); readonly added = signal<string[]>([]); readonly box = viewChild.required<ElementRef<HTMLDialogElement>>('box');
   readonly here = computed(() => this.data.ready() && (!!this.g.saved() || !!this.nuevo())); readonly active = computed(() => this.programs.active()?.id === this.id()); readonly next = computed(() => this.programs.next(this.id()));
   when(s: Session) { return `${ago(s.start, Date.now())} · ${this.t.about(s.id)}`; }
   rename(i: HTMLInputElement) { const name = i.value.trim(); if (name) void this.g.rename(name); else i.value = this.g.name(); }
