@@ -1,6 +1,6 @@
 # Condiciones de cumplimiento
 
-Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **182 condiciones con prueba automática y 28 pruebas manuales**. Las manuales son solo las que ningún test puede sustituir; sus pasos están en `pruebas-manuales.md`.
+Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **244 condiciones con prueba automática y 34 pruebas manuales**. Las manuales son solo las que ningún test puede sustituir; sus pasos están en `pruebas-manuales.md`.
 
 - **Una tarea está terminada** cuando todas sus condiciones tienen un test en verde. Cada test lleva en el nombre el identificador de la condición, por ejemplo `T08-C3`, y el CI falla si falta alguno.
 - **Una fase está cumplida** cuando sus tareas están fusionadas y sus pruebas manuales, hechas. El propietario ha pedido dejar las manuales para el final: las fases avanzan sin esperar por ellas, pero ninguna se da por cumplida hasta que se hagan.
@@ -440,3 +440,120 @@ Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **182 con
 | M7.2 | Un entrenamiento sin el móvil | Lo apuntas en un par de minutos, y al entrenar otra vez sale como última vez. |
 | M7.3 | Cardio fuera del gimnasio | Queda en su día y no has tenido que abrir una sesión. |
 | M7.4 | Ver si mejoras | Los minutos cuadran y la gráfica te dice algo que no sabías o te lo confirma. |
+
+## Fase 8 · Correr fuera con mapa
+
+**Cumplida cuando:** sales a correr con el móvil en el bolsillo, al terminar está la ruta entera con sus datos, y te los crees.
+
+### T32 · Cuentas de una ruta · [#80](https://github.com/DavidVerduin/gym-tracker/issues/80)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T32-C1 | Una ruta de longitud conocida sale con menos de un 2 % de error, aunque cada punto tenga 5 m de error | Reglas: recta, curva, ida y vuelta y vuelta a una pista, con cientos de errores al azar |
+| T32-C2 | Diez minutos parado no suman más de 10 m | Reglas: puntos bailando alrededor de un sitio |
+| T32-C3 | Un punto imposible no cuenta. Un hueco sin señal se une en línea recta y queda marcado | Reglas: saltos, túnel y puntos desordenados o repetidos |
+| T32-C4 | Los parciales suman justo el total de distancia y de tiempo, y el último kilómetro incompleto se distingue | Reglas: miles de rutas al azar |
+| T32-C5 | En pausa no cuentan ni el tiempo ni lo que se ande | Reglas: rutas con varias pausas y desplazamiento entre medias |
+| T32-C6 | En llano la subida es 0, y una cuesta de 40 m da 40 m con menos de un 10 % de error, con barómetro y sin él | Reglas: llano, una cuesta y varias seguidas, con ruido |
+| T32-C7 | El ritmo de ahora refleja un cambio en 15 segundos o menos, y a ritmo constante no baila más de 15 s/km | Reglas: cambios de ritmo con ruido |
+| T32-C8 | Una hora ocupa menos de 60 KB, se recupera sin perder más de un metro ni un segundo, y una ruta estropeada se rechaza | Reglas: ida y vuelta, cortes y datos al azar |
+| T32-C9 | Cada punto nuevo cuesta lo mismo en el primer minuto que tras cuatro horas | Reglas: cuatro horas de puntos, de uno en uno |
+
+### T33 · Grabar la ruta con el GPS · [#81](https://github.com/DavidVerduin/gym-tracker/issues/81)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T33-C1 | Con la pantalla apagada y la app en segundo plano, la ruta sale entera y con su distancia | Android: recorre una ruta simulada con la pantalla apagada |
+| T33-C2 | Si Android cierra la app a mitad, lo grabado está al volver a abrirla y se puede seguir. El hueco queda marcado | Android: mata la app a mitad de la ruta |
+| T33-C3 | Hay una sola notificación, con tiempo, distancia y ritmo, y se puede pausar y seguir desde ella | Android: lee la notificación y pulsa sus botones |
+| T33-C4 | El permiso se pide solo al ir a grabar. Si se niega, o se da solo aproximado, lo explica y deja apuntar a mano | Android: las tres respuestas |
+| T33-C5 | Con el GPS apagado o sin señal lo dice, y empieza a sumar distancia cuando llega | Android: ubicación apagada y encendida a mitad |
+| T33-C6 | Fuera de una ruta no se usa el GPS: al terminar o descartar se apaga | Android: mira quién tiene pedida la ubicación antes, durante y después |
+| T33-C7 | El cronómetro y su notificación siguen igual cuando no se corre | Android: las pruebas de la T02, sin cambiarlas |
+
+### T34 · El mapa · [#82](https://github.com/DavidVerduin/gym-tracker/issues/82)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T34-C1 | Calle, aérea y 3D se cambian de un toque, y la próxima vez sale la última elegida | Navegador: las cuatro combinaciones, y tras recargar |
+| T34-C2 | El mapa sigue el tema, y la ruta, la posición y los nombres de las calles se distinguen en los seis | Reglas: contraste de cada color. Navegador: capturas de los seis temas |
+| T34-C3 | Abrir la app no tarda más ni pesa más: el mapa se carga solo al entrar en él | Navegador: qué se descarga al abrir. Compilación: tope de tamaño |
+| T34-C4 | Sin cobertura se ve la ruta sobre un fondo liso, o sobre la zona guardada si la hay, y nada falla | Navegador: corta la red antes y a mitad |
+| T34-C5 | Guardar una zona respeta los topes del servicio, enseña el avance y se puede cancelar y borrar | Reglas: cuántas piezas entran. Navegador: guarda, corta la red y la mira |
+| T34-C6 | Solo se conecta a los tres servicios de mapas, y no les llega nada de la cuenta, la sesión ni la ruta | Navegador: revisa todas las peticiones de una ruta completa |
+| T34-C7 | El nombre de quien hace cada mapa se ve siempre, como piden sus licencias | Navegador: en cada vista |
+| T34-C8 | Si el móvil no puede dibujar mapas, sale la ruta sin fondo | Navegador: sin aceleración gráfica |
+| T34-C9 | Se arrastra, se acerca con dos dedos y se maneja con teclado | Navegador: gestos, teclado y accesibilidad |
+
+### T35 · La sesión de correr · [#83](https://github.com/DavidVerduin/gym-tracker/issues/83)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T35-C1 | Al elegir correr fuera, el mapa ocupa el sitio de los ejercicios, con el cronómetro arriba y la música abajo. A los demás ejercicios se llega con un toque | Navegador: desde el inicio, desde una sesión y desde una preparada |
+| T35-C2 | Tiempo y ruta empiezan, se paran y siguen juntos. «Terminar» solo sale en pausa | Navegador: todos los botones. Android: también desde la notificación |
+| T35-C3 | Los datos en marcha coinciden con los de las cuentas en cada momento | Navegador: ruta simulada, comparada punto a punto |
+| T35-C4 | El mapa sigue a quien corre. Si se arrastra deja de seguirlo, y un botón lo devuelve | Navegador: arrastra a mitad de la ruta |
+| T35-C5 | En cada kilómetro sale su tiempo y el móvil vibra una vez, también con la pantalla apagada | Navegador y Android: tres kilómetros simulados |
+| T35-C6 | Al terminar queda apuntado como si se hubiera escrito a mano: se puede corregir y cuenta en progreso y metas | Navegador: termina, corrige y mira cada pantalla |
+| T35-C7 | Recargar, cerrar o recibir una llamada no pierde nada: se vuelve a la ruta donde iba | Navegador y Android: cierra en cada paso |
+| T35-C8 | Sirve para todo el cardio de fuera: a pie en minutos por kilómetro, y en bici y patines en km/h | Navegador: uno de cada tipo |
+| T35-C9 | Se puede apuntar a mano como antes. En la web, que no graba, lo dice y ofrece eso | Navegador: con la parte de Android y sin ella |
+| T35-C10 | Cabe sin desplazar en un móvil pequeño, en los seis temas y con lector de pantalla | Navegador: tamaños, contraste y accesibilidad |
+| T35-C11 | Con la pantalla apagada el mapa no se dibuja ni descarga nada | Android: cuenta dibujos y peticiones con la pantalla apagada |
+| T35-C12 | Lo demás sigue igual: todas las pruebas de T01 a T31 pasan sin cambiarlas | Todas las pruebas anteriores |
+
+### T36 · Resumen de la ruta · [#84](https://github.com/DavidVerduin/gym-tracker/issues/84)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T36-C1 | Todos los datos salen de las mismas cuentas que en marcha, y coinciden con lo apuntado | Navegador: ruta de valores conocidos |
+| T36-C2 | Cada kilómetro enseña su ritmo, cuánto se separa de la media y lo que se sube y se baja | Reglas y navegador: con kilómetros iguales y muy distintos |
+| T36-C3 | Al tocar un kilómetro se ve en el mapa, y al recorrer el perfil se ve dónde fue, a qué ritmo y a qué altura | Navegador: toca y desliza |
+| T36-C4 | Sin barómetro, el desnivel se corrige con el mapa de alturas. Sin cobertura se queda el del GPS, lo dice, y se corrige al volver la red | Reglas: alturas conocidas. Navegador: sin red y con ella |
+| T36-C5 | Se abre desde la sesión y desde el progreso, también meses después | Navegador: por los dos caminos |
+| T36-C6 | Borrar la ruta conserva lo apuntado, borrar la sesión borra su ruta, y las dos cosas se deshacen | Navegador: borra y deshace |
+| T36-C7 | Una ruta de cuatro horas abre en menos de un segundo, y todo se puede leer sin ver el mapa ni las gráficas | Navegador: ruta generada y accesibilidad |
+
+### T37 · Rutas en la cuenta · [#85](https://github.com/DavidVerduin/gym-tracker/issues/85)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T37-C1 | Sin conexión la ruta se queda en el móvil, se cuenta como pendiente y sube sola. Repetir el envío no la duplica | Navegador y servidor: cortes en cada paso |
+| T37-C2 | Cada cuenta ve solo sus rutas, y quien administra tampoco las ve | Servidor: otra cuenta, la administradora y sin cuenta |
+| T37-C3 | Se ve en la web y en otro dispositivo, con su mapa | Navegador: dos dispositivos |
+| T37-C4 | Borrar la ruta, la sesión o la cuenta la borra también del servidor y de los demás dispositivos | Servidor y navegador: los tres casos |
+| T37-C5 | Entra en la copia de seguridad y se recupera de ella | Servidor: copia y restauración |
+| T37-C6 | El servidor rechaza una ruta estropeada, enorme o de otra cosa | Servidor: tamaños en el límite y datos al azar |
+| T37-C7 | Una app anterior sigue sincronizando, y una nueva espera sin perder nada si el servidor aún no guarda rutas | Navegador: un servidor de cada versión |
+
+### T38 · Progreso con las rutas · [#86](https://github.com/DavidVerduin/gym-tracker/issues/86)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T38-C1 | El mejor tiempo en una distancia es el tramo más rápido de la ruta, esté donde esté | Reglas: rutas con el tramo rápido en cada posición, comparadas con el cálculo a fuerza bruta |
+| T38-C2 | Lo apuntado a mano sigue contando a ritmo medio, como antes | Reglas: con rutas, sin ellas y mezcladas |
+| T38-C3 | Una meta como 5 km en 25:00 se cumple con un tramo de una salida más larga | Reglas y navegador |
+| T38-C4 | Cada salida se reconoce en la lista por el dibujo de su ruta, sin descargar mapas | Navegador: cien rutas en menos de un segundo |
+| T38-C5 | Corregir o borrar una ruta cambia todo lo que sale de ella | Navegador: borra y compara |
+
+### T39 · Tutorial en cada pantalla · [#88](https://github.com/DavidVerduin/gym-tracker/issues/88)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T39-C1 | Cada pantalla enseña su tutorial la primera vez que se entra, y no vuelve a salir: ni al volver, ni al recargar, ni al actualizar la app | Navegador: entra dos veces en cada pantalla y recarga. Reglas: toda pantalla tiene el suyo |
+| T39-C2 | Se salta con un toque en cualquier paso, y también con «Atrás» o Escape. Se pueden saltar todos de una vez | Navegador: lo salta de cada forma y en cada paso |
+| T39-C3 | Cada paso señala algo que está a la vista y no lo tapa. Si no está, ese paso no sale | Navegador: todos los pasos en móvil pequeño, móvil y ordenador, con datos y sin ellos |
+| T39-C4 | No para nada: el cronómetro, la música y la ruta siguen, y no sale sobre la animación de inicio ni al volver a una carrera en marcha | Navegador: con el reloj corriendo y con una ruta en marcha |
+| T39-C5 | Se usa con teclado y con lector de pantalla, y se lee en los seis temas | Navegador: teclado, foco, contraste y accesibilidad |
+| T39-C6 | Desde Ajustes se pueden volver a ver | Navegador: los reinicia y salen otra vez |
+
+### Pruebas manuales de la fase 8 · [#79](https://github.com/DavidVerduin/gym-tracker/issues/79)
+
+| Id | Prueba | Se da por buena si |
+|---|---|---|
+| M8.1 | Media hora con el móvil en el bolsillo | La ruta está entera, el tiempo coincide y la música no se ha cortado. |
+| M8.2 | Comparar los datos | La distancia se separa menos de un 3 % y el desnivel te parece razonable. |
+| M8.3 | Mirar el mapa corriendo | Encuentras el dato que buscas de un vistazo y aciertas con los botones. |
+| M8.4 | Sin cobertura | El mapa de la zona se ve, la ruta sale entera y luego aparece en la web. |
+| M8.5 | Batería | Gasta menos de un 10 % en una hora. |
+| M8.6 | Los tutoriales con alguien nuevo | Lo consigue sin preguntarte, o se salta el tutorial y tampoco lo necesita. |

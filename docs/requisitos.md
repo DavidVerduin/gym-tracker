@@ -75,7 +75,7 @@ Cada requisito dice de dónde sale: **pedido** por el propietario, **aceptado** 
 | R52 | Cardio por intervalos, con tramos a distinta velocidad que se repiten | Pedido | T28, T29 |
 | R53 | Vale para cinta, bici, elíptica, correr fuera y otros | Pedido | T28, T29 |
 | R54 | Inclinación en la cinta | Pedido | T28, T29 |
-| R55 | El cardio no depende del cronómetro: vale lo que se apunte | Pedido | T29 |
+| R55 | El cardio no depende del cronómetro: vale lo que se apunte. Lo que se graba con GPS (fase 8) sí lleva su tiempo, y también se puede corregir | Pedido | T29, T35 |
 | R56 | El cardio es un ejercicio más de la sesión, también en las preparadas | Aceptado | T29 |
 | R57 | Ver el progreso del cardio de forma útil | Pedido | T31 |
 | R58 | Apuntar una sesión después de hecha | Pedido | T27 |
@@ -84,6 +84,22 @@ Cada requisito dice de dónde sale: **pedido** por el propietario, **aceptado** 
 | R61 | Nivel en las máquinas y desnivel fuera | Propuesto | T28, T29 |
 | R62 | Ejercicios propios de cardio | Propuesto | T29 |
 | R63 | Metas de cardio: minutos por semana y una marca | Propuesto | T31 |
+
+## Correr fuera con mapa
+| Id | Requisito | Origen | Tarea |
+|---|---|---|---|
+| R64 | Si se corre fuera, un mapa ocupa el sitio de los ejercicios | Pedido | T35 |
+| R65 | Elegir la vista: calle, foto aérea y otras | Pedido | T34 |
+| R66 | La ruta se dibuja en tiempo real con el GPS | Pedido | T33, T35 |
+| R67 | Velocidad calculada sola | Pedido | T32, T35 |
+| R68 | Al terminar: subida, bajada, ritmo por kilómetro y ritmo medio total | Pedido | T32, T36 |
+| R69 | Que tenga mimo, con buenas pruebas automáticas y sin romper lo anterior | Pedido | T32 a T38 |
+| R70 | Se graba con la pantalla apagada y sin cobertura | Propuesto | T33, T34 |
+| R71 | Guardar el mapa de una zona para verlo sin cobertura | Propuesto | T34 |
+| R72 | Las rutas solo están en el móvil y en el servidor propio | Propuesto | T37 |
+| R73 | Mejores tiempos sacados de dentro de la ruta | Propuesto | T38 |
+| R74 | Un tutorial en cada pantalla, que sale solo la primera vez y se puede saltar | Pedido | T39 |
+| R75 | Volver a ver los tutoriales desde Ajustes | Propuesto | T39 |
 
 ## Decisiones por defecto
 Se han tomado para poder avanzar. Cualquiera se puede cambiar antes de empezar su tarea.
@@ -135,6 +151,16 @@ Se han tomado para poder avanzar. Cualquiera se puede cambiar antes de empezar s
 | Los tiempos por distancia y las marcas de cardio cuentan solo lo hecho de seguido | T31 |
 | La meta semanal propone 150 minutos, el mínimo que [recomienda la OMS](https://www.who.int/news-room/fact-sheets/detail/physical-activity) a ritmo moderado. Se puede cambiar | T31 |
 | Los kilómetros a pie, en bici, remando y nadando no se suman entre sí | T31 |
+| Se graba solo en la app de Android. La web enseña las rutas, pero un navegador no puede grabar con la pantalla apagada | T33 |
+| El permiso de ubicación es «mientras se usa la app», nunca «siempre» | T33 |
+| El mapa de calle es de [OpenFreeMap](https://openfreemap.org), la foto aérea es el [PNOA](https://pnoa.ign.es) del Instituto Geográfico Nacional y las alturas son de [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/). Los tres son gratis y sin clave. Fuera de España no hay foto aérea | T34 |
+| Quien sirve el mapa ve la dirección de internet del móvil y la zona que se mira, como en cualquier mapa. La ruta no se le envía | T34 |
+| Al empezar a correr, el cronómetro vuelve a cero y va con la ruta | T35 |
+| «Terminar» sale solo en pausa, para que no se pulse en el bolsillo | T35 |
+| Un hueco sin señal se une en línea recta y se ve distinto | T32 |
+| Una subida cuenta desde 2 m seguidos con barómetro y desde 10 m sin él, como hace [Strava](https://support.strava.com/hc/articles/115001294564) | T32 |
+| Cada ruta se guarda aparte de las sesiones, como las fotos. Así una app anterior sigue sincronizando | T37 |
+| Los tutoriales vistos se recuerdan en cada dispositivo, no en la cuenta: en uno nuevo salen otra vez | T39 |
 
 ## Descartado
 - El cardio como una actividad aparte, fuera de la sesión.
