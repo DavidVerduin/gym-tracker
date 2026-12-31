@@ -131,7 +131,8 @@ Se han tomado para poder avanzar. Cualquiera se puede cambiar antes de empezar s
 | El cardio no cuenta para los músculos: diez minutos de cinta no son series de pierna, y taparían el aviso de lo que falta | T28 |
 | Una sesión solo de cardio no cuenta para la meta de sesiones por semana: para eso está la de minutos | T28 |
 | Andar, trotar y correr son ejercicios distintos, y la cinta y la calle también | T29 |
-| El tramo fuerte es el más rápido. Si no hay velocidad, el de más nivel | T31 |
+| El tramo fuerte es el más rápido de cada vuelta. Si no hay velocidad, el de más nivel | T31 |
+| Los tiempos por distancia y las marcas de cardio cuentan solo lo hecho de seguido | T31 |
 | La meta semanal propone 150 minutos, el mínimo que [recomienda la OMS](https://www.who.int/news-room/fact-sheets/detail/physical-activity) a ritmo moderado. Se puede cambiar | T31 |
 | Los kilómetros a pie, en bici, remando y nadando no se suman entre sí | T31 |
 

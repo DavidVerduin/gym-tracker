@@ -7,6 +7,7 @@ Aplicación propia para entrenar en el gimnasio sin salir de ella.
 - **También el cardio:** de seguido («5 km andando») o por intervalos («4 vueltas de 7:30 a 10 km/h y 2:30 a 12»). Cada máquina pide solo lo suyo, y con dos datos el tercero sale solo. Lo que haces fuera del gimnasio se apunta desde el inicio, sin abrir una sesión.
 - **Sin cobertura:** todo se guarda en el móvil y se sincroniza después.
 - **Se puede apuntar después:** si te dejaste el móvil en casa, guardas la sesión en su día, partiendo de una preparada o de otra que ya hiciste. Todas las hechas están en una lista, y se pueden corregir o borrar.
+- **El progreso del cardio** separa lo hecho de seguido de los intervalos: velocidad o ritmo, distancia, tiempo y tus mejores tiempos en cada distancia. Cada semana suma minutos y días, y puedes ponerte una meta: minutos por semana o una marca, como 5 km en 25:00.
 - **Fuera del gimnasio:** preparar sesiones y grupos de sesiones, ver qué músculos faltan esta semana, progreso y metas.
 - **Cuentas para toda la casa:** quien administra invita con un enlace o un QR, y cada cuenta ve solo lo suyo. Sin cuenta también funciona, en un solo dispositivo.
 - **Análisis:** dice qué mirar de tus semanas, siempre con los datos de los que sale y sin ponerte nota.

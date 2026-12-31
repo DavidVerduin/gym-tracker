@@ -1,11 +1,10 @@
 /** Cómo va un ejercicio, sesión a sesión. Siempre se calcula de las series guardadas: al corregir una, cambia todo lo que sale de ella. */
-import { CARDIO, distText, totals } from './cardio.js';
 
 /** @typedef {import('./plan.js').Row} Row */
 /** @typedef {import('./training.js').Session} Session */
 /** Lo hecho de un ejercicio en una sesión. @typedef {{ id: string, at: number, rows: Row[] }} Day */
-/** Lo que se puede mirar de un ejercicio. `row`: la serie de la que sale, si es de una sola. @typedef {{ id: string, name: string, unit: 'kg' | 'reps' | 'secs' | 'm', of: (rows: Row[]) => { value: number, row?: Row } | null }} Metric */
-/** @typedef {{ id: string, at: number, value: number, row?: Row }} Point */
+/** Lo que se puede mirar de un ejercicio. `row`: la serie de la que sale, si es de una sola. `note`: lo que hay que saber para compararlo, como la cuesta. @typedef {{ id: string, name: string, unit: 'kg' | 'reps' | 'secs' | 'm' | 'speed' | 'level', of: (rows: Row[]) => { value: number, row?: Row, note?: string } | null }} Metric */
+/** @typedef {{ id: string, at: number, value: number, row?: Row, note?: string }} Point */
 
 /** Con más repeticiones la estimación falla mucho. */
 export const MAX_ESTIMATE = 12;
@@ -18,18 +17,14 @@ const top = (f) => (rows) => { let out = null; for (const row of rows) { const v
 const sum = (f) => (rows) => { const value = rows.reduce((a, r) => a + f(r), 0); return value ? { value } : null; };
 /** @type {Metric} */
 const ADDED = { id: 'added', name: 'Peso añadido', unit: 'kg', of: top((r) => r.weight) };
-/** Lo que suman las vueltas de cardio de una sesión. @param {'dist' | 'secs'} f @returns {Metric['of']} */
-const lap = (f) => (rows) => { const value = totals(rows.map((r) => r.legs))[f]; return value ? { value } : null; };
-/** @type {Metric[]} */
-const MOVED = [{ id: 'dist', name: 'Distancia', unit: 'm', of: lap('dist') }, { id: 'secs', name: 'Tiempo', unit: 'secs', of: lap('secs') }];
-/** @type {Record<import('./exercises.js').Measure, Metric[]>} */
+/** El cardio tiene las suyas, en `cardio-progress.js`. @typedef {Exclude<import('./exercises.js').Measure, import('./cardio.js').Cardio>} Weights */
+/** @type {Record<Weights, Metric[]>} */
 const METRICS = {
-  .../** @type {Record<import('./cardio.js').Cardio, Metric[]>} */ (Object.fromEntries(Object.entries(CARDIO).map(([k, c]) => [k, MOVED.filter((m) => c.fields.some((f) => f === m.id))]))),
   weight: [{ id: 'top', name: 'Peso máximo', unit: 'kg', of: top((r) => r.weight) }, { id: 'max', name: 'Repetición máxima estimada', unit: 'kg', of: top((r) => oneRep(r.weight, r.reps)) }, { id: 'volume', name: 'Volumen', unit: 'kg', of: sum((r) => (r.weight ?? 0) * (r.reps ?? 0)) }],
   reps: [{ id: 'top', name: 'Más repeticiones', unit: 'reps', of: top((r) => r.reps) }, { id: 'volume', name: 'Repeticiones en total', unit: 'reps', of: sum((r) => r.reps ?? 0) }],
   time: [{ id: 'top', name: 'Mejor tiempo', unit: 'secs', of: top((r) => r.secs) }, { id: 'volume', name: 'Tiempo en total', unit: 'secs', of: sum((r) => r.secs ?? 0) }],
 };
-/** Lo que se puede mirar según cómo se mida. El peso añadido, solo si alguna vez se ha puesto. @param {import('./exercises.js').Measure} measure @param {Day[]} days */
+/** Lo que se puede mirar según cómo se mida. El peso añadido, solo si alguna vez se ha puesto. @param {Weights} measure @param {Day[]} days */
 export const metricsOf = (measure, days) => (measure !== 'weight' && days.some((d) => ADDED.of(d.rows)) ? [...METRICS[measure], ADDED] : METRICS[measure]);
 
 /** Una entrada por sesión, de la más antigua a la más nueva. Si el ejercicio sale dos veces en una, se juntan. @param {import('./training.js').Past[]} past @returns {Day[]} */
@@ -55,9 +50,8 @@ export function doneOf(sessions, items, done) {
 }
 
 const whole = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1, useGrouping: 'always' }), fine = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 3, useGrouping: 'always' });
-/** «62,5 kg», «1.640 kg», «12 repeticiones» o «1 min 30 s». Lo estimado va con un solo decimal: más daría a entender una precisión que no tiene. @param {number} value @param {Metric['unit']} unit @param {boolean} [rough] */
+/** «62,5 kg», «1.640 kg», «12 repeticiones» o «1 min 30 s». Lo estimado va con un solo decimal: más daría a entender una precisión que no tiene. Lo del cardio lo dice `cardioText`. @param {number} value @param {Metric['unit']} unit @param {boolean} [rough] */
 export function valueText(value, unit, rough) {
-  if (unit === 'm') return distText(value);
   if (unit === 'kg') return `${(rough ? whole : fine).format(value / 1000)} kg`; if (unit === 'reps') return `${whole.format(value)} ${value === 1 ? 'repetición' : 'repeticiones'}`;
   const h = Math.floor(value / 3600), m = Math.floor((value % 3600) / 60), s = value % 60; return [h ? `${h} h` : '', m ? `${m} min` : '', s || !value ? `${s} s` : ''].filter(Boolean).join(' ');
 }
