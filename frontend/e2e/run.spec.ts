@@ -114,6 +114,9 @@ test('T35-C8 · sirve para todo el cardio de fuera: a pie en minutos por kilóme
     const l = fixes({ metres: 900, speed: () => speed }); await walk(page, l); await expect(panel(page).locator('dt')).toHaveText(['Distancia', 'Subida', ...names]); await expect(num(page, names[1])).toHaveText(id === 'c-walking-outdoor' ? /^11:0\d|10:5\d$/ : new RegExp(`^${Math.floor(speed * 3.6)},\\d$`)); if (id === 'c-bicycling') await shot(page, info, '204-en-bici');
     await end(page); await expect(page).toHaveURL(/\/ruta\//); await page.goto('/cardio'); await expect(page.getByRole('region', { name: 'Lo de siempre' })).toContainText(name);
   }
+  // Elegir y empezar sin esperar: se graba lo elegido, y el mapa también lo dice.
+  await out(page); await page.evaluate(() => { const s = document.querySelector<HTMLSelectElement>('run-panel select')!; s.value = 'c-bicycling'; s.dispatchEvent(new Event('change')); [...document.querySelectorAll('button')].find((b) => b.textContent!.trim() === 'Empezar')!.click(); });
+  await expect(button(page, 'Pausar')).toBeVisible(); expect((await phoneState(page)).kind).toBe('cycling'); await expect(map(page).getByRole('region', { name: 'Mapa: Montar en bici' })).toBeVisible();
 });
 
 test('T35-C9 · se puede apuntar a mano como antes', async ({ page }) => {

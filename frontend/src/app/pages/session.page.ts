@@ -80,8 +80,10 @@ export class SessionPage {
   }
   private get here() { return this.query()?.get('ruta') ?? ''; }
   hand() { void this.go({ ruta: null, ficha: this.here }, true); }
-  async swap(exercise: string) { const x = this.t.exercise(exercise), a = this.t.active(), alone = this.t.cards().length === 1 && a?.name === this.out()?.name; await this.t.swap(this.here, exercise, alone ? { id: a!.id, name: x.name } : undefined); }
-  async begin() { const x = this.out(); if (x) await this.run.start(this.here, x.measure); }
+  private changing: Promise<unknown> = Promise.resolve();
+  async swap(exercise: string) { const x = this.t.exercise(exercise), a = this.t.active(), alone = this.t.cards().length === 1 && a?.name === this.out()?.name; this.changing = this.t.swap(this.here, exercise, alone ? { id: a!.id, name: x.name } : undefined); }
+  /** Si se acaba de elegir otra cosa, antes tiene que quedar apuntada: de ella depende cómo se graba. */
+  async begin() { await this.changing; const x = this.out(); if (x) await this.run.start(this.here, x.measure); }
   /** Si la sesión era solo esto, también se termina. */
   async end() {
     const r = await this.run.finish(); if (!r) return; const l = this.t.cards(), done = l.length === 1 && l[0].full ? await this.t.finish() : null;

@@ -63,6 +63,7 @@ export class RouteMap {
     effect(() => { const p = this.here() ?? this.point(); if (this.on()) this.put('here', p ? [dot(p)] : []); });
     effect(() => { this.here(); this.spots(); this.pick(); this.follow(); this.away(); this.maps.view(); if (this.on()) untracked(() => this.frame()); });
     // Lo que no llegó sin cobertura se vuelve a pedir al volver la red.
+    effect(() => { const text = this.label(); if (this.on()) this.map!.getCanvas().setAttribute('aria-label', text); });
     const retry = () => { if (this.map && this.maps.missing()) for (const b of this.bases) this.map.refreshTiles(b.id); }; addEventListener('online', retry); inject(DestroyRef).onDestroy(() => removeEventListener('online', retry));
   }
   private on() { return this.drawn() > 0 && this.awake(); }
