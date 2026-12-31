@@ -96,6 +96,14 @@ test('T29-C5 · al repetirlo sale como la última vez, con su forma y sus datos,
   await page.goto('/'); await page.getByRole('region', { name: /Grupo 1/ }).getByRole('button').first().click(); await expect(card(page, 'Correr en cinta')).toContainText('0 de 4 vueltas · 40:00 · 7 km'); expect(errors).toEqual([]);
 });
 
+test('T29-C5 · los toques muy seguidos no se pierden: ni las vueltas, ni el cambio de forma', async ({ page }) => {
+  await page.goto('/'); await begin(page, [[RUN, FOUR]]); await open(page, 'Correr en cinta'); const count = sheet(page).getByRole('textbox', { name: 'Vueltas' }); await expect(count).toHaveValue('4');
+  /** Todos a la vez, antes de que se guarde el primero. */
+  const tap = (...names: string[]) => sheet(page).evaluate((e, l) => { for (const n of l) [...e.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') ?? b.innerText).trim() === n)!.click(); }, names);
+  await tap('Más vueltas', 'Más vueltas', 'De seguido'); await expect(field(page, 'Distancia')).toBeVisible(); await expect(count).toHaveCount(0); await tap('Por intervalos'); await expect(count).toHaveValue('6');
+  await tap('De seguido', 'Por intervalos', 'Menos vueltas'); await expect(count).toHaveValue('5');
+});
+
 test('T29-C6 · un cardio propio, con su tipo y su foto, creado sin conexión, se ve en el otro dispositivo', async ({ page, context, browser }, info) => {
   const who = await enter(page), other = await (await browser.newContext()).newPage(); await enter(other, who); await page.goto('/ejercicios'); const png = Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 80; c.height = 60; const g = c.getContext('2d')!; g.fillStyle = '#c33'; g.fillRect(0, 0, 80, 60); return c.toDataURL().split(',')[1]; }), 'base64'), dialog = page.getByRole('dialog'), mine = (p: Page) => p.getByRole('listitem').filter({ hasText: 'Remo del club' });
   await context.setOffline(true); await page.getByRole('button', { name: 'Nuevo ejercicio' }).click(); await page.getByLabel('Nombre').fill('Remo del club'); await expect(page.getByLabel('Músculo principal')).toBeVisible();
@@ -103,7 +111,7 @@ test('T29-C6 · un cardio propio, con su tipo y su foto, creado sin conexión, s
   await page.getByLabel('Qué se apunta').selectOption({ label: 'Cardio · Remo' }); for (const n of ['Músculo principal', 'Material']) await expect(page.getByLabel(n)).toHaveCount(0); await page.getByLabel('Elegir foto').setInputFiles({ name: 'x.png', mimeType: 'image/png', buffer: png }); await expect(page.getByAltText('Foto del ejercicio')).toBeVisible(); await shot(page, info, '170-cardio-propio'); await page.getByRole('button', { name: 'Guardar' }).click(); await expect(mine(page)).toContainText('Tuyo · Cardio · Remo');
   await context.setOffline(false); await synced(page); await other.goto('/ejercicios'); await expect(mine(other).locator('img')).toBeVisible(); await other.getByLabel('Músculo', { exact: true }).selectOption({ label: 'Cardio' }); await expect(other.getByText('36 ejercicios')).toBeVisible(); await expect(mine(other)).toBeVisible();
   // Se puede cambiar de tipo, pero no convertirlo en pesas.
-  await mine(other).getByRole('button').click(); await expect(other.getByRole('dialog')).toContainText('Se apuntaCardio · Remo'); await expect(other.getByRole('dialog')).not.toContainText('Trabaja'); await other.getByRole('button', { name: 'Cambiar' }).click(); const kinds = await other.getByLabel('Qué se apunta').locator('option').allTextContents(); expect(kinds).toHaveLength(9); expect(kinds.every((k) => k.startsWith('Cardio · '))).toBe(true); await other.getByLabel('Qué se apunta').selectOption({ label: 'Cardio · Natación' }); await other.getByRole('button', { name: 'Guardar' }).click(); await expect(mine(other)).toContainText('Cardio · Natación'); await expect(dialog).toHaveCount(0); await other.context().close();
+  await mine(other).getByRole('button').click(); await expect(other.getByRole('dialog')).toContainText('Se apuntaCardio · Remo'); await expect(other.getByRole('dialog')).not.toContainText('Trabaja'); await other.getByRole('button', { name: 'Cambiar' }).click(); const kinds = other.getByLabel('Qué se apunta').locator('option'); await expect(kinds).toHaveCount(9); expect((await kinds.allTextContents()).every((k) => k.startsWith('Cardio · '))).toBe(true); await other.getByLabel('Qué se apunta').selectOption({ label: 'Cardio · Natación' }); await other.getByRole('button', { name: 'Guardar' }).click(); await expect(mine(other)).toContainText('Cardio · Natación'); await expect(dialog).toHaveCount(0); await other.context().close();
 });
 
 test('T29-C7 · un entrenamiento entero de cardio sin tocar el cronómetro', async ({ page }) => {
