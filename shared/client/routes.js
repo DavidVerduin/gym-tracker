@@ -41,7 +41,8 @@ export async function syncRoutes({ store, top, seen, send }) {
   }
   const mine = (await store.rows()).filter((r) => !r.sent);
   for (const row of mine) {
-    const r = await ask('PUT', `/routes/${row.id}`, { text: row.text, at: row.at }); if (r.status !== 200) console.warn('Ruta rechazada:', r.body?.error); // insistir no serviría de nada
+    const r = await ask('PUT', `/routes/${row.id}`, { text: row.text, at: row.at }); if (r.status === 404) return; // ya no guarda rutas, como uno vuelto a una versión de antes: esperan
+    if (r.status !== 200) console.warn('Ruta rechazada:', r.body?.error); // insistir no serviría de nada
     // Si ha cambiado mientras se enviaba, sigue pendiente. Si en el servidor hay algo más nuevo, se trae ahora.
     await store.change(row.id, (now) => (now?.at === row.at ? { ...now, sent: true, ...(r.status === 200 && !r.body.stale ? { seq: r.body.seq } : {}) } : null));
   }

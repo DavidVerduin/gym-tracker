@@ -72,4 +72,6 @@ test('T37-C6 · rechaza una ruta estropeada, enorme o de otra cosa, y no guarda 
 });
 test('T37-C7 · con un servidor que aún no guarda rutas, la app espera sin pedir nada y sin perderlas', async (t) => {
   const s = await start(t), c = await s.enter(), d = device(c); await d.store.write('ruta-1', line()); await d.sync(null); assert.deepEqual([d.net.asked, await d.waiting(), await d.get('ruta-1')], [[], 1, line()]); await d.sync(); assert.equal(await d.waiting(), 0); assert.equal((await c.get('/api/routes/ruta-1')).body.text, line());
+  // Aunque haya dicho que sí las guarda: si al subirla contesta que eso no existe, no se da por subida.
+  let old = true; const e = device(Object.assign(Object.create(c), { req: async (m, ...a) => (old && m === 'PUT' ? { status: 404, body: {} } : c.req(m, ...a)) })); await e.store.write('ruta-2', line()); await e.sync(5); assert.equal(await e.waiting(), 1); old = false; await e.sync(); assert.equal(await e.waiting(), 0); assert.equal((await c.get('/api/routes/ruta-2')).body.text, line());
 });

@@ -34,7 +34,7 @@ test('T37-C3 · se ve en la web y en otro dispositivo, con su mapa', async ({ pa
 });
 
 test('T37-C4 · borrar la ruta o la sesión la borra también del servidor y de los demás dispositivos', async ({ page, browser }) => {
-  await page.clock.install(); await serveShared(page); await maps(page); const a = await enter(page); await keepRoute(page, ID, R); await keepRoute(page, 'de-la-sesion', R, { start: Date.now() - 90_000_000 }); await sync(page); const b = await other(browser, a); expect((await rows(b)).map((r) => r.here)).toEqual([true, true]);
+  await page.clock.install(); await serveShared(page); await maps(page); const a = await enter(page); await keepRoute(page, ID, R); await keepRoute(page, 'de-la-sesion', R, { start: Date.now() - 90_000_000 }); await sync(page); const b = await other(browser, a); await expect.poll(async () => (await rows(b)).map((r) => r.here)).toEqual([true, true]);
   await page.goto(`/ruta/${ID}`); await button(page, 'Borrar la ruta').click(); await expect(page.getByText('Ruta borrada')).toBeVisible(); await expect.poll(() => there(page)).toContainEqual({ id: ID, gone: true });
   await page.goto('/hecha/de-la-sesion-s'); await button(page, 'Borrar sesión').click(); await expect(button(page, 'Deshacer')).toBeVisible(); await page.clock.runFor(70_000); await expect.poll(() => there(page)).toContainEqual({ id: 'de-la-sesion', gone: true });
   await sync(b); await expect.poll(async () => (await rows(b)).map((r) => r.here)).toEqual([false, false]); await b.goto(`/hecha/${ID}-s`); await expect(b.getByText(/3 km · 15:00/)).toBeVisible(); await expect(b.getByRole('link', { name: 'Ver la ruta' })).toHaveCount(0); await b.context().close();
@@ -50,6 +50,7 @@ test('T37-C7 · si el servidor aún no guarda rutas, lo demás sincroniza y la r
   // Como contestaba el servidor antes de esto: sin decir nada de las rutas, y sin saber lo que son.
   await page.route('**/api/sync', async (r) => { if (!old) return r.continue(); const a = await r.fetch(), { routes: _, ...body } = await a.json(); return r.fulfill({ response: a, json: body }); });
   await page.route('**/api/routes**', (r) => { asked.push(r.request().url()); return old ? r.fulfill({ status: 404, json: { error: 'No existe' } }) : r.continue(); }); await page.route('**/api/routes/**', (r) => { asked.push(r.request().url()); return old ? r.fulfill({ status: 404, json: { error: 'No existe' } }) : r.continue(); });
+  await page.goto('/ajustes'); // lo que estuviera sincronizando al entrar aún hablaba con el de ahora
   await keepRoute(page, ID, R); await page.goto('/cuenta'); await expect(page.getByText('Falta 1 cambio por subir')).toBeVisible(); await button(page, 'Sincronizar ahora').click(); await page.waitForTimeout(600); expect(asked).toEqual([]); await expect(page.getByText('Se hará solo cuando haya conexión')).toHaveCount(0); expect(await rows(page)).toEqual([{ id: ID, here: true, sent: false }]);
-  await page.goto('/'); await expect(page.locator('sync-badge button')).toHaveCount(0); await page.goto(`/ruta/${ID}`); await expect(kms(page)).toHaveCount(3); old = false; await sync(page); expect(await there(page)).toEqual([{ id: ID, gone: false }]); expect(errors).toEqual([]);
+  await page.goto('/'); await expect(page.locator('sync-badge button')).toHaveCount(0); await page.goto(`/ruta/${ID}`); await expect(kms(page)).toHaveCount(3); await drawn(page); old = false; await sync(page); expect(await there(page)).toEqual([{ id: ID, gone: false }]); expect(errors).toEqual([]);
 });
