@@ -11,6 +11,7 @@ Aplicación propia para entrenar en el gimnasio sin salir de ella.
 - **El progreso del cardio** separa lo hecho de seguido de los intervalos: velocidad o ritmo, distancia, tiempo y tus mejores tiempos en cada distancia. Cada semana suma minutos y días, y puedes ponerte una meta: minutos por semana o una marca, como 5 km en 25:00. De lo que grabas con mapa saca tu tramo más rápido, aunque la salida fuera más larga.
 - **Fuera del gimnasio:** preparar sesiones y grupos de sesiones, ver qué músculos faltan esta semana, progreso y metas.
 - **Cuentas para toda la casa:** quien administra invita con un enlace o un QR, y cada cuenta ve solo lo suyo. Sin cuenta también funciona, en un solo dispositivo.
+- **Se explica sola:** la primera vez que entras en cada pantalla, un tutorial corto señala lo importante. Se salta con un toque.
 - **Análisis:** dice qué mirar de tus semanas, siempre con los datos de los que sale y sin ponerte nota.
 
 Está en pruebas. Las tareas están en [GitHub](https://github.com/DavidVerduin/gym-tracker/issues).

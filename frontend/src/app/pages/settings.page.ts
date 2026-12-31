@@ -7,6 +7,7 @@ import { Awake } from '../core/awake';
 import { Look } from '../core/look';
 import { Release } from '../core/release';
 import { Toast } from '../core/toast';
+import { Tours } from '../core/tours';
 import { Week } from '../core/week';
 import { Icon } from '../ui/icon';
 import { MuscleWatch } from '../ui/muscle-watch';
@@ -26,13 +27,14 @@ import { NewVersion } from '../ui/new-version';
     <a class="panel row" routerLink="/cuenta"><ui-icon name="user"/><span><b>Cuenta</b><small>{{ a.user() ? a.user()!.username : 'Entra para sincronizar con tus otros dispositivos' }}</small></span><ui-icon name="go"/></a>
     @if (a.user()?.admin) { <a class="panel row" routerLink="/cuentas"><ui-icon name="users"/><span><b>Cuentas de la casa</b><small>Invitar a alguien y gestionar quién entra</small></span><ui-icon name="go"/></a> }
     @if (r.prompt()) { <button type="button" class="panel row" (click)="r.install()"><ui-icon name="download"/><span><b>Instalar en este equipo</b><small>Se abre como una aplicación más, también sin conexión</small></span><ui-icon name="go"/></button> }
+    <button type="button" class="panel row" data-tour="otra-vez" (click)="tours.again()"><ui-icon name="help"/><span><b>Volver a ver los tutoriales</b><small>Salen otra vez al entrar en cada pantalla</small></span><ui-icon name="go"/></button>
     @if (a.native) { @if (r.current()) { <p class="muted">Versión {{ r.current() }}</p> } } @else { <a class="panel row" [href]="apk"><ui-icon name="device"/><span><b>Aplicación para Android</b><small>Descarga la última versión. Es la que tiene el cronómetro en la notificación y la música</small></span><ui-icon name="go"/></a> }</main><ui-nav/>`,
   styles: `button.panel{width:100%;border:0;text-align:left} fieldset{border:0;margin:0} .themes label{position:relative;display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 14px;border:2px solid;border-radius:16px;cursor:pointer} .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(9.5rem,100%),1fr));gap:10px} .themes label:first-child{grid-column:1/-1} .themes b{flex:1;min-width:0;overflow-wrap:anywhere}
     .themes input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer} .themes label:has(:checked){outline:3px solid var(--accent);outline-offset:2px} label:has(:focus-visible){outline:3px solid var(--text);outline-offset:3px}
     .dots{display:flex;justify-content:center;width:46px} .dots i{width:20px;height:20px;border-radius:50%;margin-right:-7px;box-shadow:0 0 0 1px color-mix(in srgb,currentColor 35%,transparent)} .dots i:last-child{margin-right:0}`,
 })
 export class SettingsPage {
-  readonly week = inject(Week);
+  readonly week = inject(Week); readonly tours = inject(Tours);
   readonly look = inject(Look); readonly r = inject(Release); readonly apk = APK_URL; readonly awake = inject(Awake); readonly a = inject(Account); private readonly toast = inject(Toast);
   readonly themes = [{ id: AUTO, name: 'Automático', look: themeOf(AUTO, matchMedia('(prefers-color-scheme: dark)').matches) }, ...THEMES.map((t) => ({ id: t.id, name: t.name, look: t }))];
   constructor() { this.a.refresh().catch(() => {}); }

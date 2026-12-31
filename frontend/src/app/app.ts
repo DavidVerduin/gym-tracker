@@ -22,6 +22,7 @@ import { SessionPage } from './pages/session.page';
 import { SessionsPage } from './pages/sessions.page';
 import { SettingsPage } from './pages/settings.page';
 import { Toasts } from './ui/toasts';
+import { Tour } from './ui/tour';
 
 /** Con `loadComponent`, las que se usan poco: van aparte y solo se cargan al entrar. */
 export const routes: Routes = [
@@ -48,12 +49,14 @@ export const routes: Routes = [
   { path: '**', redirectTo: '' },
 ];
 
-@Component({ selector: 'app-root', imports: [RouterOutlet, Toasts], changeDetection: ChangeDetectionStrategy.OnPush, template: `<router-outlet/><ui-toasts/>` })
+// El tutorial llega después de lo demás. Si no llega, como al cambiar de página muy deprisa, no pasa nada: saldrá otro día.
+@Component({ selector: 'app-root', imports: [RouterOutlet, Toasts, Tour], changeDetection: ChangeDetectionStrategy.OnPush, template: `<router-outlet/><ui-toasts/>@defer (when ready()) { <ui-tour/> } @error { }` })
 export class App {
+  readonly ready = inject(Data).ready;
   constructor() {
     inject(Look); inject(Awake); inject(Release); inject(Links); const toast = inject(Toast); inject(Data).open().catch((e) => { console.error('Datos:', e); toast.show('Este navegador no deja guardar datos: lo que apuntes se perderá', true); });
     // La animación de inicio (`public/inicio.js`) se aparta cuando ya hay algo que enseñar. Aquí nada la espera a ella.
-    const { ready } = inject(Data), injector = inject(Injector); effect(() => { if (ready()) setTimeout(() => void import('./core/route-care').then((m) => injector.get(m.RouteCare)).catch(() => {}), 4000); }); effect(() => { if (ready()) afterNextRender(() => dispatchEvent(new Event('gym:lista')), { injector }); });
+    const { ready } = this, injector = inject(Injector); effect(() => { if (ready()) setTimeout(() => void import('./core/route-care').then((m) => injector.get(m.RouteCare)).catch(() => {}), 4000); }); effect(() => { if (ready()) afterNextRender(() => dispatchEvent(new Event('gym:lista')), { injector }); });
     // «Atrás» de Android: si hay una ventana abierta, cierra esa. Cierto si ya está atendido.
     Object.assign(window, { gymBack: () => { const d = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].at(-1); if (d?.dispatchEvent(new Event('cancel', { cancelable: true }))) d.close(); return !!d; } });
   }
