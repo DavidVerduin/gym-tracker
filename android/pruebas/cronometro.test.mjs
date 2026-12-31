@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { APP, helper, home, kill, lock, open, photo, reset, sh, shade, sleep, touch, unlock, until, web } from './movil.mjs';
-import { inApp, inNotice, near } from './tiempo.mjs';
+import { inApp, inNotice, near, onTick } from './tiempo.mjs';
 
 const allow = (yes) => sh(`pm ${yes ? 'grant' : 'revoke'} ${APP} android.permission.POST_NOTIFICATIONS`);
 before(() => { helper(); });
@@ -29,9 +29,9 @@ test('T02-C2 · pausar, seguir y reiniciar desde la notificación hace lo mismo 
 
 test('T02-C3 · si Android cierra la aplicación, al volver el tiempo es el correcto', async () => {
   reset(); allow(true); let app = await open(); await app.tap('Iniciar'); await sleep(1500);
-  const from = Date.now(), t = await inApp(app); app.close(); await home(); await kill(); await sleep(5000);
-  await shade(true); const outside = await inNotice(); assert.ok(outside.at >= t + 5, 'la notificación sigue sin la aplicación'); await shade(false);
-  app = await open(); const now = await inApp(app); near(now, t + (Date.now() - from) / 1000, 1.3, 'al volver'); app.close();
+  const from = await onTick(app); app.close(); await home(); await kill(); await sleep(5000);
+  await shade(true); const outside = await inNotice(); assert.ok(outside.at >= from.at + 5, 'la notificación sigue sin la aplicación'); await shade(false);
+  app = await open(); const now = await onTick(app); near(now.at - from.at, (now.read - from.read) / 1000, 1, 'al volver'); app.close();
   // Los botones funcionan con la aplicación cerrada.
   await home(); await kill(); await shade(true); await touch('Pausa'); const stopped = await until('se ha parado', async () => { const n = await inNotice(); return n.running ? null : n; }); await shade(false); // antes Android tiene que despertarla
   app = await open(); assert.equal(await inApp(app), stopped.at); await app.see('Seguir'); app.close();
@@ -40,7 +40,7 @@ test('T02-C3 · si Android cierra la aplicación, al volver el tiempo es el corr
 test('T02-C5 · sin permiso de notificaciones lo explica y el cronómetro sigue funcionando', async () => {
   reset(); const app = await open(); await app.tap('Iniciar');
   await touch(/^(No permitir|Don.t allow)$/i); await app.see('el tiempo solo se ve aquí dentro'); photo('04-sin-permiso');
-  const a = await inApp(app); await sleep(3000); near((await inApp(app)) - a, 3, 1.5, 'dentro'); await app.tap('Pausa'); await app.see('Seguir'); await app.tap('Reiniciar'); await until('a cero', async () => (await inApp(app)) === 0);
+  const a = await onTick(app); await sleep(3000); const b = await onTick(app); near(b.at - a.at, (b.read - a.read) / 1000, 1, 'dentro'); await app.tap('Pausa'); await app.see('Seguir'); await app.tap('Reiniciar'); await until('a cero', async () => (await inApp(app)) === 0);
   assert.equal(sh(`dumpsys notification --noredact | grep -c "pkg=${APP} " || true`), '0');
   await app.tap('Iniciar'); await app.tap('Permitir'); await touch(/^(Permitir|Allow)$/i); await until('el aviso desaparece', async () => !/aquí dentro/.test(await app.text())); await shade(true); await inNotice(); app.close();
 });

@@ -2,7 +2,8 @@ import { Injectable, signal } from '@angular/core';
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { clock, correct, elapsed, isTimer, reset, STOPPED, toggle, type Timer } from '@shared/src/timer.js';
 
-interface State { running: boolean; elapsed: number; allowed: boolean }
+/** `at`: a qué hora iba por `elapsed`. */
+interface State { running: boolean; elapsed: number; allowed: boolean; at?: number }
 interface NativeTimer {
   get(): Promise<State>; toggle(): Promise<State>; reset(): Promise<State>; hide(): Promise<State>; allow(): Promise<State>;
   addListener(event: 'change', f: (s: State) => void): Promise<unknown>;
@@ -33,7 +34,7 @@ export class Stopwatch {
   private refresh() { if (this.native) this.ask(Native.get()); else this.paint(); }
   private ask(p: Promise<State>) { p.then((s) => this.take(s)).catch((e) => console.error('Cronómetro:', e)); }
   private take(s: State) {
-    this.base = s.elapsed; this.at = performance.now(); this.running.set(s.running); this.allowed.set(s.allowed); this.paint();
+    this.base = s.elapsed + (s.running && s.at ? Math.max(0, Date.now() - s.at) : 0); this.at = performance.now(); this.running.set(s.running); this.allowed.set(s.allowed); this.paint();
     // La primera vez que se pone en marcha se pide el permiso: antes no se entendería para qué es.
     if (s.running && !s.allowed && !localStorage.getItem(ASKED)) { localStorage.setItem(ASKED, '1'); this.allow(); }
   }

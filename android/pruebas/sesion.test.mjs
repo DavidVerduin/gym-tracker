@@ -81,10 +81,11 @@ test('T22-C1, T22-C2 · la música llega al borde de la pantalla: con gestos, el
 
 test('T20-C5 · con el dedo, un aviso se quita deslizándolo y lo apuntado se queda', async () => {
   const app = await fresh(); await begin(app, ['Dominadas', 'Plancha']);
-  for (const [dir, n] of [[1, 1], [-1, 2]]) {
+  // En 1 ms solo llegan dónde empieza y dónde acaba, encima de «Deshacer»: no es un toque en él.
+  for (const [dir, n, ms] of [[1, 1, 1], [-1, 2, 150]]) {
     await app.tap('+1 serie de Plancha'); await until('apuntada', async () => new RegExp(`${n} de 3`).test(await card(app, 'Plancha'))); const y = await until('sale el aviso', () => app.eval('(() => { const b = document.querySelector("ui-toasts p")?.getBoundingClientRect(); return b && Math.round((b.y + b.height / 2) * devicePixelRatio); })()')); // la aplicación ocupa la pantalla entera, también detrás de las barras
     await sleep(500); // recién salido no se deja tocar, para no quitarlo sin querer
-    sh(`input swipe 540 ${y} ${540 + dir * 400} ${y} 150`); await until('se quita el aviso', () => app.eval('!document.querySelector("ui-toasts p")'), 2500); assert.match(await card(app, 'Plancha'), new RegExp(`${n} de 3`));
+    sh(`input swipe 540 ${y} ${540 + dir * 400} ${y} ${ms}`); await until('se quita el aviso', () => app.eval('!document.querySelector("ui-toasts p")'), 2500); await sleep(600); /* deshacer tarda un poco más que quitar el aviso */ assert.ok(inFront(), 'no se ha tocado lo que hay detrás, que abre Spotify'); assert.match(await card(app, 'Plancha'), new RegExp(`${n} de 3`));
   }
   // Y ya de paso: el que se empezó ha pasado delante.
   assert.deepEqual(await app.eval('[...document.querySelectorAll("session-card b")].map((b) => b.innerText)'), ['Plancha', 'Dominadas']); app.close();

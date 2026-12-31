@@ -82,6 +82,11 @@ test('T20-C5 · un aviso se quita deslizándolo hacia cualquier lado, sin deshac
   // Hacia el otro lado, y empezando en el propio botón.
   await drag(page, info, await mid(undo), -130); await expect(toast).toHaveCount(0, { timeout: 1500 }); await page.waitForTimeout(300); await expect(card(page, 'Press de banca')).toContainText('4 de 4'); expect((await dump(page, 'set'))[0]).toHaveLength(8);
 });
+test('un deslizamiento tan rápido que no trae movimientos también quita el aviso, aunque acabe encima de «Deshacer»', async ({ page }) => {
+  await page.goto('/'); await begin(page, DAY); await plus(page, 'Press de banca').click(); const undo = page.getByRole('button', { name: 'Deshacer' }), toast = page.locator('ui-toasts p'); await expect(undo).toBeVisible();
+  await undo.evaluate((b) => { const r = b.getBoundingClientRect(), at = (x: number) => ({ bubbles: true, pointerId: 7, clientX: x, clientY: r.y + 20 }); b.previousElementSibling!.dispatchEvent(new PointerEvent('pointerdown', at(r.x - 100))); b.dispatchEvent(new PointerEvent('pointerup', at(r.x + 20))); setTimeout(() => (b as HTMLElement).click(), 30); return b.previousElementSibling!.dispatchEvent(new Event('touchend', { bubbles: true, cancelable: true })); }).then((tap) => expect(tap).toBe(false)); // el móvil no lo da por un toque: caería en lo que hay detrás
+  await expect(toast).toHaveCount(0, { timeout: 1500 }); await page.waitForTimeout(300); await expect(card(page, 'Press de banca')).toContainText('3 de 4');
+});
 test('un aviso que se empezó a deslizar se puede seguir tocando', async ({ page }, info) => {
   await page.goto('/'); await begin(page, DAY); await plus(page, 'Press de banca').click(); const undo = page.getByRole('button', { name: 'Deshacer' }); await expect(undo).toBeVisible(); await page.waitForTimeout(450); const b = (await undo.boundingBox())!;
   await drag(page, info, { x: b.x + 20, y: b.y + 20 }, 30); await undo.click(); await expect(card(page, 'Press de banca')).toContainText('2 de 4');
