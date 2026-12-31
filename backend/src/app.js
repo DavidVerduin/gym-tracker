@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
+import { MAP_HOSTS } from '../../shared/src/map.js';
 import { OLDEST, PROTOCOL } from '../../shared/src/version.js';
 import { createAdmin } from './admin.js';
 import { createAuth } from './auth.js';
@@ -10,7 +11,7 @@ import { createSync } from './sync.js';
 
 const CSP = Object.entries({
   'default-src': "'self'", 'script-src': "'self'", 'style-src': "'self' 'unsafe-inline'", 'img-src': "'self' data: blob:",
-  'connect-src': "'self'", 'font-src': "'self' data:", 'worker-src': "'self'", 'manifest-src': "'self'", 'object-src': "'none'",
+  'connect-src': `'self' ${MAP_HOSTS.join(' ')}`, 'font-src': "'self' data:", 'worker-src': "'self'", 'manifest-src': "'self'", 'object-src': "'none'",
   'base-uri': "'self'", 'form-action': "'self'", 'frame-ancestors': "'none'",
 }).map((x) => x.join(' ')).join('; ');
 
