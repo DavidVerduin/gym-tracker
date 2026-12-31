@@ -32,7 +32,7 @@ const flat = matchMedia('(prefers-reduced-motion:reduce)');
     .base{display:flex;padding:3px;border-radius:99px;background:var(--surface);box-shadow:0 1px 6px #0004} .base button{min-height:44px;padding:4px 16px;border:0;border-radius:99px;background:none;font-weight:600} .base [aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
     .round{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--surface);box-shadow:0 1px 6px #0004;font-weight:700} .round[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
     .credit{position:absolute;right:0;bottom:0;display:flex;align-items:center;min-height:24px;max-width:100%;padding:3px 8px;border-radius:10px 0 0;background:color-mix(in srgb,var(--surface) 88%,transparent);color:var(--text);font-size:.6875rem;line-height:1.2;text-decoration:none}
-    .note{position:absolute;left:50%;bottom:32px;translate:-50%;width:max-content;max-width:calc(100% - 24px)} .note:not(:empty){padding:6px 14px;border-radius:99px;background:var(--surface);font-size:.875rem;font-weight:600;box-shadow:0 1px 6px #0004}`,
+    .note{position:absolute;left:50%;bottom:var(--note,32px);translate:-50%;width:max-content;max-width:calc(100% - 24px)} .note:not(:empty){padding:6px 14px;border-radius:99px;background:var(--surface);font-size:.875rem;font-weight:600;box-shadow:0 1px 6px #0004}`,
 })
 export class RouteMap {
   readonly maps = inject(Maps); private readonly look = inject(Look); private readonly box = viewChild.required<ElementRef<HTMLElement>>('box');

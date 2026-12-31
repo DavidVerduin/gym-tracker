@@ -83,6 +83,8 @@ test('T34-C7 · siempre se ve quién hace el mapa', async ({ page }) => {
 test('T34-C8 · si no se puede dibujar un mapa, sale la ruta sola', async ({ page }, info) => {
   const errors = errorsOf(page); await maps(page); await page.addInitScript(() => { const was = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, k: string, ...a: unknown[]) { return /webgl/.test(k) ? null : (was as (...x: unknown[]) => unknown).call(this, k, ...a); } as never; });
   await open(page); await expect(page.getByText('Este móvil no puede dibujar el mapa')).toBeVisible(); await expect(page.getByRole('img', { name: 'Mapa de la ruta' })).toBeVisible(); await seesRoute(page); await shot(page, info, '86-sin-mapa');
+  // El aviso no queda debajo de la leyenda.
+  const [note, key] = await Promise.all(['.note', '.key'].map((x) => page.locator(x).boundingBox())); expect(note!.y + note!.height).toBeLessThanOrEqual(key!.y);
   // Un kilómetro se señala también aquí.
   const part = page.locator('route-shape .pick'); await expect(part).toHaveCount(0); await page.locator('km-list li button').first().click(); await expect(part).toHaveCount(1); expect(errors).toEqual([]);
 });
