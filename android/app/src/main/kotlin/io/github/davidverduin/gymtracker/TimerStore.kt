@@ -16,7 +16,7 @@ class TimerStore(private val context: Context) {
     fun update(change: (Timer, Now) -> Timer): Timer = synchronized(LOCK) {
         val t = change(read(), now())
         prefs.edit().putBoolean("running", t.running).putLong("acc", t.acc).putLong("wall", t.wall).putLong("mono", t.mono).putInt("boot", t.boot).putBoolean("shown", t.shown).commit()
-        TimerNotice(context).show(t, now())
+        RouteService.timed(t); TimerNotice(context).show(t, now())
         listener?.invoke()
         t
     }

@@ -8,6 +8,14 @@
     <!-- Desde Android 16, el tiempo se ve también en la barra de estado. -->
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Para grabar una ruta. Sin la ubicación «siempre»: basta «mientras se usa», porque el servicio empieza con la aplicación a la vista. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.sensor.barometer" android:required="false" />
 
     <!-- Para poder abrir Spotify: sin esto Android dice que no está instalado. -->
     <queries>
@@ -51,6 +59,9 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+
+        <!-- Graba la ruta, también con la pantalla apagada. -->
+        <service android:name=".RouteService" android:exported="false" android:foregroundServiceType="location" />
 
         <!-- Donde la cámara deja la foto. -->
         <provider
