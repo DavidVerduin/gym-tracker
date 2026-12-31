@@ -20,7 +20,7 @@ export async function phone(page: Page, init: Partial<Phone> = {}) {
       allow: () => { s.permission = s.answer; tell(); return route(); },
       start: ({ id, kind }) => { Object.assign(s, { id, kind, open: true, lines: [], clock: { running: true, elapsed: 0, at: Date.now() } }); tell(); beat(); return route(); },
       finish: () => { if (s.clock.running) turn(false); s.open = false; s.elapsed = s.clock.elapsed; tell(); return route({ lines: s.lines.join('\n') }); },
-      clear: () => { Object.assign(s, { id: null, open: false, lines: [], elapsed: 0 }); tell(); return route(); },
+      clear: (o) => { if (o?.id && o.id !== s.id) return route(); Object.assign(s, { id: null, open: false, lines: [], elapsed: 0 }); tell(); return route(); },
     };
     w.Capacitor.nativePromise = async (plugin: string, method: string, o: unknown) => { const f = plugin === 'Route' ? Route[method] : plugin === 'Timer' ? Timer[method] : null; if (!f) return nativePromise(plugin, method, o); w.orders.push(`${plugin}.${method}`); if (s.fail === `${plugin}.${method}`) throw new Error('Cerrada'); return f(o); };
     w.phone = {

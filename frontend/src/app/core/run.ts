@@ -16,7 +16,7 @@ export interface State {
   place: { lat: number; lon: number; acc: number } | null; free: boolean; brand: string; elapsed: number; line?: string; lines?: string;
 }
 interface NativeRoute {
-  get(): Promise<State>; read(o: { from: number }): Promise<State>; allow(): Promise<State>; watch(o: { on: boolean }): Promise<State>; start(o: { id: string; kind: string }): Promise<State>; finish(): Promise<State>; clear(): Promise<State>;
+  get(): Promise<State>; read(o: { from: number }): Promise<State>; allow(): Promise<State>; watch(o: { on: boolean }): Promise<State>; start(o: { id: string; kind: string }): Promise<State>; finish(): Promise<State>; clear(o: { id: string }): Promise<State>;
   settings(): Promise<void>; battery(): Promise<void>; addListener(event: 'change', f: (s: State) => void): Promise<unknown>;
 }
 const Native = registerPlugin<NativeRoute>('Route'), BATTERY = 'gym.ruta.bateria', TOLD = 5000;
@@ -37,7 +37,7 @@ export class Run {
   readonly item = computed(() => (this.open() ? this.state()!.id!.split('/')[0] : null));
   /** La que ya se ha terminado y falta por recoger. Si no se puede, se vuelve a intentar al volver a la aplicación, no con cada aviso de Android. */
   private readonly left = computed(() => { const s = this.state(); return s?.id && !s.open ? s.id : null; });
-  private to = tracker('outdoor'); private of = ''; private have = 0; private reading = false; private taking = false; /** La que se ha terminado aquí mismo: ya la recoge «Terminar». */ private tried: string | null = null;
+  private to = tracker('outdoor'); private of = ''; private have = 0; private reading = false; private taking = false; private now: Promise<{ set: string; route: boolean } | null> | null = null; /** La que se ha terminado aquí mismo: ya la recoge «Terminar». */ private tried: string | null = null;
   readonly dist = signal(0); readonly up = signal(0); readonly down = signal(0); readonly spots = signal<Spot[]>([]);
   /** Cada kilómetro hecho, en su sitio. */
   readonly marks = signal<Mark[]>([]);
@@ -87,22 +87,25 @@ export class Run {
   /** Empieza a grabar en un ejercicio de la sesión. La primera vez pide el permiso. */
   async start(item: string, kind: string) {
     let s = this.state(); if (s?.permission !== 'granted') s = await this.allow(); if (s?.permission !== 'granted') return false;
+    // Si queda una sin recoger, antes se guarda: empezar otra la borraría.
+    if (this.left()) await this.collect();
     // La vuelta ya tiene identificador: si la aplicación se cierra al terminar, no se apunta dos veces.
     return !!(await this.ask(Native.start({ id: `${item}/${randomId()}`, kind })));
   }
   /** Termina, guarda la ruta y la apunta. Devuelve la vuelta a la que pertenece. */
   async finish() { this.taking = true; this.tried = this.state()?.id ?? null; try { await Native.finish(); } catch (e) { console.error('Ruta:', e); } finally { this.taking = false; } return this.collect(); }
-  private async collect(): Promise<{ set: string; route: boolean } | null> {
-    if (this.taking) return null; this.taking = true;
+  /** Recoge la que se ha terminado. Si ya se está en ello, espera a que acabe. */
+  private collect() { return this.taking ? null : (this.now ??= this.gather().finally(() => { this.now = null; })); }
+  private async gather(): Promise<{ set: string; route: boolean } | null> {
     try {
       const s = await Native.read({ from: 0 }); if (!s.id || s.open) return null; const [item, set] = s.id.split('/');
       const to = tracker(s.kind); for (const l of (s.lines ?? '').split('\n')) feed(to, l); const r = to.finish(s.elapsed / 1000), sum = summary(r), route = sum.dist > 0;
-      if (!route && sum.secs < 10) { await this.clear(); this.toast.show('No se había grabado nada'); return null; }
+      if (!route && sum.secs < 10) { await this.clear(s.id); this.toast.show('No se había grabado nada'); return null; }
       if (route) await this.routes.save(set, r);
       if (!(await this.t.logRoute(item, set, s.kind, sum))) return null;
-      await this.clear(); if (!route) this.toast.show('El GPS no ha dado ningún punto: se ha apuntado solo el tiempo', true);
+      await this.clear(s.id); if (!route) this.toast.show('El GPS no ha dado ningún punto: se ha apuntado solo el tiempo', true);
       return { set, route };
-    } catch (e) { console.error('Ruta:', e); this.toast.show('No se ha podido guardar la ruta. Sigue en el móvil: abre otra vez la aplicación', true); return null; } finally { this.taking = false; }
+    } catch (e) { console.error('Ruta:', e); this.toast.show('No se ha podido guardar la ruta. Sigue en el móvil: abre otra vez la aplicación', true); return null; }
   }
-  private clear() { return this.ask(Native.clear()); }
+  private clear(id: string) { return this.ask(Native.clear({ id })); }
 }

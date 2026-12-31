@@ -73,9 +73,9 @@ class RoutePlugin : Plugin() {
     /** Deja de grabar. Lo grabado se queda hasta `clear`. */
     @PluginMethod
     fun finish(call: PluginCall) { activity.runOnUiThread { clock.update { t, n -> if (t.running) t.toggle(n) else t }; RouteService.stop(context); store.end(clock.read().acc); clock.update { t, _ -> t }; call.resolve(state().put("lines", store.lines().joinToString("\n"))) } }
-    /** La interfaz ya la ha guardado, o no la quiere. */
+    /** La interfaz ya la ha guardado, o no la quiere. Si dice cuál y ya se está grabando otra, no se toca. */
     @PluginMethod
-    fun clear(call: PluginCall) { activity.runOnUiThread { RouteService.stop(context); store.clear(); clock.update { t, _ -> t }; call.resolve(state()) } }
+    fun clear(call: PluginCall) { val id = call.getString("id"); activity.runOnUiThread { if (id == null || id == store.id) { RouteService.stop(context); store.clear(); clock.update { t, _ -> t } }; call.resolve(state()) } }
 
     /** Los ajustes de la ubicación del móvil. */
     @PluginMethod fun settings(call: PluginCall) { activity.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)); call.resolve() }

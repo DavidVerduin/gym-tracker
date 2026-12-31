@@ -100,6 +100,13 @@ test('T35-C7 · si se cierra después de apuntarla, no se apunta dos veces', asy
   await expect.poll(async () => (await dump(page, 'set'))[0].filter((s) => s['legs']).length).toBe(1); await set(page, { fail: '' }); await page.goto('/'); await expect.poll(async () => (await phoneState(page)).id).toBeNull(); expect((await dump(page, 'set'))[0].filter((s) => s['legs']).length).toBe(1);
 });
 
+test('T35-C7 · si queda una ruta sin recoger, empezar otra no la pisa', async ({ page }) => {
+  await maps(page); await phone(page); await out(page); await go(page); await walk(page, WALK.slice(0, 200)); await set(page, { fail: 'Route.read' }); await end(page); await expect(page.getByText('Sigue en el móvil')).toBeVisible(); const first = (await phoneState(page)).id; await set(page, { fail: '' });
+  // Sin cerrar la aplicación, se empieza otra: la primera se guarda antes.
+  await go(page); await expect.poll(async () => { const { id, open } = await phoneState(page); return open && id !== first; }).toBe(true); await serveShared(page); const legs = async () => (await dump(page, 'set'))[0].flatMap((s) => (s['legs'] ? [s['legs']] : [])); expect(await legs()).toHaveLength(1);
+  await walk(page, WALK.slice(0, 400)); await end(page); await expect(page).toHaveURL(/\/ruta\//); const l = await legs(); expect(l).toHaveLength(2); expect(new Set(l.map((x) => Math.round(parseInt(x.slice(1)) / 300)))).toEqual(new Set([2, 4]));
+});
+
 test('T35-C8 · sirve para todo el cardio de fuera: a pie en minutos por kilómetro, y en bici y patines en km/h', async ({ page }, info) => {
   await maps(page); await phone(page);
   for (const [id, name, speed, names] of [['c-walking-outdoor', 'Andar fuera', 1.5, ['min/km ahora', 'min/km media', 'km/h']], ['c-bicycling', 'Montar en bici', 7, ['km/h ahora', 'km/h media', 'Bajada']], ['c-skating', 'Patinar', 5, ['km/h ahora', 'km/h media', 'Bajada']]] as const) {
