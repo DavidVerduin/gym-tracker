@@ -1,5 +1,5 @@
 /** Qué cambios hay que guardar en cada paso de una sesión. Aquí no se guarda nada: solo se calcula, igual en la web y en la APK. */
-import { isCardio } from './cardio.js';
+import { climbOf, decodeLegs, encodeLegs, isCardio } from './cardio.js';
 import { decodePlan, encodePlan, isLaps, loadOf, MAX_SETS, NO_LEGS, rowsOf } from './plan.js';
 
 /** @typedef {import('../client/engine.js').Change} Change */
@@ -61,6 +61,12 @@ const lap = (item, slot, { id, legs, at }) => ({ do: 'create', entity: 'set', id
 export function logRoute(cards, c, r) {
   const legs = loadOf({ weight: null, reps: null, secs: null, legs: r.legs }), p = c.done ? planOf(c) : [], slot = c.done ? c.rows.find((x) => !x.id)?.slot ?? p.length : 0;
   if (slot >= MAX_SETS) return null; p[slot] = legs; return [...edit(c, p), lap(c.item.id, slot, r), ...settle(cards, c)];
+}
+/** Corrige la subida de una ruta ya apuntada, y lo previsto si era lo mismo. Si alguien la ha cambiado a mano, no la toca. @param {Item} item @param {Done} done @param {number} was @param {number} now @returns {Change[]} */
+export function reclimb(item, done, was, now) {
+  const [l, ...more] = decodeLegs(done.legs), climb = climbOf(now); if (!done.legs || more.length || l.climb !== climbOf(was) || climb === l.climb) return [];
+  const legs = encodeLegs([{ ...l, climb }]), p = decodePlan(item.plan); if (p[done.slot]?.legs === done.legs) p[done.slot] = { ...p[done.slot], legs };
+  return [...edit({ item, rows: [], done: 0 }, p), { do: 'edit', id: done.id, changes: { legs } }];
 }
 /** Lo mismo en un ejercicio nuevo, por si el suyo ya no está o no le cabe otra. @param {{ session: string, item: string, exercise: string, order: number }} i @param {{ id: string, legs: string, at: number }} r @returns {Change[]} */
 export const newRoute = ({ session, item, exercise, order }, r) => [{ do: 'create', entity: 'item', id: item, fields: { session, exercise, order, plan: r.legs } }, lap(item, 0, r)];

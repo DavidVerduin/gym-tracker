@@ -9,16 +9,17 @@ import type { Source } from '../core/panels';
 import { Training, type View } from '../core/training';
 import { CardioFields } from './cardio-fields';
 import { Icon } from './icon';
+import { RouteLinks } from './route-links';
 import { Stepper } from './stepper';
 
 const day = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' });
 /** La ficha para apuntar un ejercicio, o para prepararlo. Ocupa el sitio de la lista: el cronómetro y la música siguen a la vista. */
 @Component({
-  selector: 'exercise-sheet', imports: [CardioFields, Icon, NgTemplateOutlet, Stepper], changeDetection: ChangeDetectionStrategy.OnPush, host: { role: 'dialog', 'aria-labelledby': 'sheet-title', '(keydown.escape)': 'closed.emit()' },
+  selector: 'exercise-sheet', imports: [CardioFields, Icon, NgTemplateOutlet, RouteLinks, Stepper], changeDetection: ChangeDetectionStrategy.OnPush, host: { role: 'dialog', 'aria-labelledby': 'sheet-title', '(keydown.escape)': 'closed.emit()' },
   template: `<header><div><h2 id="sheet-title">{{ c().x.name }}</h2><p>{{ past()[0] ? 'Última vez: ' + sets(past()[0]) : 'Es la primera vez que lo haces' }}</p></div>
       <button type="button" class="h" [attr.aria-pressed]="history()" (click)="history.set(!history())"><ui-icon name="history"/>Histórico</button><button type="button" #x aria-label="Cerrar" (click)="closed.emit()"><ui-icon name="close"/></button></header>
-    @if (history()) { <ol aria-label="Últimas sesiones">@for (p of past().slice(0, 8); track p.item.id) { <li><span>{{ date(p) }}</span><b>{{ sets(p) }}</b><i aria-hidden="true" [style.width.%]="wide(p)"></i></li> } @empty { <li class="muted">Aquí saldrá lo que hagas en cada sesión.</li> }</ol> }
-    @else { @if (cardio()) { <cardio-fields [c]="c()" [rows]="rows()" [all]="pick() === -1" [past]="past()" [act]="act"><ng-container [ngTemplateOutlet]="chips"/></cardio-fields> } @else { <ng-container [ngTemplateOutlet]="chips"/> }
+    @if (history()) { <ol aria-label="Últimas sesiones">@for (p of past().slice(0, 8); track p.item.id) { <li><span>{{ date(p) }}</span><b>{{ sets(p) }}<route-links [rows]="p.rows"/></b><i aria-hidden="true" [style.width.%]="wide(p)"></i></li> } @empty { <li class="muted">Aquí saldrá lo que hagas en cada sesión.</li> }</ol> }
+    @else { @if (cardio()) { <route-links [rows]="c().rows"/><cardio-fields [c]="c()" [rows]="rows()" [all]="pick() === -1" [past]="past()" [act]="act"><ng-container [ngTemplateOutlet]="chips"/></cardio-fields> } @else { <ng-container [ngTemplateOutlet]="chips"/> }
       <ng-template #chips><div class="chips" role="group" [attr.aria-label]="cardio() ? 'Qué vueltas cambias' : 'Qué series cambias'"><button type="button" [attr.aria-pressed]="pick() === -1" (click)="pick.set(-1)"><b>Todas</b></button>
         @for (r of c().rows; track $index; let i = $index) { <button type="button" [class.ok]="r.id" [attr.aria-pressed]="pick() === i" (click)="pick.set(i)"><b><span class="sr">{{ cardio() ? 'Vuelta' : 'Serie' }} </span>{{ i + 1 }}@if (r.id) { <ui-icon name="check"/><span class="sr">hecha</span> }</b>{{ small(r) }}</button> }
         @if (!cardio()) { <button type="button" aria-label="Añadir una serie" (click)="add()"><ui-icon name="plus"/></button> }</div></ng-template>

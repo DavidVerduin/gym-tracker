@@ -21,6 +21,8 @@ export class Data {
   list<T>(entity: string) { return computed(() => { this.tick(); return (this.engine?.all(entity) ?? []) as T[]; }); }
   /** Cuándo se cambió un dato por última vez, aquí o en otro dispositivo. */
   when(id: string, field: string) { this.tick(); return this.engine?.when(id, field) ?? 0; }
+  /** Cuándo se borró un dato, o 0 si no se sabe que se haya borrado. */
+  gone(id: string) { this.tick(); return this.engine?.gone(id) ?? 0; }
   /** Falso mientras se abre lo guardado: aún no se sabe si falta algo por subir. */
   readonly ready = signal(false);
   /** Cambios y fotos que el servidor aún no ha confirmado. */

@@ -195,6 +195,8 @@ export async function openEngine({ name, idb = indexedDB, now = () => Date.now()
     get: (id) => view(mem.get(id)),
     /** Cuándo se cambió un campo por última vez, o 0. @param {string} id @param {string} field */
     when: (id, field) => { const s = mem.get(id)?.stamps[field]; return s ? msOf(s) : 0; },
+    /** Cuándo se borró, o 0 si sigue ahí o nunca ha estado en este dispositivo. @param {string} id */
+    gone: (id) => { const r = mem.get(id); return r?.created && r.del && !isAlive(r) ? msOf(r.del.stamp) : 0; },
     /** @param {string} entity @returns {any[]} */
     all: (entity) => { const out = []; for (const r of mem.values()) if (r.entity === entity) { const v = view(r); if (v) out.push(v); } return out; },
     /** Avisa tras cada cambio, también si lo hizo otra pestaña. Devuelve cómo dejar de escuchar. @param {(ids: string[]) => void} f */

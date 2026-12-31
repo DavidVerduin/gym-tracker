@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { isReady, kg, loadText, readValue, setsText, showValue, stepOf } from '../src/load.js';
 import { decodePlan } from '../src/plan.js';
-import { IDLE, activeOf, add, addRow, begin, cardsOf, change, drop, endOf, isForgotten, isFull, joinOpen, log, logRoute, move, newRoute, nextOf, pastOf, planFor, recent, record, removeRow, setsOf, unlog, whole } from '../src/training.js';
+import { IDLE, activeOf, add, addRow, begin, cardsOf, change, drop, endOf, isForgotten, isFull, joinOpen, log, logRoute, move, newRoute, nextOf, pastOf, planFor, recent, reclimb, record, removeRow, setsOf, unlog, whole } from '../src/training.js';
 import { ago, daysBetween, duration } from '../src/when.js';
 
 const L = (/** @type {number | null} */ weight, /** @type {number | null} */ reps = null, /** @type {number | null} */ secs = null) => ({ weight, reps, secs });
@@ -133,4 +133,13 @@ test('T35-C6 · una ruta grabada es la vuelta que tocaba, y lo previsto de segui
 });
 test('T35-C7 · si el ejercicio de una ruta ya no está, se apunta en uno nuevo', () => {
   assert.deepEqual(newRoute({ session: 's1', item: 'n1', exercise: 'c-bicycling', order: 3 }, { id: 'v1', legs: 'd9000t1800', at: 5 }), [{ do: 'create', entity: 'item', id: 'n1', fields: { session: 's1', exercise: 'c-bicycling', order: 3, plan: 'd9000t1800' } }, { do: 'create', entity: 'set', id: 'v1', fields: { item: 'n1', slot: 0, at: 5, legs: 'd9000t1800' } }]);
+});
+
+test('T36-C4 · al corregir la subida de una ruta cambia lo apuntado, salvo que se hubiera cambiado a mano', () => {
+  const item = { id: 'a', session: 's1', exercise: 'c-running-outdoor', order: 0, plan: 'd8000t2500c90' }, D = (/** @type {string} */ legs, slot = 0) => ({ id: 'v1', item: 'a', slot, at: 1, weight: null, reps: null, secs: null, legs });
+  assert.deepEqual(reclimb(item, D('d8000t2500c90'), 90, 41), [{ do: 'edit', id: 'a', changes: { plan: 'd8000t2500c41' } }, { do: 'edit', id: 'v1', changes: { legs: 'd8000t2500c41' } }]);
+  // La distancia se corrigió a mano y la subida no: solo cambia la subida, y lo previsto se queda.
+  assert.deepEqual(reclimb(item, D('d8200t2500c90'), 90, 41), [{ do: 'edit', id: 'v1', changes: { legs: 'd8200t2500c41' } }]); assert.deepEqual(reclimb({ ...item, plan: 'd8000t2500c90;d1000' }, D('d1000', 1), 0, 12), [{ do: 'edit', id: 'a', changes: { plan: 'd8000t2500c90;d1000c12' } }, { do: 'edit', id: 'v1', changes: { legs: 'd1000c12' } }]);
+  assert.deepEqual(reclimb(item, D('d8000t2500c90'), 90, 0).at(-1), { do: 'edit', id: 'v1', changes: { legs: 'd8000t2500' } }, 'si no se sube nada, no se apunta');
+  for (const [legs, was, now] of /** @type {[string, number, number][]} */ ([['d8000t2500c60', 90, 41], ['d8000t2500', 90, 41], ['d8000t2500c90', 90, 90], ['d8000t2500c90', 90.4, 89.6], ['t60+t60', 0, 41]])) assert.deepEqual(reclimb(item, D(legs), was, now), [], legs);
 });

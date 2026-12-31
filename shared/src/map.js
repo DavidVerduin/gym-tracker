@@ -49,6 +49,19 @@ export function zoneTiles(base, at, km = MAPS[base].km) {
   return out.slice(0, LIMITS.tiles);
 }
 
+/** Hasta qué detalle se miran las alturas, y cuántas piezas como mucho: en una ruta muy larga se mira con menos detalle. */
+const FINE = 13, MOST = 36;
+/** Las piezas del mapa de alturas que hacen falta para una ruta. @param {Place[]} l @returns {{ z: number, tiles: Tile[] }} */
+export function heightTiles(l) {
+  for (let z = FINE; ; z--) { const n = 2 ** z, keys = new Set(l.map((p) => { const { x, y } = tileAt(p, z); return Math.floor(x) * n + Math.floor(y); })); if (keys.size <= MOST || z === 0) return { z, tiles: [...keys].map((k) => ({ z, x: Math.floor(k / n), y: k % n })) }; }
+}
+/** Metros de altura de un sitio en su pieza, a partir de los cuatro puntos que tiene alrededor. @param {ArrayLike<number>} rgba la imagen, cuatro números por punto @param {number} side su lado @param {Place} p @param {number} z */
+export function heightIn(rgba, side, p, z) {
+  const t = tileAt(p, z), clip = (/** @type {number} */ n) => Math.min(side - 1, Math.max(0, n)), x = clip((t.x % 1) * side - 0.5), y = clip((t.y % 1) * side - 0.5), i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j;
+  const one = (/** @type {number} */ a, /** @type {number} */ b) => { const k = 4 * (clip(b) * side + clip(a)); return rgba[k] * 256 + rgba[k + 1] + rgba[k + 2] / 256 - 32768; };
+  return (one(i, j) * (1 - u) + one(i + 1, j) * u) * (1 - v) + (one(i, j + 1) * (1 - u) + one(i + 1, j + 1) * u) * v;
+}
+
 const rgb = (/** @type {string} */ h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 /** Un color entre `a` y `b`. @param {string} a @param {string} b @param {number} k de 0 a 1 */
 export const mix = (a, b, k) => { const p = rgb(a), q = rgb(b); return `#${p.map((v, i) => Math.round(v + (q[i] - v) * k).toString(16).padStart(2, '0')).join('')}`; };
@@ -64,6 +77,10 @@ export function mapColors({ dark, vars: v }) {
     route: dark ? '#ff7a4d' : '#d1370f', routeEdge: dark ? '#10151c' : '#ffffff',
   };
 }
+/** Los colores del ritmo, de lo más lento a lo más rápido: un solo tono, de claro a oscuro. Son los mismos con cualquier tema y sobre la foto, con el borde oscuro para que lo claro se vea. */
+export const TONE_ENDS = ['#ffd9b0', '#ff7a45', '#c22a08'], TONE_EDGE = '#15231e';
+/** @param {number} k de 0 a 1 */
+export const toneColor = (k) => (k < 0.5 ? mix(TONE_ENDS[0], TONE_ENDS[1], k * 2) : mix(TONE_ENDS[1], TONE_ENDS[2], k * 2 - 1));
 /** Sobre la foto aérea no hay tema que valga. */
 export const AERIAL_ROUTE = { route: '#ff6a3a', routeEdge: '#ffffff' };
 
@@ -107,8 +124,9 @@ export function mapStyle(theme, view) {
     line('major', MAJOR, grow(6, 0.8, 15, 8.5, 19, 37), c.major, {}, 6),
     { id: 'a-photo', type: 'raster', source: 'aerial', paint: { 'raster-fade-duration': 150 } },
     { id: 'gap', type: 'line', source: 'route', filter: ['==', ['get', 'via'], 'gap'], layout: { 'line-cap': 'butt' }, paint: { 'line-color': r.route, 'line-width': 3, 'line-dasharray': [1.5, 1.5], 'line-opacity': 0.85 } },
-    { id: 'route-edge', type: 'line', source: 'route', filter: ['!=', ['get', 'via'], 'gap'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': r.routeEdge, 'line-width': grow(11, 5, 15, 9, 19, 15) } },
+    { id: 'route-edge', type: 'line', source: 'route', filter: ['!=', ['get', 'via'], 'gap'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['case', ['has', 'color'], TONE_EDGE, r.routeEdge], 'line-width': grow(11, 5, 15, 9, 19, 15) } },
     { id: 'route', type: 'line', source: 'route', filter: ['!=', ['get', 'via'], 'gap'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['coalesce', ['get', 'color'], r.route], 'line-width': grow(11, 3, 15, 5.5, 19, 10) } },
+    { id: 'pick-edge', type: 'line', source: 'pick', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': r.routeEdge, 'line-width': grow(11, 8, 15, 13, 19, 20) } },
     { id: 'pick', type: 'line', source: 'pick', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': r.route, 'line-width': grow(11, 5, 15, 9, 19, 15) } },
     street('blocks', 'building', 'fill-extrusion', { 'fill-extrusion-color': mix(c.building, c.edge, 0.35), 'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 6], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': 0.72 }, { minzoom: 14 }),
     name('street-name', 'transportation_name', { 'symbol-placement': 'line', 'symbol-spacing': 320, 'text-size': grow(13, 10.5, 18, 15), 'text-max-angle': 32 }, { minzoom: 13 }),

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { AERIAL_ROUTE, bounds, heading, heightsUrl, isStreet, LIMITS, MAP_HOSTS, mapColors, MAPS, mapStyle, mix, routeLines, shown, STREET_INDEX, tileAt, tileKey, tileMetres, tileUrl, zoneTiles } from '../src/map.js';
+import { AERIAL_ROUTE, bounds, heading, heightIn, heightTiles, heightsUrl, isStreet, LIMITS, MAP_HOSTS, mapColors, MAPS, mapStyle, mix, routeLines, shown, STREET_INDEX, tileAt, tileKey, tileMetres, tileUrl, TONE_ENDS, toneColor, zoneTiles } from '../src/map.js';
 import { THEMES } from '../src/themes.js';
 
 const lum = (/** @type {string} */ h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
@@ -64,4 +64,26 @@ test('T34-C4 · la ruta se dibuja seguida, con los huecos aparte y sin unir las 
   // Al cruzar el meridiano 180 no da la vuelta al mundo.
   const far = [s(0, 179.9, 'cut'), s(0, -179.9)]; assert.deepEqual(coords(routeLines(far)), [['', [179.9, 180.1]]]); assert.deepEqual(bounds(far)?.map((n) => +n.toFixed(6)), [179.9, 0, 180.1, 0]); assert.equal(bounds([]), null); assert.deepEqual(bounds(l), [-3.7, 40, -3, 41]);
   assert.equal(heading({ lat: 40, lon: -3 }, { lat: 41, lon: -3 }), 0); assert.equal(Math.round(heading({ lat: 0, lon: 0 }, { lat: 0, lon: 1 })), 90); assert.equal(Math.round(heading({ lat: 0, lon: 0 }, { lat: -1, lon: -1 })), 225);
+});
+
+/** Una pieza del mapa de alturas donde la altura es la que se diga en cada punto. @param {(i: number, j: number) => number} f */
+const heights = (f, side = 256) => { const out = new Uint8Array(side * side * 4).fill(255); for (let j = 0; j < side; j++) for (let i = 0; i < side; i++) { const v = f(i, j) + 32768, k = 4 * (j * side + i); out[k] = Math.floor(v / 256); out[k + 1] = Math.floor(v % 256); out[k + 2] = Math.floor((v % 1) * 256); } return out; };
+
+test('T36-C4 · la altura de un sitio sale de los puntos que tiene alrededor en el mapa', () => {
+  const { z, tiles } = heightTiles([PARK]), [t] = tiles; assert.equal(tiles.length, 1); assert.ok(z >= 12 && z <= 14); const close = (/** @type {number} */ a, /** @type {number} */ b) => assert.ok(Math.abs(a - b) < 0.02, `${a} en vez de ${b}`);
+  for (const m of [-420.5, 0, 657.25, 3718]) close(heightIn(heights(() => m), 256, PARK, z), m);
+  // Una cuesta pareja se lee sin escalones, también entre dos puntos.
+  const c = tileAt(PARK, z), i = (c.x - t.x) * 256 - 0.5, j = (c.y - t.y) * 256 - 0.5; close(heightIn(heights((x, y) => 600 + x / 2 - y / 4), 256, PARK, z), 600 + i / 2 - j / 4);
+  // En el borde de la pieza no se sale de ella.
+  const edge = { lat: PARK.lat, lon: (t.x / 2 ** z) * 360 - 180 + 1e-9 }; close(heightIn(heights((x) => 100 + x), 256, edge, z), 100);
+});
+
+test('T36-C4 · se piden las piezas justas, y en una ruta muy larga con menos detalle', () => {
+  const walk = Array.from({ length: 900 }, (_, i) => ({ lat: PARK.lat + 0.01 * Math.sin(i / 143), lon: PARK.lon + 0.01 * Math.cos(i / 143) })), near = heightTiles(walk); assert.ok(near.tiles.length <= 4); assert.equal(new Set(near.tiles.map((t) => `${t.x}/${t.y}`)).size, near.tiles.length);
+  for (const p of walk) { const { x, y } = tileAt(p, near.z); assert.ok(near.tiles.some((t) => t.x === Math.floor(x) && t.y === Math.floor(y))); }
+  const far = heightTiles(Array.from({ length: 9000 }, (_, i) => ({ lat: 40 + i / 2000, lon: -3 }))); assert.ok(far.z < near.z && far.tiles.length <= 36, `${far.tiles.length} piezas`); assert.deepEqual(heightTiles([]).tiles, []);
+});
+
+test('T36-C2 · el color del ritmo va de claro a oscuro, sin repetirse', () => {
+  const light = (/** @type {string} */ h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0), l = Array.from({ length: 9 }, (_, i) => toneColor(i / 8)); assert.deepEqual([l[0], l[4], l[8]], TONE_ENDS); for (let i = 1; i < 9; i++) assert.ok(light(l[i]) < light(l[i - 1]) - 5, `${l[i - 1]} y ${l[i]}`);
 });

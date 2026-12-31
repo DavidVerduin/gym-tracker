@@ -1,5 +1,8 @@
 import { deflateSync } from 'node:zlib';
 import { expect, type Page, type Request } from '@playwright/test';
+import { legsOf } from '@shared/src/cardio.js';
+import { encodeRoute, summary } from '@shared/src/route.js';
+import { run, serveShared } from './account';
 
 /** Los servicios de mapas, imitados: las pruebas no los usan nunca. */
 export const STREET = 'https://tiles.openfreemap.org', AERIAL = 'https://www.ign.es', HEIGHTS = 'https://s3.amazonaws.com';
@@ -49,13 +52,20 @@ export async function maps(page: Page, height: (z: number, x: number, y: number)
 
 export interface P { t: number; lat: number; lon: number; d: number; alt: number; via: '' | 'gap' | 'cut' }
 /** Una vuelta inventada en un parque público. @param metres lo que mide @param speed metros por segundo */
-export function lap({ metres = 3000, speed = 3, alt = (d: number) => 660 + 12 * Math.sin(d / 300), step = 10 } = {}): { source: 'baro'; secs: number; spots: P[] } {
+export function lap({ metres = 3000, speed = 3, alt = (d: number) => 660 + 12 * Math.sin(d / 300), step = 10 } = {}): ReturnType<typeof trip> {
   const r = metres / 2 / Math.PI, spots: P[] = []; for (let d = 0; d <= metres; d += step) { const a = (d / metres) * 2 * Math.PI; spots.push({ t: d / speed, lat: 40.4153 + ((r * Math.sin(a)) / 111_195), lon: -3.6835 + (r * Math.cos(a)) / (111_195 * Math.cos((40.4153 * Math.PI) / 180)), d, alt: alt(d), via: d ? '' : 'cut' }); }
   return { source: 'baro', secs: metres / speed, spots };
 }
-/** Deja una ruta en el dispositivo, como si se hubiera grabado. La página tiene que estar abierta. */
-export async function keepRoute(page: Page, id: string, text: string, sent = false) {
-  await page.evaluate(async ([id, text, sent]) => { const req = <T>(r: IDBRequest<T>) => new Promise<T>((ok, ko) => { r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }), o = indexedDB.open('gym-rutas', 1); o.onupgradeneeded = () => o.result.createObjectStore('routes', { keyPath: 'id' }); const db = await req(o); await req(db.transaction('routes', 'readwrite').objectStore('routes').put({ id, text, sent, at: Date.now() })); db.close(); }, [id, text, sent] as const);
+/** Otra vuelta inventada, en la que cada kilómetro va a su ritmo. @param pace segundos de cada kilómetro; el último puede quedarse a medias @param alt altura a tantos metros de la salida */
+export function trip({ pace = [300, 330, 270, 300], metres = pace.length * 1000, alt = (_: number) => 660, source = 'baro' as 'baro' | 'gps' | 'map' | 'none', step = 10 } = {}) {
+  const r = Math.max(420, metres / 2 / Math.PI), spots: P[] = []; let t = 0; for (let d = 0; d <= metres; d += step) { const a = d / r; spots.push({ t, lat: 40.4153 + (r * Math.sin(a)) / 111_195, lon: -3.6835 + (r * Math.cos(a)) / (111_195 * Math.cos((40.4153 * Math.PI) / 180)), d, alt: alt(d), via: d ? '' : 'cut' }); t += (step * pace[Math.min(pace.length - 1, Math.floor(d / 1000))]) / 1000; }
+  return { source, secs: spots.at(-1)!.t, spots };
+}
+/** Deja una ruta en el dispositivo, como si se hubiera grabado: el recorrido y, en su sesión, lo apuntado. La página tiene que estar abierta. @param o.end nulo si la sesión sigue en marcha */
+export async function keepRoute(page: Page, id: string, r: ReturnType<typeof trip>, o: { exercise?: string; start?: number; end?: number | null; sent?: boolean; legs?: string } = {}) {
+  await page.evaluate(async ([id, text, sent]) => { const req = <T>(r: IDBRequest<T>) => new Promise<T>((ok, ko) => { r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error); }), o = indexedDB.open('gym-rutas', 1); o.onupgradeneeded = () => o.result.createObjectStore('routes', { keyPath: 'id' }); const db = await req(o); await req(db.transaction('routes', 'readwrite').objectStore('routes').put({ id, text, sent, at: Date.now() })); db.close(); }, [id, encodeRoute(r), o.sent ?? false] as const);
+  const start = o.start ?? Date.now() - 3_600_000, legs = o.legs ?? legsOf(summary(r)), end = o.end === undefined ? start + Math.round(r.secs * 1000) : o.end; await serveShared(page);
+  await run(page, [{ do: 'set', entity: 'session', id: `${id}-s`, fields: { name: 'Correr fuera', start, ...(end ? { end } : {}) } }, { do: 'set', entity: 'item', id: `${id}-i`, fields: { session: `${id}-s`, exercise: o.exercise ?? 'c-running-outdoor', order: 0, plan: legs } }, { do: 'set', entity: 'set', id, fields: { item: `${id}-i`, slot: 0, at: start, legs } }]);
 }
 export const map = (page: Page) => page.locator('route-map');
 /** El mapa ha terminado de dibujar lo que tiene. */

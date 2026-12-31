@@ -68,8 +68,10 @@ export const addLeg = (legs) => { const l = decodeLegs(legs); return encodeLegs(
 export const dropLeg = (legs, i) => { const l = decodeLegs(legs); return encodeLegs(l.length > 1 ? l.filter((_, k) => k !== i) : l); };
 /** De seguido es una sola vuelta de un solo tramo. Todo lo demás son intervalos. @param {{ legs?: string | null }[]} rows */
 export const isSteady = (rows) => rows.length === 1 && decodeLegs(rows[0].legs).length === 1;
+/** La subida, como se apunta: nada si no la hay. @param {number} up */
+export const climbOf = (up) => Math.min(LIMITS.climb[1], Math.max(0, Math.round(up))) || null;
 /** Lo que se apunta de una ruta grabada: distancia, tiempo y subida. El ritmo sale de los dos primeros. @param {{ dist: number, secs: number, up: number }} r */
-export const legsOf = ({ dist, secs, up }) => { const fit = (/** @type {number} */ n, /** @type {LegField} */ f) => { const [min, max] = LIMITS[f], v = Math.min(max, Math.round(n)); return v >= min ? v : null; }; return encodeLegs([{ ...emptyLeg(), dist: fit(dist, 'dist'), secs: fit(secs, 'secs'), climb: fit(up, 'climb') || null }]); };
+export const legsOf = ({ dist, secs, up }) => { const fit = (/** @type {number} */ n, /** @type {LegField} */ f) => { const [min, max] = LIMITS[f], v = Math.min(max, Math.round(n)); return v >= min ? v : null; }; return encodeLegs([{ ...emptyLeg(), dist: fit(dist, 'dist'), secs: fit(secs, 'secs'), climb: climbOf(up) }]); };
 /** Si se sabe cuánto se ha hecho: con la distancia o el tiempo basta. @param {string | null | undefined} legs */
 export const isKnown = (legs) => decodeLegs(legs).every((l) => l.dist !== null || l.secs !== null);
 

@@ -58,7 +58,8 @@ export class RouteMap {
       for (const l of (mapStyle(untracked(this.look.theme), v) as Lib.StyleSpecification).layers) { this.map!.setLayoutProperty(l.id, 'visibility', shown(l.id, v) ? 'visible' : 'none'); if ('source' in l && (OVERLAYS as readonly unknown[]).includes(l.source)) for (const [k, x] of Object.entries(l.paint ?? {})) if (k.endsWith('-color')) this.map!.setPaintProperty(l.id, k as never, x as never); }
     });
     effect(() => { const l = routeLines(this.spots(), this.colors(), this.follow() ? this.here() : null); if (this.on()) this.put('route', l); });
-    effect(() => { const l = routeLines(this.pick() ?? []); if (this.on()) this.put('pick', l); });
+    // Con una parte elegida, lo demás se queda en segundo plano.
+    effect(() => { const p = this.pick(), l = routeLines(p ?? []); if (!this.on()) return; this.put('pick', l); for (const id of ['route', 'route-edge']) this.map!.setPaintProperty(id, 'line-opacity', p ? 0.35 : 1); });
     effect(() => { const l = this.marks(); if (this.on()) this.put('marks', l.map(({ lat, lon, ...m }) => dot({ lat, lon }, m))); });
     effect(() => { const p = this.here() ?? this.point(); if (this.on()) this.put('here', p ? [dot(p)] : []); });
     effect(() => { this.here(); this.spots(); this.pick(); this.follow(); this.away(); this.maps.view(); if (this.on()) untracked(() => this.frame()); });

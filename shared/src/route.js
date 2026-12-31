@@ -176,6 +176,24 @@ export function at({ spots }, d) {
 /** Metros por hora alrededor de un punto, mirando cien metros. @param {Route} r @param {number} d */
 export function speedAt(r, d) { const end = r.spots.at(-1)?.d ?? 0, a = Math.max(0, Math.min(d - 50, end - 100)), b = Math.min(end, a + 100), secs = b > a ? at(r, b).t - at(r, a).t : 0; return secs > 0 ? ((b - a) / secs) * 3600 : 0; }
 
+/** Los niveles con los que se pinta el ritmo en el mapa. */
+export const TONES = 9;
+/** Cómo de deprisa se iba al llegar a cada punto, comparado con el resto de la ruta: de 0, lo más lento, a `TONES - 1`. Lo muy distinto de lo demás no cuenta para la escala, y una ruta pareja sale pareja. @param {Route} r */
+export function tones(r) {
+  const v = r.spots.map((s) => speedAt(r, s.d)), l = [...v].sort((a, b) => a - b), part = (/** @type {number} */ k) => l[Math.round((l.length - 1) * k)] ?? 0, a = part(0.05), b = part(0.95), wide = Math.max(b - a, part(0.5) * 0.2);
+  return v.map((x) => (wide ? Math.min(TONES - 1, Math.max(0, Math.round(((x - (a + b) / 2) / wide + 0.5) * (TONES - 1)))) : TONES >> 1));
+}
+/** La altura cada tantos metros, para dibujarla. @param {Route} r @param {number} [n] cuántas partes @returns {{ d: number, alt: number }[]} */
+export function profile(r, n = 240) { const end = r.spots.at(-1)?.d ?? 0; return end && r.source !== 'none' ? Array.from({ length: n + 1 }, (_, i) => { const d = (end * i) / n; return { d, alt: at(r, d).alt }; }) : []; }
+/** Metros que se puede equivocar un GPS con la altura. Si el mapa dice otra cosa, el que falla es el mapa, o el navegador al leerlo. */
+const WILD = 200;
+/** La misma ruta con las alturas de un mapa. Nulo si faltan demasiadas o no son de este sitio. @param {Route} r @param {(number | null)[]} alts la de cada punto @returns {Route | null} */
+export function withHeights(r, alts) {
+  const off = r.spots.flatMap((s, i) => { const a = alts[i]; return a === null ? [] : [Math.abs(a - s.alt)]; }).sort((a, b) => a - b); if (!off.length || off.length < r.spots.length * 0.9 || off[off.length >> 1] > WILD) return null;
+  let was = /** @type {number} */ (alts.find((a) => a !== null));
+  return { ...r, source: 'map', spots: r.spots.map((s, i) => ({ ...s, alt: (was = alts[i] ?? was) })) };
+}
+
 /** `whole`: si es un kilómetro entero. @typedef {{ from: number, dist: number, secs: number, up: number, down: number, whole: boolean }} Split */
 /** Los parciales de cada kilómetro. Suman justo el total. @param {Route} r @returns {Split[]} */
 export function splits(r) {
@@ -202,6 +220,8 @@ export function encodeRoute({ source, secs, spots }) {
   const h = hash(out, out.length); for (const k of [24, 16, 8, 0]) out.push((h >>> k) & 255);
   let text = ''; for (let i = 0; i < out.length; i += 4096) text += String.fromCharCode(...out.slice(i, i + 4096)); return btoa(text);
 }
+/** De dónde sale la altura de una ruta guardada, sin leerla entera. @param {string} text @returns {Source | undefined} */
+export const sourceOf = (text) => SOURCES[atob(text.slice(0, 4)).charCodeAt(1)];
 /** La ruta guardada, o null si está estropeada. @param {unknown} text @returns {Route | null} */
 export function decodeRoute(text) {
   if (typeof text !== 'string' || text.length > MAX_ROUTE || !/^[A-Za-z0-9+/]+={0,2}$/.test(text) || text.length % 4) return null;
