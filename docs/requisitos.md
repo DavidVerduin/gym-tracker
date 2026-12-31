@@ -98,6 +98,8 @@ Cada requisito dice de dónde sale: **pedido** por el propietario, **aceptado** 
 | R71 | Guardar el mapa de una zona para verlo sin cobertura | Propuesto | T34 |
 | R72 | Las rutas solo están en el móvil y en el servidor propio | Propuesto | T37 |
 | R73 | Mejores tiempos sacados de dentro de la ruta | Propuesto | T38 |
+| R74 | Un tutorial en cada pantalla, que sale solo la primera vez y se puede saltar | Pedido | T39 |
+| R75 | Volver a ver los tutoriales desde Ajustes | Propuesto | T39 |
 
 ## Decisiones por defecto
 Se han tomado para poder avanzar. Cualquiera se puede cambiar antes de empezar su tarea.
@@ -158,6 +160,7 @@ Se han tomado para poder avanzar. Cualquiera se puede cambiar antes de empezar s
 | Un hueco sin señal se une en línea recta y se ve distinto | T32 |
 | Una subida cuenta desde 2 m seguidos con barómetro y desde 10 m sin él, como hace [Strava](https://support.strava.com/hc/articles/115001294564) | T32 |
 | Cada ruta se guarda aparte de las sesiones, como las fotos. Así una app anterior sigue sincronizando | T37 |
+| Los tutoriales vistos se recuerdan en cada dispositivo, no en la cuenta: en uno nuevo salen otra vez | T39 |
 
 ## Descartado
 - El cardio como una actividad aparte, fuera de la sesión.

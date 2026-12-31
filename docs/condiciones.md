@@ -1,6 +1,6 @@
 # Condiciones de cumplimiento
 
-Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **238 condiciones con prueba automática y 33 pruebas manuales**. Las manuales son solo las que ningún test puede sustituir; sus pasos están en `pruebas-manuales.md`.
+Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **244 condiciones con prueba automática y 34 pruebas manuales**. Las manuales son solo las que ningún test puede sustituir; sus pasos están en `pruebas-manuales.md`.
 
 - **Una tarea está terminada** cuando todas sus condiciones tienen un test en verde. Cada test lleva en el nombre el identificador de la condición, por ejemplo `T08-C3`, y el CI falla si falta alguno.
 - **Una fase está cumplida** cuando sus tareas están fusionadas y sus pruebas manuales, hechas. El propietario ha pedido dejar las manuales para el final: las fases avanzan sin esperar por ellas, pero ninguna se da por cumplida hasta que se hagan.
@@ -536,6 +536,17 @@ Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **238 con
 | T38-C4 | Cada salida se reconoce en la lista por el dibujo de su ruta, sin descargar mapas | Navegador: cien rutas en menos de un segundo |
 | T38-C5 | Corregir o borrar una ruta cambia todo lo que sale de ella | Navegador: borra y compara |
 
+### T39 · Tutorial en cada pantalla · [#88](https://github.com/DavidVerduin/gym-tracker/issues/88)
+
+| Id | Condición | Prueba automática |
+|---|---|---|
+| T39-C1 | Cada pantalla enseña su tutorial la primera vez que se entra, y no vuelve a salir: ni al volver, ni al recargar, ni al actualizar la app | Navegador: entra dos veces en cada pantalla y recarga. Reglas: toda pantalla tiene el suyo |
+| T39-C2 | Se salta con un toque en cualquier paso, y también con «Atrás» o Escape. Se pueden saltar todos de una vez | Navegador: lo salta de cada forma y en cada paso |
+| T39-C3 | Cada paso señala algo que está a la vista y no lo tapa. Si no está, ese paso no sale | Navegador: todos los pasos en móvil pequeño, móvil y ordenador, con datos y sin ellos |
+| T39-C4 | No para nada: el cronómetro, la música y la ruta siguen, y no sale sobre la animación de inicio ni al volver a una carrera en marcha | Navegador: con el reloj corriendo y con una ruta en marcha |
+| T39-C5 | Se usa con teclado y con lector de pantalla, y se lee en los seis temas | Navegador: teclado, foco, contraste y accesibilidad |
+| T39-C6 | Desde Ajustes se pueden volver a ver | Navegador: los reinicia y salen otra vez |
+
 ### Pruebas manuales de la fase 8 · [#79](https://github.com/DavidVerduin/gym-tracker/issues/79)
 
 | Id | Prueba | Se da por buena si |
@@ -545,3 +556,4 @@ Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **238 con
 | M8.3 | Mirar el mapa corriendo | Encuentras el dato que buscas de un vistazo y aciertas con los botones. |
 | M8.4 | Sin cobertura | El mapa de la zona se ve, la ruta sale entera y luego aparece en la web. |
 | M8.5 | Batería | Gasta menos de un 10 % en una hora. |
+| M8.6 | Los tutoriales con alguien nuevo | Lo consigue sin preguntarte, o se salta el tutorial y tampoco lo necesita. |

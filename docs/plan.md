@@ -190,9 +190,10 @@ Grabar con el GPS lo que se corre al aire libre, verlo en un mapa mientras se co
 | T36 | Resumen de la ruta | T35 | [#84](https://github.com/DavidVerduin/gym-tracker/issues/84) |
 | T37 | Rutas en la cuenta | T05, T32, T36 | [#85](https://github.com/DavidVerduin/gym-tracker/issues/85) |
 | T38 | Progreso con las rutas | T31, T36 | [#86](https://github.com/DavidVerduin/gym-tracker/issues/86) |
-| M8.1–M8.5 | Pruebas manuales de la fase | Todas las anteriores | [#79](https://github.com/DavidVerduin/gym-tracker/issues/79) |
+| T39 | Tutorial en cada pantalla | T35, T36 | [#88](https://github.com/DavidVerduin/gym-tracker/issues/88) |
+| M8.1–M8.6 | Pruebas manuales de la fase | Todas las anteriores | [#79](https://github.com/DavidVerduin/gym-tracker/issues/79) |
 
-Las cuentas, el GPS y el mapa van primero y por separado: así la pantalla de sesión no se toca hasta que las tres piezas están probadas. La maqueta está en `docs/maqueta/ruta.html`.
+Las cuentas, el GPS y el mapa van primero y por separado: así la pantalla de sesión no se toca hasta que las tres piezas están probadas. La maqueta está en `docs/maqueta/ruta.html`. Los tutoriales (T39) no son solo de correr: los pidió el propietario al aprobar la fase y van al final para explicar las pantallas como quedan.
 
 **Por dónde pasa una ruta.**
 

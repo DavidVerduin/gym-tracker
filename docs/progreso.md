@@ -2,7 +2,7 @@
 
 Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 
-**Ahora:** las 19 tareas del plan están hechas y desplegadas desde el 2026-12-29. El propietario ya la usa en su móvil y ha pedido cambios: T20 a T23, hechas, y T24 a T26 (cuentas de la casa), hechas. La fase 7 (cardio y sesiones de otro día, T27 a T31) está hecha: aprobó el plan el 2026-12-30. La fase 8 (correr fuera con mapa, T32 a T38) está planificada, a la espera de que apruebe el plan: después se empieza por la T32. Siguen pendientes sus pruebas manuales; cada fallo que encuentre pasa a ser una issue. Los PR se fusionan solos con el CI en verde.
+**Ahora:** las 19 tareas del plan están hechas y desplegadas desde el 2026-12-29. El propietario ya la usa en su móvil y ha pedido cambios: T20 a T23, hechas, y T24 a T26 (cuentas de la casa), hechas. La fase 7 (cardio y sesiones de otro día, T27 a T31) está hecha: aprobó el plan el 2026-12-30. La fase 8 (correr fuera con mapa y tutoriales, T32 a T39) está en marcha: aprobó el plan el 2026-12-31 y pidió añadir los tutoriales (T39). Siguen pendientes sus pruebas manuales; cada fallo que encuentre pasa a ser una issue. Los PR se fusionan solos con el CI en verde.
 
 | Tarea | Qué | Estado |
 |---|---|---|
@@ -51,6 +51,7 @@ Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 | T36 | Resumen de la ruta | Pendiente |
 | T37 | Rutas en la cuenta | Pendiente |
 | T38 | Progreso con las rutas | Pendiente |
+| T39 | Tutorial en cada pantalla | Pendiente |
 | F8 | Pruebas manuales de la fase 8 | Pendiente |
 
 En ese orden. T02 y T03 se pueden hacer a la vez.

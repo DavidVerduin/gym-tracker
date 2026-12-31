@@ -351,3 +351,13 @@ Depende del móvil y de sus años.
 
 - **Bien si:** Gasta menos de un 10 % en una hora.
 - **Si falla:** Di cuánto ha gastado y cuánto tiempo estuvo la pantalla encendida: se corrige en la T33.
+
+### M8.6 · Los tutoriales con alguien nuevo
+
+Quien ya conoce la app no puede juzgar si se entienden.
+
+1. Dale la app a alguien de casa que no la haya usado.
+2. Míralo sin ayudar hasta que apunte un ejercicio.
+
+- **Bien si:** Lo consigue sin preguntarte, o se salta el tutorial y tampoco lo necesita.
+- **Si falla:** Di en qué pantalla se atascó: se corrige en la T39.
