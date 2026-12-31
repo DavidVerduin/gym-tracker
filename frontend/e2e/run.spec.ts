@@ -156,7 +156,7 @@ test('T33-C2 · en un móvil que ahorra batería lo avisa una vez, y se puede qu
 
 test('T35-C12 · una sesión sin salir a correr es la de siempre: ni GPS, ni mapa', async ({ page }) => {
   const errors = errorsOf(page), asked: string[] = []; page.on('request', (r) => asked.push(r.url())); await phone(page); await page.goto('/'); await begin(page, [['c-barbell-squat', '80000:8:;80000:8:'], ['c-running-treadmill', 'd5000t1800'], ['c-plank', '::45']]);
-  await expect(card(page, 'Sentadilla')).toBeVisible(); await expect(map(page)).toHaveCount(0); await expect(page.getByRole('button', { name: 'Iniciar' })).toBeVisible();
+  await expect(card(page, 'Sentadilla')).toBeVisible(); await expect(map(page)).toHaveCount(0); await expect(page.getByRole('button', { name: 'Iniciar', exact: true })).toBeVisible();
   for (const n of [0, 1, 2]) { const c = page.locator('session-card').nth(n); await c.locator('.open').click(); await expect(page.getByRole('dialog')).toBeVisible(); await expect(map(page)).toHaveCount(0); await button(page, 'Cerrar').click(); await expect(page.getByRole('dialog')).toHaveCount(0); }
   await button(page, 'Iniciar').click(); expect((await phoneState(page)).clock.running).toBe(true); expect((await phoneState(page)).id).toBeNull();
   expect((await orders(page)).filter((o) => o.startsWith('Route.') && o !== 'Route.get')).toEqual([]); expect(asked.filter((u) => /openfreemap|ign\.es|elevation|\/mapa\//.test(u))).toEqual([]);
