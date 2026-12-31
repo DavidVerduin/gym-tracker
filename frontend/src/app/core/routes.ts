@@ -1,31 +1,42 @@
 import { computed, Injectable, signal } from '@angular/core';
-import { openDb, req } from '@shared/client/db.js';
+import { req } from '@shared/client/db.js';
+import { openRoutes, syncRoutes, type Row } from '@shared/client/routes.js';
 import { decodeRoute, encodeRoute, sourceOf, type Route, type Source } from '@shared/src/route.js';
 
-/** `text` es nulo si se ha borrado. `sent`: si el servidor ya lo sabe. */
-export interface Row { id: string; text: string | null; sent: boolean; at: number }
-const NAME = 'gym-rutas';
+/** `SEEN`: hasta qué cambio del servidor se ha traído. */
+const NAME = 'gym-rutas', SEEN = 'gym.rutas';
+type Send = Parameters<typeof syncRoutes>[0]['send'];
 
 /** Las rutas grabadas, aparte de los demás datos porque ocupan mucho más. Cada una se guarda con el identificador de la serie a la que pertenece. */
 @Injectable({ providedIn: 'root' })
 export class Routes {
-  private db?: ReturnType<typeof openDb>; private readonly seen = new Map<string, Route | null>();
-  /** Las que hay en este dispositivo, y de dónde sale la altura de cada una. */
-  private readonly kept = signal<ReadonlyMap<string, Source | undefined>>(new Map()); readonly ids = computed<ReadonlySet<string>>(() => new Set(this.kept().keys())); readonly opened: Promise<void>;
+  /** Las que ya se han leído. */
+  private readonly read = new Map<string, Route | null>(); private readonly tell = 'BroadcastChannel' in window ? new BroadcastChannel(NAME) : null;
+  private readonly store = openRoutes(indexedDB, NAME, (row) => { this.show(row); this.tell?.postMessage(row.id); if (!row.sent) this.changed(); });
+  /** Lo que se sabe de cada una sin leerla: si está o se ha borrado, de dónde sale su altura y si el servidor ya lo sabe. */
+  private readonly kept = signal<ReadonlyMap<string, { here: boolean; source?: Source; sent: boolean }>>(new Map());
+  readonly ids = computed<ReadonlySet<string>>(() => new Set([...this.kept()].flatMap(([id, k]) => (k.here ? [id] : [])))); readonly opened: Promise<void>;
   /** Las que tienen la altura del GPS, que falla por decenas de metros: se puede corregir con un mapa. */
-  readonly rough = computed(() => [...this.kept()].flatMap(([id, s]) => (s === 'gps' ? [id] : [])));
+  readonly rough = computed(() => [...this.kept()].flatMap(([id, k]) => (k.source === 'gps' ? [id] : [])));
+  /** Las guardadas o borradas aquí que el servidor aún no sabe. */
+  readonly pending = computed(() => [...this.kept().values()].filter((k) => !k.sent).length);
+  /** Se llama cuando hay algo que subir. */
+  changed: () => void = () => {};
 
-  constructor() { this.opened = this.tx('readonly', (s) => req(s.getAll())).then((l) => this.kept.set(new Map((l as Row[]).flatMap((r) => (r.text ? [[r.id, sourceOf(r.text)] as const] : []))))).catch((e) => console.error('Rutas:', e)); }
-  private tx<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => Promise<T>) { this.db ??= openDb(indexedDB, NAME, 1, (db) => { db.createObjectStore('routes', { keyPath: 'id' }); }); return this.db.then((d) => d.tx(['routes'], mode, (s) => fn(s['routes']))); }
-  /** Guarda una fila y pone al día lo que se sabe de ella. */
-  private async put(row: Row) { await this.tx('readwrite', (s) => req(s.put(row))); this.seen.delete(row.id); this.kept.update((l) => { const n = new Map(l); if (row.text) n.set(row.id, sourceOf(row.text)); else n.delete(row.id); return n; }); }
-  async get(id: string) {
-    if (this.seen.has(id)) return this.seen.get(id)!; const row = await this.tx('readonly', (s) => req<Row | undefined>(s.get(id))), r = decodeRoute(row?.text); this.seen.set(id, r); return r;
+  constructor() {
+    this.opened = this.store.rows().then((l) => this.kept.set(new Map(l.map((r) => [r.id, know(r)])))).catch((e) => console.error('Rutas:', e));
+    this.tell?.addEventListener('message', async (e) => { const row = await this.store.get(e.data); if (row) this.show(row); }); // otra pestaña la ha cambiado
   }
-  async save(id: string, r: Route) { await this.put({ id, text: encodeRoute(r), sent: false, at: Date.now() }); this.seen.set(id, r); }
+  private show(row: Row) { this.read.delete(row.id); this.kept.update((l) => new Map(l).set(row.id, know(row))); }
+  async get(id: string) { if (this.read.has(id)) return this.read.get(id)!; const r = decodeRoute((await this.store.get(id))?.text); this.read.set(id, r); return r; }
+  async save(id: string, r: Route) { await this.store.write(id, encodeRoute(r)); this.read.set(id, r); }
+  /** Cambia algo que no decide nadie, como la altura. Si mientras tanto se borra en otro dispositivo, sigue borrada. */
+  async improve(id: string, r: Route) { await this.store.improve(id, encodeRoute(r)); }
   /** Deja constancia de que se ha borrado, para que se borre también en lo demás. Devuelve cómo deshacerlo. */
-  async remove(id: string) {
-    const row = await this.tx('readonly', (s) => req<Row | undefined>(s.get(id))); if (!row?.text) return null;
-    await this.put({ id, text: null, sent: false, at: Date.now() }); return () => this.put({ ...row, sent: false, at: Date.now() });
-  }
+  async remove(id: string) { const row = await this.store.get(id); if (!row?.text) return null; await this.store.write(id, null); return () => this.store.write(id, row.text); }
+
+  /** Sube lo pendiente y trae lo nuevo. `top` es el último cambio que dice tener el servidor. */
+  async push(top: number | undefined, send: Send) { await this.opened; await syncRoutes({ store: this.store, top, send, seen: { get: () => Number(localStorage.getItem(SEEN) ?? 0), set: (n) => localStorage.setItem(SEEN, String(n)) } }); }
+  async clear() { this.tell?.close(); await this.store.close(); await req(indexedDB.deleteDatabase(NAME)); localStorage.removeItem(SEEN); }
 }
+const know = (r: Row) => ({ here: !!r.text, source: r.text ? sourceOf(r.text) : undefined, sent: r.sent });

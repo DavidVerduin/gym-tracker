@@ -4,6 +4,7 @@ import { applyOp, MAX_GROUP, validateOp } from '../../shared/src/ops.js';
 import { isCatalog, SCHEMA } from '../../shared/src/schema.js';
 import { OLDEST, PROTOCOL } from '../../shared/src/version.js';
 import { fail, need } from './lib/util.js';
+import { lastRoute } from './routes.js';
 
 const PAGE = 2000;
 class Reject extends Error {}
@@ -60,14 +61,14 @@ export function createSync({ db, now = Date.now, oldest = OLDEST, protocol: mine
     const limit = now() + MAX_AHEAD_MS;
     if (groups.some((g) => g.ops.some((o) => typeof o?.stamp === 'string' && msOf(o.stamp) > limit))) return res.status(409).json({ error: 'El reloj del dispositivo va adelantado', code: 'clock', now: now() });
 
-    const acks = groups.map((g) => receive(user, device, g));
+    const acks = groups.map((g) => receive(user, device, g)), routes = lastRoute(db, user);
     if (cursor === null) {
       const last = db.get('SELECT MAX(seq) m FROM ops WHERE user_id=?', user).m ?? 0;
-      return res.json({ now: now(), acks, snapshot: db.all('SELECT body FROM records WHERE user_id=?', user).map((x) => JSON.parse(x.body)), ops: [], cursor: last, more: false });
+      return res.json({ now: now(), acks, routes, snapshot: db.all('SELECT body FROM records WHERE user_id=?', user).map((x) => JSON.parse(x.body)), ops: [], cursor: last, more: false });
     }
     // Lo propio no se devuelve: ya va en `acks`.
     const rows = db.all('SELECT seq, device, body FROM ops WHERE user_id=? AND seq>? ORDER BY seq LIMIT ?', user, cursor, PAGE + 1), page = rows.slice(0, PAGE);
-    res.json({ now: now(), acks, cursor: page.at(-1)?.seq ?? cursor, more: rows.length > PAGE, ops: page.filter((x) => x.device !== device).map((x) => ({ seq: x.seq, op: JSON.parse(x.body) })) });
+    res.json({ now: now(), acks, routes, cursor: page.at(-1)?.seq ?? cursor, more: rows.length > PAGE, ops: page.filter((x) => x.device !== device).map((x) => ({ seq: x.seq, op: JSON.parse(x.body) })) });
   });
   return r;
 }

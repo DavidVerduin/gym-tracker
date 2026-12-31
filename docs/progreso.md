@@ -49,7 +49,7 @@ Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 | T34 | El mapa | Hecha |
 | T35 | La sesión de correr | Hecha |
 | T36 | Resumen de la ruta | Hecha |
-| T37 | Rutas en la cuenta | Pendiente |
+| T37 | Rutas en la cuenta | Hecha |
 | T38 | Progreso con las rutas | Pendiente |
 | T39 | Tutorial en cada pantalla | Pendiente |
 | F8 | Pruebas manuales de la fase 8 | Pendiente |
