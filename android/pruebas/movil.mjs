@@ -101,6 +101,7 @@ export const home = () => { sh('input keyevent KEYCODE_HOME'); return sleep(500)
 /** Apaga la pantalla y la vuelve a encender: queda en la pantalla de bloqueo. */
 export async function lock() { sh('input keyevent KEYCODE_SLEEP'); await sleep(1500); sh('input keyevent KEYCODE_WAKEUP'); await sleep(1200); }
 export async function unlock() {
+  sh('input keyevent KEYCODE_WAKEUP'); // apagada y sin bloqueo también vale para Android, pero no contesta a los toques
   await until('el móvil está desbloqueado', () => { if (!/mIsShowing=true/.test(sh('dumpsys window policy'))) return true; sh('wm dismiss-keyguard'); return false; }, 30_000, 700); await sleep(300);
 }
 /** El sistema cierra la aplicación sin avisarla, como cuando le falta memoria. */

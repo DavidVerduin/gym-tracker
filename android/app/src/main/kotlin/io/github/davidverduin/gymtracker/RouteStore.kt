@@ -23,7 +23,9 @@ class RouteStore(context: Context) {
         set(v) { prefs.edit().putString("sea", v.toString()).commit() }
 
     fun begin(id: String, kind: String) = synchronized(LOCK) { file.delete(); prefs.edit().clear().putString("id", id).putString("kind", kind).putBoolean("open", true).commit() }
-    fun end() = synchronized(LOCK) { prefs.edit().putBoolean("open", false).commit() }
+    /** Milisegundos de cronómetro al terminar: el cronómetro puede volver a usarse antes de que la interfaz recoja la ruta. */
+    val elapsed: Long get() = prefs.getLong("elapsed", 0)
+    fun end(elapsed: Long) = synchronized(LOCK) { prefs.edit().putBoolean("open", false).putLong("elapsed", elapsed).commit() }
     fun clear() = synchronized(LOCK) { prefs.edit().clear().commit(); file.delete() }
 
     /** Una vez escrita la tiene el sistema: no se pierde aunque el proceso muera justo después. */

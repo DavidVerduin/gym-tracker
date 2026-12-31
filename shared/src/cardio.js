@@ -21,6 +21,8 @@ export const CARDIO = {
 };
 /** @param {unknown} m @returns {m is Cardio} */
 export const isCardio = (m) => typeof m === 'string' && Object.hasOwn(CARDIO, m);
+/** Si se hace al aire libre, donde el GPS puede grabar la ruta. @param {unknown} m */
+export const isOutside = (m) => m === 'outdoor' || m === 'cycling' || m === 'skating';
 
 export const MAX_LEGS = 10;
 /** Cómo se guarda cada dato y entre qué valores. @type {[LegField, string, number, number][]} */
@@ -66,6 +68,8 @@ export const addLeg = (legs) => { const l = decodeLegs(legs); return encodeLegs(
 export const dropLeg = (legs, i) => { const l = decodeLegs(legs); return encodeLegs(l.length > 1 ? l.filter((_, k) => k !== i) : l); };
 /** De seguido es una sola vuelta de un solo tramo. Todo lo demás son intervalos. @param {{ legs?: string | null }[]} rows */
 export const isSteady = (rows) => rows.length === 1 && decodeLegs(rows[0].legs).length === 1;
+/** Lo que se apunta de una ruta grabada: distancia, tiempo y subida. El ritmo sale de los dos primeros. @param {{ dist: number, secs: number, up: number }} r */
+export const legsOf = ({ dist, secs, up }) => { const fit = (/** @type {number} */ n, /** @type {LegField} */ f) => { const [min, max] = LIMITS[f], v = Math.min(max, Math.round(n)); return v >= min ? v : null; }; return encodeLegs([{ ...emptyLeg(), dist: fit(dist, 'dist'), secs: fit(secs, 'secs'), climb: fit(up, 'climb') || null }]); };
 /** Si se sabe cuánto se ha hecho: con la distancia o el tiempo basta. @param {string | null | undefined} legs */
 export const isKnown = (legs) => decodeLegs(legs).every((l) => l.dist !== null || l.secs !== null);
 

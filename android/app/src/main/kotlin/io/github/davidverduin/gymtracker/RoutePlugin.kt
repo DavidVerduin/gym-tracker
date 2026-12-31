@@ -35,7 +35,7 @@ class RoutePlugin : Plugin() {
     private fun tell(line: String?) { val s = state(); if (line != null) s.put("line", line); notifyListeners("change", s) }
     private fun state(): JSObject {
         val at = RouteService.seen; val fresh = at != null && SystemClock.elapsedRealtime() - RouteService.seenAt < 10_000
-        return JSObject().put("id", store.id).put("kind", store.kind).put("open", store.open).put("recording", RouteService.running).put("count", RouteService.count)
+        return JSObject().put("id", store.id).put("kind", store.kind).put("open", store.open).put("recording", RouteService.running).put("count", if (RouteService.running) RouteService.count else store.lines().size).put("elapsed", store.elapsed)
             .put("permission", permission()).put("on", Gps.enabled(context)).put("place", if (fresh) place(at!!) else null)
             .put("free", context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)).put("brand", Build.MANUFACTURER.lowercase())
     }
@@ -48,8 +48,8 @@ class RoutePlugin : Plugin() {
     }
 
     @PluginMethod fun get(call: PluginCall) = call.resolve(state())
-    /** Todo lo grabado, línea a línea. */
-    @PluginMethod fun read(call: PluginCall) = call.resolve(state().put("lines", store.lines().joinToString("\n")))
+    /** Lo grabado, línea a línea. `from`: cuántas tiene ya la interfaz. */
+    @PluginMethod fun read(call: PluginCall) = call.resolve(state().put("lines", store.lines().drop(call.getInt("from") ?: 0).joinToString("\n")))
 
     /** Pide el permiso. Si Android ya no deja preguntar, abre los ajustes de la aplicación. */
     @PluginMethod
@@ -72,7 +72,7 @@ class RoutePlugin : Plugin() {
     }
     /** Deja de grabar. Lo grabado se queda hasta `clear`. */
     @PluginMethod
-    fun finish(call: PluginCall) { activity.runOnUiThread { clock.update { t, n -> if (t.running) t.toggle(n) else t }; RouteService.stop(context); store.end(); clock.update { t, _ -> t }; call.resolve(state().put("lines", store.lines().joinToString("\n")).put("elapsed", clock.read().acc)) } }
+    fun finish(call: PluginCall) { activity.runOnUiThread { clock.update { t, n -> if (t.running) t.toggle(n) else t }; RouteService.stop(context); store.end(clock.read().acc); clock.update { t, _ -> t }; call.resolve(state().put("lines", store.lines().joinToString("\n"))) } }
     /** La interfaz ya la ha guardado, o no la quiere. */
     @PluginMethod
     fun clear(call: PluginCall) { activity.runOnUiThread { RouteService.stop(context); store.clear(); clock.update { t, _ -> t }; call.resolve(state()) } }

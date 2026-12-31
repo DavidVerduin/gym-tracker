@@ -143,3 +143,11 @@ test('T33-C3 · las cuentas de Android se comprueban con estas mismas rutas', as
   assert.equal(readLine('x'), 'pause'); for (const bad of ['', 'p 1 2', 'p 1 40 -3 5 - -', 'p a 40 -3 5 - - -', 'p - 40 -3 5 - - -', 'km 3']) assert.equal(readLine(bad), null, bad);
   assert.deepEqual(readLine('p 1.500 40.1 -3.2 4.5 - 650.00 -'), { t: 1.5, lat: 40.1, lon: -3.2, acc: 4.5, v: null, alt: 650, baro: null });
 });
+
+test('T35-C3 · el ritmo medio en marcha es el que saldrá al terminar, y afloja al pararse', () => {
+  for (const [kind, v] of /** @type {[string, number][]} */ ([['outdoor', 1.4], ['outdoor', 3], ['cycling', 8]])) {
+    const t = tracker(kind); assert.equal(t.mean(5), 0, 'sin puntos'); let s = 0; const step = () => t.push({ t: s, lat: 40.415 + (Math.min(s, 400) * v) / 111_195, lon: -3.683, acc: 4, v: s <= 400 ? v : 0 });
+    for (; s <= 400; s++) { step(); if (s > 60) assert.ok(Math.abs(t.mean(s) / v - 1) < 0.04, `${kind} a ${v} m/s, en el segundo ${s}: ${t.mean(s)}`); }
+    for (; s <= 800; s++) step(); assert.ok(Math.abs(t.mean(800) / (v / 2) - 1) < 0.06, 'parado la mitad del tiempo, la mitad de media');
+  }
+});

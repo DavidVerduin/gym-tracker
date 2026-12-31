@@ -43,9 +43,11 @@ export class Stopwatch {
   private save(t: Timer) { this.web = t; this.seen = null; localStorage.setItem(KEY, JSON.stringify(t)); this.paint(); }
   private fixed() { const t = correct(this.web, this.seen, Date.now()); if (t !== this.web) { this.web = t; localStorage.setItem(KEY, JSON.stringify(t)); } return t; }
 
+  /** Lo que lleva ahora mismo, en milisegundos. */
+  ms() { return this.native ? this.base + (this.running() ? performance.now() - this.at : 0) : elapsed(this.web, Date.now()); }
   private paint() {
     let ms: number;
-    if (this.native) ms = this.base + (this.running() ? performance.now() - this.at : 0);
+    if (this.native) ms = this.ms();
     else { ms = elapsed(this.fixed(), Date.now()); this.seen = { elapsed: ms, wall: Date.now() }; this.running.set(this.web.running); }
     this.text.set(clock(ms)); this.started.set(ms > 0 || this.running());
     if (this.running()) this.ticking ??= setInterval(() => { if (!document.hidden) this.paint(); }, 200);

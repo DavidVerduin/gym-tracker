@@ -12,6 +12,8 @@
 
 /** Segundos que se miran a cada lado, segundos sin señal que son un hueco, metros de error a partir de los que un punto no vale y metros por segundo por debajo de los que se está parado. */
 const LAG = 7, HOLE = 20, POOR = 35, STILL = 0.4;
+/** Lo más que se retrasa la distancia yendo andando: lo que se espera por cada punto y lo que se tarda en llegar al siguiente. */
+const BEHIND = 25;
 /** Segundos con los que se calcula el ritmo de ahora. */
 const RECENT = 12;
 /** Metros entre puntos guardados. Despacio hacen falta más, porque el error del GPS pesa más en cada paso. @param {number} secs lo que se tarda en recorrerlos */
@@ -137,6 +139,8 @@ export function tracker(kind) {
       else { const n = l.length, m = l.reduce((a, p) => a + p.t, 0) / n, tt = l.reduce((a, p) => a + (p.t - m) ** 2, 0), cos = Math.cos(l[0].lat * RAD), k = (RADIUS * RAD) / tt; s = Math.hypot(l.reduce((a, p) => a + (p.t - m) * turn(p.lon - l[0].lon) * cos, 0) * k, l.reduce((a, p) => a + (p.t - m) * (p.lat - l[0].lat), 0) * k); }
       return s < STILL ? 0 : s;
     },
+    /** Metros por segundo de media. La distancia va unos segundos por detrás del reloj, lo que tarda en corregirse un punto: se cuenta hasta el último, salvo que ya se esté parado. @param {number} t */
+    mean(t) { const p = spots.at(-1); return p && p.d >= 10 ? p.d / Math.max(p.t, t - BEHIND) : 0; },
     /** La ruta terminada. @param {number} t segundos de cronómetro al parar @returns {Route} */
     finish(t) {
       close('cut'); const source = baro ? 'baro' : spots.some((s) => s.gps !== null) ? 'gps' : 'none';

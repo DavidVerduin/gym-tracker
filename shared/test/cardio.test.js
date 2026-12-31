@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import fc from 'fast-check';
-import { addLeg, CARDIO, clock, decodeLegs, derived, distText, dropLeg, editLeg, emptyLeg, encodeLegs, flip, isCardio, isKnown, isLegs, isSteady, lapsText, nudge, only, put, readLeg, showLeg, solve, speedText, totals } from '../src/cardio.js';
+import { addLeg, CARDIO, clock, decodeLegs, derived, distText, dropLeg, editLeg, emptyLeg, encodeLegs, flip, isCardio, isKnown, isLegs, isOutside, isSteady, lapsText, legsOf, nudge, only, put, readLeg, showLeg, solve, speedText, totals } from '../src/cardio.js';
 import { coverage } from '../src/coverage.js';
 import { MEASURES } from '../src/exercises.js';
 import { check } from '../src/goals.js';
@@ -135,3 +135,9 @@ test('T28-C6 · una sesión solo de cardio no cuenta para la meta de sesiones po
   assert.equal(value([0, { banca: 3 }], [1, { cinta: 4 }], [2, { remo: 1 }]), 1); assert.equal(value([0, { banca: 3 }], [1, { cinta: 4, banca: 1 }]), 2); assert.equal(value([1, { cinta: 4 }]), 0);
   const muscle = check({ id: 'm', type: 'muscle', muscle: 'quadriceps', count: 4, from: weekStart(MON) }, did([[0, { cinta: 8 }]]), MON + H); assert.deepEqual([muscle.value, muscle.hits], [0, []]);
 });
+
+test('T35-C6 · de una ruta se apuntan la distancia, el tiempo y la subida, siempre dentro de lo que se admite', () => {
+  assert.equal(legsOf({ dist: 8020, secs: 2590, up: 64 }), 'd8020t2590c64'); assert.equal(legsOf({ dist: 8020.4, secs: 2590.4, up: 0 }), 'd8020t2590', 'en llano no se apunta desnivel'); assert.equal(legsOf({ dist: 0, secs: 600, up: 0 }), 't600', 'sin GPS queda el tiempo');
+  fc.assert(fc.property(fc.double({ min: 0, max: 5e6, noNaN: true }), fc.double({ min: 0, max: 5e5, noNaN: true }), fc.double({ min: 0, max: 5e4, noNaN: true }), (dist, secs, up) => isLegs(legsOf({ dist, secs, up }))));
+});
+test('T35-C8 · se graba lo que se hace al aire libre, y nada más', () => { assert.deepEqual(Object.keys(CARDIO).filter(isOutside), ['outdoor', 'cycling', 'skating']); assert.equal(isOutside('weight'), false); assert.equal(isOutside(undefined), false); });
