@@ -296,3 +296,58 @@ Que las gráficas digan algo útil solo se sabe con datos propios.
 
 - **Bien si:** Los minutos cuadran y la gráfica te dice algo que no sabías o te lo confirma.
 - **Si falla:** Di qué esperabas ver: se corrige en la T31.
+
+## Fase 8 · Correr fuera con mapa · [#79](https://github.com/DavidVerduin/gym-tracker/issues/79)
+
+El repositorio es público: no pongas en la issue capturas del mapa ni de tus rutas.
+
+### M8.1 · Media hora con el móvil en el bolsillo
+
+El ahorro de batería de cada marca solo se ve en su móvil. Es la prueba que más importa.
+
+1. Sigue la guía de la app para dejarla «Sin restricciones» de batería.
+2. Pulsa «Salir a correr», empieza, apaga la pantalla y corre o anda media hora con música.
+3. Al terminar, mira si a la ruta le falta algún trozo.
+
+- **Bien si:** La ruta está entera, el tiempo coincide y la música no se ha cortado.
+- **Si falla:** Di a qué minuto se corta y el modelo del móvil: se corrige en la T33.
+
+### M8.2 · Comparar los datos
+
+Solo se sabe si los números son buenos contra algo que ya conoces.
+
+1. Haz un recorrido que tengas medido, una pista de atletismo o lleva a la vez Adidas Running.
+2. Compara distancia, ritmo medio, parciales y desnivel.
+
+- **Bien si:** La distancia se separa menos de un 3 % y el desnivel te parece razonable.
+- **Si falla:** Manda los dos resultados: se corrige en la T32.
+
+### M8.3 · Mirar el mapa corriendo
+
+Leer una pantalla al sol y en movimiento no se puede simular.
+
+1. Mira el mapa de día y de noche, en calle, aérea y 3D.
+2. Pausa y sigue sin pararte.
+
+- **Bien si:** Encuentras el dato que buscas de un vistazo y aciertas con los botones.
+- **Si falla:** Di qué no se leía: se corrige en la T34 o la T35.
+
+### M8.4 · Sin cobertura
+
+El caso de una salida al monte.
+
+1. Guarda la zona antes de salir.
+2. Corre con los datos móviles quitados.
+3. Vuelve a ponerlos en casa.
+
+- **Bien si:** El mapa de la zona se ve, la ruta sale entera y luego aparece en la web.
+- **Si falla:** Se corrige en la T34 o la T37.
+
+### M8.5 · Batería
+
+Depende del móvil y de sus años.
+
+1. Apunta la batería antes y después de una hora corriendo con la pantalla apagada.
+
+- **Bien si:** Gasta menos de un 10 % en una hora.
+- **Si falla:** Di cuánto ha gastado y cuánto tiempo estuvo la pantalla encendida: se corrige en la T33.

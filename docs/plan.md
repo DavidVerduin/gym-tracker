@@ -18,6 +18,8 @@ Aplicación propia para entrenar en el gimnasio sin salir de ella: cronómetro, 
 - **Serie:** un peso y unas repeticiones, o un tiempo.
 - **Vuelta:** en el cardio, lo que se repite. De seguido hay una sola.
 - **Tramo:** la parte de una vuelta a una misma velocidad.
+- **Ruta:** los puntos por los que se ha pasado, con su hora y su altura.
+- **Parcial:** lo que se tarda en cada kilómetro de una ruta.
 - **Sesión:** un entrenamiento, con sus ejercicios y series.
 - **Sesión preparada:** la que se configura antes de ir.
 - **Grupo de sesiones:** una rutina repartida en días, por ejemplo Empuje, Tirón y Pierna.
@@ -51,6 +53,7 @@ android/    la APK: cronómetro en la notificación, música y pantalla encendid
 | Apuntar una sesión | Sí | Sí |
 | Funcionar sin conexión | Sí | Sí, instalada y con HTTPS |
 | Cronómetro visible fuera de la app | Sí | No: se recalcula al volver |
+| Grabar una ruta con el GPS (fase 8) | Sí | No: solo la enseña |
 | Controlar la música y mantener la pantalla encendida | Sí | No |
 
 ## Fases y tareas
@@ -172,6 +175,44 @@ La T27 va primero porque no depende del cardio y ya sirve para las pesas. La maq
 
 «5 km andando» es una vuelta con un tramo. «4 × 7:30 a 10 km/h y 2:30 a 12» son cuatro vueltas de dos tramos.
 
+### Fase 8 · Correr fuera con mapa
+
+Grabar con el GPS lo que se corre al aire libre, verlo en un mapa mientras se corre y tener al terminar los parciales, el ritmo y el desnivel. Pedida por el propietario el 2026-12-31.
+
+**Cumplida cuando:** Sales a correr con el móvil en el bolsillo, al terminar está la ruta entera con sus datos, y te los crees.
+
+| Tarea | Qué | Depende de | Issue |
+|---|---|---|---|
+| T32 | Cuentas de una ruta | T28 | [#80](https://github.com/DavidVerduin/gym-tracker/issues/80) |
+| T33 | Grabar la ruta con el GPS | T02, T11, T32 | [#81](https://github.com/DavidVerduin/gym-tracker/issues/81) |
+| T34 | El mapa | T07 | [#82](https://github.com/DavidVerduin/gym-tracker/issues/82) |
+| T35 | La sesión de correr | T29, T33, T34 | [#83](https://github.com/DavidVerduin/gym-tracker/issues/83) |
+| T36 | Resumen de la ruta | T35 | [#84](https://github.com/DavidVerduin/gym-tracker/issues/84) |
+| T37 | Rutas en la cuenta | T05, T32, T36 | [#85](https://github.com/DavidVerduin/gym-tracker/issues/85) |
+| T38 | Progreso con las rutas | T31, T36 | [#86](https://github.com/DavidVerduin/gym-tracker/issues/86) |
+| M8.1–M8.5 | Pruebas manuales de la fase | Todas las anteriores | [#79](https://github.com/DavidVerduin/gym-tracker/issues/79) |
+
+Las cuentas, el GPS y el mapa van primero y por separado: así la pantalla de sesión no se toca hasta que las tres piezas están probadas. La maqueta está en `docs/maqueta/ruta.html`.
+
+**Por dónde pasa una ruta.**
+
+| Paso | Dónde | Qué ocurre |
+|---|---|---|
+| 1 | Android | Un servicio con notificación recibe un punto por segundo y lo guarda en el móvil al momento |
+| 2 | Reglas comunes | Limpian los puntos y calculan distancia, ritmo, parciales y desnivel |
+| 3 | Interfaz | Dibuja la ruta sobre el mapa. Con la pantalla apagada no hace nada |
+| 4 | Al terminar | La distancia, el tiempo y el desnivel se apuntan en el ejercicio, como si se escribieran a mano |
+| 5 | Servidor propio | La ruta se sube aparte, como las fotos, cuando hay conexión |
+
+| Pieza | Decisión | Motivo |
+|---|---|---|
+| Dibujo del mapa | [MapLibre](https://maplibre.org) | Libre, se colorea con los temas de la app y permite inclinar. Se carga solo al entrar en el mapa |
+| Mapa de calle | [OpenFreeMap](https://openfreemap.org), con datos de OpenStreetMap | Gratis, sin clave y sin límite de uso. Sus [condiciones](https://openfreemap.org/tos/) permiten guardar zonas pequeñas |
+| Foto aérea | [PNOA](https://pnoa.ign.es), del Instituto Geográfico Nacional | Gratis, sin clave y con mucho detalle, solo en España |
+| Alturas | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) | Gratis y sin clave. Solo se usa si el móvil no tiene barómetro |
+| GPS | El de Android, sin los servicios de Google | Basta para esto y no añade dependencias |
+| Permiso | Ubicación «mientras se usa la app» | Con el servicio en marcha, Android lo permite también con la pantalla apagada |
+
 La fase 1 va primero porque es la que puede cambiar el resto. T02 y T03 se pueden hacer a la vez.
 
 ## Cómo se comprueba cada cambio
@@ -199,3 +240,8 @@ En cada PR el CI ejecuta las pruebas de reglas, de servidor, de navegador (móvi
 | La repetición máxima y los objetivos de series son estimaciones | La app lo dice, enseña de dónde salen y deja cambiarlos |
 | La app se actualiza a mano y el servidor solo: durante unas horas pueden no ir a la par, y lo que un servidor antiguo no entiende lo rechaza | La app espera a que el servidor la entienda y lo guarda mientras tanto. Una app anterior pide actualizarse sin perder nada (T28-C7) |
 | El cardio toca casi todas las pantallas que ya se usan | Primero los datos y sus cuentas, sin nada a la vista. Las pruebas de las pesas no se cambian: tienen que seguir pasando tal cual (T29-C8) |
+| El ahorro de batería de Xiaomi y otras marcas puede cortar la ruta | Servicio con notificación, cada punto se guarda al llegar y la app guía para quitar las restricciones (T33-C2). Se comprueba en M8.1 |
+| La altura del GPS falla por decenas de metros | Barómetro si lo hay y, si no, un mapa de alturas (T36-C4) |
+| Los mapas son servicios gratuitos de terceros y podrían cambiar o cerrar | La ruta se graba y se ve sin ellos (T34-C4). La dirección de cada uno está en un solo sitio |
+| Una ruta dice dónde vive quien la corre | No sale del móvil y del servidor propio, y ni quien administra la ve (T34-C6, T37-C2) |
+| La sesión es la pantalla que más se usa | Las cuentas, el GPS y el mapa se hacen antes, sin tocarla. Las pruebas anteriores no se cambian (T35-C12) |
