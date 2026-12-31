@@ -33,7 +33,7 @@ export class RouteCare {
     const done = withHeights(r, r.spots.map((p) => { const { x, y } = tileAt(p, z), i = got.get(`${Math.floor(x)}/${Math.floor(y)}`); return i ? heightIn(i.data, i.width, p, z) : null; })); if (!done) return;
     // Primero lo apuntado: si la aplicación se cierra en medio, la próxima vez se repite y no cambia nada dos veces.
     await this.t.act(() => { const s = this.t.sets().find((x) => x.id === id), i = s && this.t.items().find((x) => x.id === s.item); return s && i ? reclimb(i, s, summary(r).up, summary(done).up) : []; });
-    if (this.routes.ids().has(id)) await this.routes.save(id, done);
+    await this.routes.improve(id, done);
   }
 }
 /** Los puntos de una imagen, con sus números tal cual: cada color es una altura. Nulo si esa pieza no existe. */
