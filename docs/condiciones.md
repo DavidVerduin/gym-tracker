@@ -187,7 +187,7 @@ Lo que tiene que ser verdad para dar por hecha cada tarea y cada fase: **182 con
 | T20-C2 | Al apuntar la primera serie de un ejercicio, desde la lista o desde su ficha, pasa detrás del último terminado y la lista lo enseña el primero | Reglas: órdenes de ejemplo. Navegador: mide dónde queda |
 | T20-C3 | Al completar un ejercicio, la lista enseña el primero el siguiente sin terminar | Navegador: completa desde la lista y desde la ficha |
 | T20-C4 | «Deshacer» devuelve también el orden, y tocar dos veces seguidas «+1» nunca apunta en otro ejercicio | Navegador: compara los datos y toca dos veces en el mismo punto |
-| T20-C5 | Un aviso se quita deslizándolo a la izquierda o a la derecha, sin deshacer nada; si se suelta cerca, vuelve a su sitio | Navegador y Android: arrastra en los dos sentidos |
+| T20-C5 | Un aviso se quita deslizándolo a la izquierda o a la derecha, por deprisa que sea, sin deshacer nada; si se suelta cerca, vuelve a su sitio | Navegador y Android: arrastra en los dos sentidos, y en 1 ms |
 | T20-C6 | Detrás del cronómetro se ve el mismo fondo parado que en marcha, en todos los temas | Navegador: compara capturas |
 | T20-C7 | Sin una sesión en marcha no hay barra de música | Navegador: antes de empezar, durante la sesión y al terminar |
 
