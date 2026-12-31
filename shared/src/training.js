@@ -32,9 +32,12 @@ export function move(cards, from, to) {
 }
 /** Apunta series y, si con ellas se empieza el ejercicio, lo coloca detrás del último terminado. @param {Card[]} cards @param {Card} c @param {Row[]} rows @param {number} at @returns {Change[]} */
 export function record(cards, c, rows, at) {
-  const out = log(c, rows, at); if (c.done || !out.length) return out;
-  const from = cards.indexOf(c), to = cards.filter((x) => x !== c).map(isFull).lastIndexOf(true) + 1;
-  return from === to ? out : [...out, ...move(cards, from, to)];
+  const out = log(c, rows, at); return out.length ? [...out, ...settle(cards, c)] : out;
+}
+/** Lo que se empieza va detrás del último terminado. @param {Card[]} cards @param {Card} c @returns {Change[]} */
+function settle(cards, c) {
+  if (c.done) return []; const from = cards.indexOf(c), to = cards.filter((x) => x !== c).map(isFull).lastIndexOf(true) + 1;
+  return from === to ? [] : move(cards, from, to);
 }
 /** El que toca después de un ejercicio: el primero sin terminar que tenga detrás o, si no hay, el primero de todos. @template {Card} T @param {T[]} cards @param {string} id @returns {T | null} */
 export const nextOf = (cards, id) => { const i = cards.findIndex((c) => c.item.id === id); return [...cards.slice(i + 1), ...cards.slice(0, i)].find((c) => !isFull(c)) ?? null; };
@@ -49,6 +52,18 @@ export function unlog(c, rows) {
   const p = planOf(c), gone = rows.filter((r) => r.id); for (const r of gone) p[r.slot] = loadOf(r);
   return [...edit(c, p), ...gone.map((r) => /** @type {Change} */ ({ do: 'delete', id: r.id }))];
 }
+/** @param {string} item @param {number} slot @param {{ id: string, legs: string, at: number }} r @returns {Change} */
+const lap = (item, slot, { id, legs, at }) => ({ do: 'create', entity: 'set', id, fields: { item, slot, at, legs } });
+/**
+ * Apunta una ruta grabada en su ejercicio: es la vuelta que tocaba y, si ya estaban todas, una más. Si aún no se había hecho nada, lo previsto deja su sitio a lo que se ha hecho.
+ * Nulo si no cabe. @param {Card[]} cards @param {Card} c @param {{ id: string, legs: string, at: number }} r `id`: el de la vuelta @returns {Change[] | null}
+ */
+export function logRoute(cards, c, r) {
+  const legs = loadOf({ weight: null, reps: null, secs: null, legs: r.legs }), p = c.done ? planOf(c) : [], slot = c.done ? c.rows.find((x) => !x.id)?.slot ?? p.length : 0;
+  if (slot >= MAX_SETS) return null; p[slot] = legs; return [...edit(c, p), lap(c.item.id, slot, r), ...settle(cards, c)];
+}
+/** Lo mismo en un ejercicio nuevo, por si el suyo ya no está o no le cabe otra. @param {{ session: string, item: string, exercise: string, order: number }} i @param {{ id: string, legs: string, at: number }} r @returns {Change[]} */
+export const newRoute = ({ session, item, exercise, order }, r) => [{ do: 'create', entity: 'item', id: item, fields: { session, exercise, order, plan: r.legs } }, lap(item, 0, r)];
 /** Cambia un dato en unas series: en las hechas, lo que se hizo; en las demás, lo previsto. @param {Card} c @param {Row[]} rows @template {keyof Load} F @param {F} field @param {(v: Load[F]) => Load[F]} to @returns {Change[]} */
 export function change(c, rows, field, to) {
   const p = decodePlan(c.item.plan); for (const r of rows) if (!r.id) p[r.slot] = { ...p[r.slot], [field]: to(r[field]) };

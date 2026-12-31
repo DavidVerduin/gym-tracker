@@ -5,7 +5,12 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.location.Location
+import android.media.AudioAttributes
+import android.os.Build
 import android.os.PowerManager
+import android.os.VibrationAttributes
+import android.os.VibrationEffect
+import android.os.Vibrator
 import android.util.Log
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -48,7 +53,15 @@ class RouteService : Service() {
         val sea = route.sea ?: (gps.sea ?: 0.0).also { route.sea = it }
         add(Fix(t, l.latitude, l.longitude, if (l.hasAccuracy()) l.accuracy.toDouble() else 99.0, if (l.hasSpeed()) l.speed.toDouble() else null, if (l.hasAltitude()) l.altitude - sea else null, air).line())
     }
-    private fun add(line: String) { route.add(line); count++; if (line == "x") tracker.pause() else Fix.of(line)?.let(tracker::push); listener?.invoke(line); show(line == "x") }
+    private fun add(line: String) {
+        val km = tracker.marks.size; route.add(line); count++; if (line == "x") tracker.pause() else Fix.of(line)?.let(tracker::push)
+        if (tracker.marks.size > km) buzz(); listener?.invoke(line); show(line == "x")
+    }
+    /** Un kilómetro más: se nota en el bolsillo, también con la pantalla apagada. Como cualquier aviso, calla si el móvil está en «No molestar». */
+    private fun buzz() {
+        val v = getSystemService(Vibrator::class.java); val e = VibrationEffect.createWaveform(longArrayOf(0, 350, 150, 350), -1)
+        if (Build.VERSION.SDK_INT >= 33) v.vibrate(e, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_NOTIFICATION)) else @Suppress("DEPRECATION") v.vibrate(e, AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build())
+    }
 
     /** El cronómetro ha cambiado, desde la aplicación o desde la notificación. */
     private fun timed(t: Timer) { if (t.running == moving) return; moving = t.running; hold(moving); if (!moving) add("x") else show(true) }

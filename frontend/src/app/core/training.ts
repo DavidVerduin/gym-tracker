@@ -1,11 +1,12 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { randomId, type Change } from '@shared/client/engine.js';
-import { clock as mmss, distText, isCardio, isSteady, totals } from '@shared/src/cardio.js';
+import { clock as mmss, distText, isCardio, isSteady, legsOf, totals, type Cardio } from '@shared/src/cardio.js';
 import type { Exercise } from '@shared/src/exercises.js';
 import { isReady, loadText, setsText } from '@shared/src/load.js';
 import type { Done, Row } from '@shared/src/plan.js';
-import { activeOf, add, begin, cardsOf, drop, endOf, isForgotten, isFull, joinOpen, move, nextOf, pastOf, planFor, record, setsOf, type Card, type Item, type Session, type Todo } from '@shared/src/training.js';
+import { activeOf, add, begin, cardsOf, drop, endOf, isForgotten, isFull, joinOpen, logRoute, move, newRoute, nextOf, pastOf, planFor, record, setsOf, type Card, type Item, type Session, type Todo } from '@shared/src/training.js';
 import { doneOf } from '@shared/src/progress.js';
+import type { summary } from '@shared/src/route.js';
 import { Data } from './data';
 import { Exercises } from './exercises';
 import { Stopwatch } from './stopwatch';
@@ -15,6 +16,8 @@ import { Toast } from './toast';
 export interface Moment { id?: string; start: number }
 /** Un ejercicio con lo que hace falta para enseñarlo. */
 export interface View extends Card { x: Exercise; full: boolean; next: string; ready: boolean }
+/** El ejercicio de siempre para cada forma de moverse al aire libre. */
+export const OUTSIDE: Partial<Record<Cardio, string>> = { outdoor: 'c-running-outdoor', cycling: 'c-bicycling', skating: 'c-skating' };
 const KEEP = 'gym.sigo', weekday = new Intl.DateTimeFormat('es-ES', { weekday: 'long' });
 /** El nombre que lleva una sesión si no se le pone otro. */
 export const nameOf = (start: number) => `Entrenamiento del ${weekday.format(start)}`;
@@ -79,6 +82,15 @@ export class Training {
     await this.act(() => { const c = this.card(id), l = c ? record(this.cards(), c, pick(c), Date.now()) : []; some = !!l.length; first = !c?.done; return l; }, text, () => { if (went) this.shown.set({ id }); });
     const c = some ? this.card(id) : null; went = !!c && (first || c.full); if (went) this.shown.set({ id: c!.full ? nextOf(this.cards(), id)?.item.id : id });
   }
+  /** Apunta una ruta grabada en su ejercicio y, si ya no está, en uno nuevo. Repetirlo no la apunta dos veces. */
+  async logRoute(item: string, set: string, kind: Cardio, r: ReturnType<typeof summary>) {
+    await this.data.open(); if (this.sets().some((s) => s.id === set)) return true;
+    return !!(await this.act(() => {
+      const lap = { id: set, legs: legsOf(r), at: Date.now() }, i = this.items().find((x) => x.id === item), cards = i ? this.cardsOf(i.session) : [], c = cards.find((x) => x.item.id === item), done = c && logRoute(cards, c, lap); if (done) return done;
+      const exercise = i?.exercise ?? OUTSIDE[kind] ?? OUTSIDE.outdoor!, a = this.active(), session = a?.id ?? randomId(), start = lap.at - r.secs * 1000;
+      return [...(a ? [] : begin({ id: session, name: this.exercise(exercise).name, start, end: lap.at }, [])), ...newRoute({ session, item: randomId(), exercise, order: (this.cards().at(-1)?.item.order ?? -1) + 1 }, lap)];
+    }, 'Ruta apuntada'));
+  }
   move(from: number, by: number) { return this.act(() => move(this.cards(), from, from + by)); }
   /** Empieza una sesión, vacía o con unos ejercicios. `template`: la preparada de la que sale. */
   start(name = () => nameOf(Date.now()), todo: () => Todo[] = () => [], template?: string) {
@@ -88,6 +100,8 @@ export class Training {
   repeat(s: Session) { return this.start(() => s.name, () => this.again(s)); }
   /** Los ejercicios de una sesión para hacerlos otra vez. `of`: si es para apuntar otro día, en qué momento. */
   again(s: Session, of?: Moment): Todo[] { return this.cardsOf(s.id).map(({ item: { exercise, plan, rest }, x }) => ({ exercise, rest, plan: planFor(this.past(exercise, of)[0], x.measure, plan) })); }
+  /** Cambia un ejercicio por otro parecido, con lo mismo previsto. `session`: si la sesión se llamaba como él, también se le cambia el nombre. */
+  swap(id: string, exercise: string, session?: { id: string; name: string }) { return this.act(() => [{ do: 'edit', id, changes: { exercise } }, ...(session ? [{ do: 'edit' as const, id: session.id, changes: { name: session.name } }] : [])]); }
   add(x: Exercise) { return this.act(() => { const a = this.active(), l = this.cards(), p = this.past(x.id)[0]; return a ? add(a.id, [{ exercise: x.id, plan: planFor(p, x.measure), rest: p?.item.rest }], (l.at(-1)?.item.order ?? -1) + 1) : []; }, `${x.name}, añadido`); }
   drop(id: string) { const name = this.card(id)?.x.name; return this.act(() => { const c = this.card(id); return c ? drop([c]) : []; }, `${name}, quitado`); }
   /** Termina la sesión y devuelve cuál era. Si no se apuntó nada, no se guarda. */

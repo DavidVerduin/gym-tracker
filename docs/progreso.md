@@ -47,7 +47,7 @@ Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 | T32 | Cuentas de una ruta | Hecha |
 | T33 | Grabar la ruta con el GPS | Hecha |
 | T34 | El mapa | Hecha |
-| T35 | La sesión de correr | Pendiente |
+| T35 | La sesión de correr | Hecha |
 | T36 | Resumen de la ruta | Pendiente |
 | T37 | Rutas en la cuenta | Pendiente |
 | T38 | Progreso con las rutas | Pendiente |

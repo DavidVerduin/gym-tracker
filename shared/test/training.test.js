@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { isReady, kg, loadText, readValue, setsText, showValue, stepOf } from '../src/load.js';
 import { decodePlan } from '../src/plan.js';
-import { IDLE, activeOf, add, addRow, begin, cardsOf, change, drop, endOf, isForgotten, isFull, joinOpen, log, move, nextOf, pastOf, planFor, recent, record, removeRow, setsOf, unlog, whole } from '../src/training.js';
+import { IDLE, activeOf, add, addRow, begin, cardsOf, change, drop, endOf, isForgotten, isFull, joinOpen, log, logRoute, move, newRoute, nextOf, pastOf, planFor, recent, record, removeRow, setsOf, unlog, whole } from '../src/training.js';
 import { ago, daysBetween, duration } from '../src/when.js';
 
 const L = (/** @type {number | null} */ weight, /** @type {number | null} */ reps = null, /** @type {number | null} */ secs = null) => ({ weight, reps, secs });
@@ -118,4 +118,19 @@ test('una sesión de un solo ejercicio se guarda entera, terminada y con todo he
   assert.deepEqual(l.map((x) => [x.do, x.entity]), [['create', 'session'], ['create', 'item'], ['create', 'set'], ['create', 'set']]); assert.deepEqual(l[0].fields, { name: 'Correr en cinta', start: 1000, end: 5000 });
   assert.deepEqual(l.slice(2).map((x) => x.fields), [{ item: 'item1', slot: 0, at: 1000, legs: 't450v10000+t150v12000' }, { item: 'item1', slot: 1, at: 1001, legs: 't450v10000' }]);
   const [card] = cardsOf('ses1', [{ id: 'item1', ...l[1].fields }], l.slice(2).map((x, i) => ({ id: `set${i}`, ...x.fields }))); assert.equal(card.done, card.rows.length);
+});
+
+test('T35-C6 · una ruta grabada es la vuelta que tocaba, y lo previsto de seguido le deja su sitio', () => {
+  const r = { id: 'vuelta-1', legs: 'd8020t2590c64', at: 9000 }, I = (/** @type {string} */ id, /** @type {string} */ plan, order = 0) => ({ id, session: 's1', exercise: 'c-running-outdoor', order, plan }), S = (/** @type {string} */ item, /** @type {number} */ slot, /** @type {string} */ legs) => ({ id: `${item}-${slot}`, item, slot, at: 1, weight: null, reps: null, secs: null, legs });
+  const made = (/** @type {any[]} */ items, /** @type {any[]} */ sets) => { const cards = cardsOf('s1', items, sets), c = /** @type {any} */ (cards.find((x) => x.item.id === 'a')); return logRoute(cards, c, r); }, lap = (/** @type {number} */ slot) => ({ do: 'create', entity: 'set', id: 'vuelta-1', fields: { item: 'a', slot, at: 9000, legs: r.legs } }), plan = (/** @type {string} */ p) => ({ do: 'edit', id: 'a', changes: { plan: p } });
+  assert.deepEqual(made([I('a', '_')], []), [plan(r.legs), lap(0)]); assert.deepEqual(made([I('a', 'd5000')], []), [plan(r.legs), lap(0)]); assert.deepEqual(made([I('a', r.legs)], []), [lap(0)]);
+  // Había intervalos previstos: si no se ha hecho ninguno, se cambian por la ruta; si ya hay alguno, es el siguiente.
+  assert.deepEqual(made([I('a', 't60+t60;t60+t60')], []), [plan(r.legs), lap(0)]); assert.deepEqual(made([I('a', 'd1000;d1000;d1000')], [S('a', 0, 'd1000')]), [plan(`d1000;${r.legs};d1000`), lap(1)]);
+  // Ya estaba hecho: es una vuelta más. Si no caben más, no se toca nada.
+  assert.deepEqual(made([I('a', 'd1000')], [S('a', 0, 'd1000')]), [plan(`d1000;${r.legs}`), lap(1)]); assert.equal(made([I('a', Array(30).fill('d1000').join(';'))], Array.from({ length: 30 }, (_, k) => S('a', k, 'd1000'))), null);
+  // Se coloca detrás del último terminado, como al apuntar una serie.
+  const l = /** @type {any[]} */ (made([I('b', 'd1000', 0), I('a', '_', 1), I('z', 'd1000', 2)], [S('z', 0, 'd1000')])); assert.deepEqual(l.filter((x) => 'changes' in x && 'order' in x.changes).map((x) => [x.id, x.changes.order]), [['z', 1], ['a', 2]]);
+});
+test('T35-C7 · si el ejercicio de una ruta ya no está, se apunta en uno nuevo', () => {
+  assert.deepEqual(newRoute({ session: 's1', item: 'n1', exercise: 'c-bicycling', order: 3 }, { id: 'v1', legs: 'd9000t1800', at: 5 }), [{ do: 'create', entity: 'item', id: 'n1', fields: { session: 's1', exercise: 'c-bicycling', order: 3, plan: 'd9000t1800' } }, { do: 'create', entity: 'set', id: 'v1', fields: { item: 'n1', slot: 0, at: 5, legs: 'd9000t1800' } }]);
 });
