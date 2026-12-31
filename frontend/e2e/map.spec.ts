@@ -1,6 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { AERIAL_ROUTE, mapColors, MAPS, zoneTiles } from '@shared/src/map.js';
-import { encodeRoute } from '@shared/src/route.js';
+import { mapColors, MAPS, toneColor, zoneTiles } from '@shared/src/map.js';
 import { THEMES } from '@shared/src/themes.js';
 import { enter } from './account';
 import { a11y, bigText, errorsOf, fits, shot, uncut } from './helpers';
@@ -9,16 +8,18 @@ import { native } from './native';
 
 const ROUTE = lap(), view = (p: Page, name: string) => map(p).getByRole('button', { name, exact: true });
 /** Una ruta guardada, abierta en su pantalla. */
-async function open(page: Page, r = ROUTE) { await page.goto('/ajustes'); await keepRoute(page, 'ruta-de-prueba', encodeRoute(r as never)); await page.goto('/ruta/ruta-de-prueba'); await expect(map(page)).toBeVisible(); }
+async function open(page: Page, r = ROUTE) { await page.goto('/ajustes'); await keepRoute(page, 'ruta-de-prueba', r); await page.goto('/ruta/ruta-de-prueba'); await expect(map(page)).toBeVisible(); }
 const theme = (p: Page) => p.evaluate(() => document.documentElement.dataset['theme']!);
+/** Una ruta pareja se ve toda del color de en medio, con cualquier tema. */
+const TONE = toneColor(0.5);
 /** Si se ve la ruta: hay bastantes puntos de su color. */
-const seesRoute = (page: Page, color: string) => expect.poll(async () => (await count(page, rgb(color))).n, { message: 'se ve la ruta' }).toBeGreaterThan(400);
+const seesRoute = (page: Page) => expect.poll(async () => (await count(page, rgb(TONE))).n, { message: 'se ve la ruta' }).toBeGreaterThan(400);
 
 test('T34-C1 · calle, aérea y 3D se cambian de un toque y se recuerdan', async ({ page }, info) => {
   const errors = errorsOf(page); await maps(page); await open(page); await drawn(page); const c = mapColors(THEMES.find((t) => t.id === 'menta')!);
-  await expect(view(page, 'Calle')).toHaveAttribute('aria-pressed', 'true'); await seesRoute(page, c.route); expect((await count(page, rgb(c.park), 12)).n, 'el parque').toBeGreaterThan(2000); expect((await looking(page)).pitch).toBe(0); await shot(page, info, '80-mapa-calle');
-  await view(page, 'Vista 3D').click(); await expect.poll(async () => (await looking(page)).pitch).toBe(56); await drawn(page); await seesRoute(page, c.route); await shot(page, info, '81-mapa-calle-3d');
-  await view(page, 'Aérea').click(); await drawn(page); await seesRoute(page, AERIAL_ROUTE.route); expect((await looking(page)).pitch).toBe(56); expect((await count(page, [70, 88, 62], 12)).n, 'la foto').toBeGreaterThan(20_000);
+  await expect(view(page, 'Calle')).toHaveAttribute('aria-pressed', 'true'); await seesRoute(page); expect((await count(page, rgb(c.park), 12)).n, 'el parque').toBeGreaterThan(2000); expect((await looking(page)).pitch).toBe(0); await shot(page, info, '80-mapa-calle');
+  await view(page, 'Vista 3D').click(); await expect.poll(async () => (await looking(page)).pitch).toBe(56); await drawn(page); await seesRoute(page); await shot(page, info, '81-mapa-calle-3d');
+  await view(page, 'Aérea').click(); await drawn(page); await seesRoute(page); expect((await looking(page)).pitch).toBe(56); expect((await count(page, [70, 88, 62], 12)).n, 'la foto').toBeGreaterThan(20_000);
   await page.reload(); await drawn(page); await expect(view(page, 'Aérea')).toHaveAttribute('aria-pressed', 'true'); await expect(view(page, 'Vista 3D')).toHaveAttribute('aria-pressed', 'true'); expect((await looking(page)).pitch).toBe(56);
   await view(page, 'Vista 3D').click(); await expect.poll(async () => (await looking(page)).pitch).toBe(0); await drawn(page); await shot(page, info, '82-mapa-aerea'); await page.reload(); await drawn(page); await expect(view(page, 'Vista 3D')).toHaveAttribute('aria-pressed', 'false'); expect(errors).toEqual([]);
 });
@@ -27,10 +28,10 @@ test('T34-C2 · el mapa cambia con el tema y la ruta se distingue en los seis', 
   await maps(page); await open(page);
   for (const t of THEMES) {
     await page.evaluate((id) => localStorage.setItem('gym.tema', id), t.id); await page.reload(); await drawn(page); expect(await theme(page)).toBe(t.id); const c = mapColors(t);
-    await seesRoute(page, c.route); for (const k of ['park', 'water', 'building', 'major'] as const) expect((await count(page, rgb(c[k]), 14)).n, `${t.id}: ${k}`).toBeGreaterThan(150); await page.screenshot({ path: `test-results/shots/83-mapa-${t.id}-${info.project.name}.png` });
+    await seesRoute(page); for (const k of ['park', 'water', 'building', 'major'] as const) expect((await count(page, rgb(c[k]), 14)).n, `${t.id}: ${k}`).toBeGreaterThan(150); await page.screenshot({ path: `test-results/shots/83-mapa-${t.id}-${info.project.name}.png` });
   }
   // Con el mapa abierto, si el móvil pasa a oscuro el mapa también.
-  await page.evaluate(() => localStorage.removeItem('gym.tema')); await page.emulateMedia({ colorScheme: 'light' }); await page.reload(); await drawn(page); await seesRoute(page, mapColors(THEMES[0]).route); await page.emulateMedia({ colorScheme: 'dark' }); await seesRoute(page, mapColors(THEMES.find((t) => t.id === 'noche')!).route); await expect.poll(async () => (await count(page, rgb(mapColors(THEMES.find((t) => t.id === 'noche')!).land), 14)).n).toBeGreaterThan(2000);
+  await page.evaluate(() => localStorage.removeItem('gym.tema')); await page.emulateMedia({ colorScheme: 'light' }); await page.reload(); await drawn(page); await seesRoute(page); await page.emulateMedia({ colorScheme: 'dark' }); await seesRoute(page); await expect.poll(async () => (await count(page, rgb(mapColors(THEMES.find((t) => t.id === 'noche')!).land), 14)).n).toBeGreaterThan(2000);
 });
 
 test('T34-C3 · el mapa se carga solo al entrar en él', async ({ page }) => {
@@ -41,11 +42,11 @@ test('T34-C3 · el mapa se carga solo al entrar en él', async ({ page }) => {
 });
 
 test('T34-C4 · sin cobertura se ve la ruta, y el mapa vuelve al volver la red', async ({ page }) => {
-  const errors = errorsOf(page), net = await maps(page); net.on = false; await open(page); await drawn(page); const c = mapColors(THEMES[0]); await seesRoute(page, c.route); await expect(page.getByText('Sin conexión: falta parte del mapa')).toBeVisible(); expect((await count(page, rgb(c.park), 12)).n).toBe(0);
-  await view(page, 'Aérea').click(); await drawn(page); await seesRoute(page, AERIAL_ROUTE.route); await view(page, 'Calle').click();
+  const errors = errorsOf(page), net = await maps(page); net.on = false; await open(page); await drawn(page); const c = mapColors(THEMES[0]); await seesRoute(page); await expect(page.getByText('Sin conexión: falta parte del mapa')).toBeVisible(); expect((await count(page, rgb(c.park), 12)).n).toBe(0);
+  await view(page, 'Aérea').click(); await drawn(page); await seesRoute(page); await view(page, 'Calle').click();
   net.on = true; await page.evaluate(() => dispatchEvent(new Event('online'))); await expect.poll(async () => (await count(page, rgb(c.park), 12)).n).toBeGreaterThan(2000); await expect(page.getByText('Sin conexión: falta parte del mapa')).toHaveCount(0);
   // Se corta a mitad: lo que ya estaba dibujado sigue.
-  net.on = false; await map(page).locator('canvas').focus(); await page.keyboard.press('Equal'); await page.keyboard.press('ArrowRight'); await drawn(page); await seesRoute(page, c.route); expect(errors).toEqual([]);
+  net.on = false; await map(page).locator('canvas').focus(); await page.keyboard.press('Equal'); await page.keyboard.press('ArrowRight'); await drawn(page); await seesRoute(page); expect(errors).toEqual([]);
 });
 
 test('T34-C5 · guarda una zona, se ve sin red, y se puede cancelar y borrar', async ({ page }, info) => {
@@ -58,7 +59,7 @@ test('T34-C5 · guarda una zona, se ve sin red, y se puede cancelar y borrar', a
   net.slow = 0; net.on = false; await save.click(); await expect(page.getByText('No se ha podido guardar el mapa')).toBeVisible({ timeout: 15_000 }); expect(await kept()).toBe(0); net.on = true;
   await save.click(); await expect(page.getByText('Barrio Inventado')).toBeVisible({ timeout: 20_000 }); await expect(page.getByText(/Calle, 5 km a la redonda\. \d+ MB/)).toBeVisible(); const all = zoneTiles('street', { lat: 40.4153, lon: -3.6835 }); expect(await kept()).toBe(all.length); await shot(page, info, '85-mapas');
   // Sin red: dentro de la zona hay mapa.
-  net.on = false; await keepRoute(page, 'ruta-de-prueba', encodeRoute(ROUTE as never)); await page.goto('/ruta/ruta-de-prueba'); await drawn(page); expect((await count(page, rgb(mapColors(THEMES[0]).park), 12)).n).toBeGreaterThan(2000); await expect(page.getByText('Sin conexión: falta parte del mapa')).toHaveCount(0);
+  net.on = false; await keepRoute(page, 'ruta-de-prueba', ROUTE); await page.goto('/ruta/ruta-de-prueba'); await drawn(page); expect((await count(page, rgb(mapColors(THEMES[0]).park), 12)).n).toBeGreaterThan(2000); await expect(page.getByText('Sin conexión: falta parte del mapa')).toHaveCount(0);
   // Otra zona pegada comparte piezas: al borrar una, la otra sigue entera.
   net.on = true; await page.goto('/mapas'); await page.getByRole('button', { name: /^Barrio Inventado/ }).click(); await drawn(page); const was = (await looking(page)).lon; await map(page).locator('canvas').focus(); await expect(async () => { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(350); expect((await looking(page)).lon).toBeGreaterThan(was + 0.022); }).toPass({ intervals: [0] }); await drawn(page); await save.click(); const trash = page.getByRole('button', { name: /^Borrar el mapa de/ }); await expect(trash).toHaveCount(2, { timeout: 20_000 });
   const both = await kept(); expect(both).toBeGreaterThan(all.length); expect(both).toBeLessThan(2 * all.length); await trash.first().click(); await expect(trash).toHaveCount(1); expect(await kept()).toBe(all.length); await trash.first().click(); await expect(trash).toHaveCount(0); expect(await kept()).toBe(0); expect(errors).toEqual([]);
@@ -81,10 +82,14 @@ test('T34-C7 · siempre se ve quién hace el mapa', async ({ page }) => {
 
 test('T34-C8 · si no se puede dibujar un mapa, sale la ruta sola', async ({ page }, info) => {
   const errors = errorsOf(page); await maps(page); await page.addInitScript(() => { const was = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, k: string, ...a: unknown[]) { return /webgl/.test(k) ? null : (was as (...x: unknown[]) => unknown).call(this, k, ...a); } as never; });
-  await open(page); await expect(page.getByText('Este móvil no puede dibujar el mapa')).toBeVisible(); await expect(page.getByRole('img', { name: 'Mapa de la ruta' })).toBeVisible(); await seesRoute(page, '#d1370f'); await shot(page, info, '86-sin-mapa'); expect(errors).toEqual([]);
+  await open(page); await expect(page.getByText('Este móvil no puede dibujar el mapa')).toBeVisible(); await expect(page.getByRole('img', { name: 'Mapa de la ruta' })).toBeVisible(); await seesRoute(page); await shot(page, info, '86-sin-mapa');
+  // El aviso no queda debajo de la leyenda.
+  const [note, key] = await Promise.all(['.note', '.key'].map((x) => page.locator(x).boundingBox())); expect(note!.y + note!.height).toBeLessThanOrEqual(key!.y);
+  // Un kilómetro se señala también aquí.
+  const part = page.locator('route-shape .pick'); await expect(part).toHaveCount(0); await page.locator('km-list li button').first().click(); await expect(part).toHaveCount(1); expect(errors).toEqual([]);
 });
 test('T34-C8 · si la parte que dibuja el mapa no llega, también sale la ruta', async ({ page }) => {
-  await maps(page); await open(page); await drawn(page); await page.route(/\/mapa\/|chunk-.*\.js/, async (r) => { const b = await (await r.fetch()).text(); return b.includes('This_map_requires_WebGL') ? r.abort() : r.fulfill({ contentType: 'text/javascript', body: b }); }); await page.reload(); await expect(page.getByText('Este móvil no puede dibujar el mapa')).toBeVisible(); await seesRoute(page, '#d1370f');
+  await maps(page); await open(page); await drawn(page); await page.route(/\/mapa\/|chunk-.*\.js/, async (r) => { const b = await (await r.fetch()).text(); return b.includes('This_map_requires_WebGL') ? r.abort() : r.fulfill({ contentType: 'text/javascript', body: b }); }); await page.reload(); await expect(page.getByText('Este móvil no puede dibujar el mapa')).toBeVisible(); await seesRoute(page);
 });
 
 test('T34-C9 · se arrastra, se acerca y se maneja con teclado, y se vuelve de un toque', async ({ page, browserName }, info) => {

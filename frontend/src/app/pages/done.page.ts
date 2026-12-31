@@ -11,15 +11,16 @@ import { Training, type View } from '../core/training';
 import { Back } from '../ui/back';
 import { ExercisePhoto } from '../ui/exercise-photo';
 import { Icon } from '../ui/icon';
+import { RouteLinks } from '../ui/route-links';
 
 /** Resumen de una sesión terminada. Se puede corregir o borrar y, si se acaba de terminar, volver a ponerla en marcha, por si fue sin querer. */
 @Component({
-  selector: 'page-done', imports: [Back, ExercisePhoto, Icon, RouterLink], changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'page-done', imports: [Back, ExercisePhoto, Icon, RouteLinks, RouterLink], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<header class="bar"><ui-back to="/"/><h1>Resumen</h1>@if (s()) { <button type="button" class="btn icon" aria-label="Borrar sesión" (click)="remove()"><ui-icon name="trash"/></button> }</header><main class="page">@if (s(); as s) {
     @if (met().length) { <section class="panel met" aria-labelledby="met"><h2 id="met">{{ met().length === 1 ? '¡Meta conseguida!' : '¡Metas conseguidas!' }}</h2><ul>@for (v of met(); track v.goal.id) { <li><ui-icon name="check"/><span><b>{{ v.text }}</b></span></li> }</ul></section> }
     <section class="panel" aria-label="La sesión"><label class="field"><span>Nombre</span><input [value]="s.name" maxlength="60" autocomplete="off" (change)="rename($any($event.target))"></label><p class="muted">{{ when() }}</p>
       <dl>@if (time(); as t) { <div><dt>Duración</dt><dd>{{ t }}</dd></div> }<div><dt>Ejercicios</dt><dd>{{ made().length }}</dd></div>@if (series() || !moved()) { <div><dt>Series</dt><dd>{{ series() }}</dd></div> }@if (moved(); as m) { @if (m.time) { <div><dt>Cardio</dt><dd>{{ m.time }}</dd></div> }@if (m.dist) { <div><dt>{{ m.time ? 'Distancia' : 'Cardio' }}</dt><dd>{{ m.dist }}</dd></div> } }</dl></section>
-    <section class="panel" aria-labelledby="made"><h2 id="made">Hecho</h2><ul>@for (c of made(); track c.item.id) { <li><exercise-photo [x]="c.x"/><span><b>{{ c.x.name }}</b><small>{{ sets(c) }}</small></span></li> }</ul></section>
+    <section class="panel" aria-labelledby="made"><h2 id="made">Hecho</h2><ul>@for (c of made(); track c.item.id) { <li><exercise-photo [x]="c.x"/><span><b>{{ c.x.name }}</b><small>{{ sets(c) }}</small><route-links [rows]="c.rows"/></span></li> }</ul></section>
     @if (left().length) { <section class="panel" aria-labelledby="left"><h2 id="left">Sin hacer</h2><p class="muted">No cuenta en tu progreso.</p><ul>@for (c of left(); track c.item.id) { <li><span><b>{{ c.x.name }}</b><small>{{ missed(c) }}</small></span></li> }</ul></section> }
     <div class="act">@if (fresh()) { <button type="button" class="btn" (click)="reopen()">Volver a abrir</button> }<a class="btn" [routerLink]="['/sesion', s.id]">Corregir</a><button type="button" class="btn primary" (click)="router.navigateByUrl('/')">Listo</button></div> }
     @else { <p class="muted">Esta sesión no está en este dispositivo.</p> }</main>`,

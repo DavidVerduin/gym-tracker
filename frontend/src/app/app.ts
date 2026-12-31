@@ -56,7 +56,7 @@ export class App {
   constructor() {
     inject(Look); inject(Awake); inject(Release); inject(Links); const toast = inject(Toast); inject(Data).open().catch((e) => { console.error('Datos:', e); toast.show('Este navegador no deja guardar datos: lo que apuntes se perderá', true); });
     // La animación de inicio (`public/inicio.js`) se aparta cuando ya hay algo que enseñar. Aquí nada la espera a ella.
-    const { ready } = inject(Data), injector = inject(Injector); effect(() => { if (ready()) afterNextRender(() => dispatchEvent(new Event('gym:lista')), { injector }); });
+    const { ready } = inject(Data), injector = inject(Injector); effect(() => { if (ready()) setTimeout(() => void import('./core/route-care').then((m) => injector.get(m.RouteCare)).catch(() => {}), 4000); }); effect(() => { if (ready()) afterNextRender(() => dispatchEvent(new Event('gym:lista')), { injector }); });
     // «Atrás» de Android: si hay una ventana abierta, cierra esa. Cierto si ya está atendido.
     Object.assign(window, { gymBack: () => { const d = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')].at(-1); if (d?.dispatchEvent(new Event('cancel', { cancelable: true }))) d.close(); return !!d; } });
   }

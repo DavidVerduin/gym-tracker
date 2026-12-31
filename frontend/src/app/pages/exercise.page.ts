@@ -13,11 +13,12 @@ import { GoalCard } from '../ui/goal-card';
 import { GoalForm } from '../ui/goal-form';
 import { Icon } from '../ui/icon';
 import { LineChart } from '../ui/line-chart';
+import { RouteLinks } from '../ui/route-links';
 
 const day = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }), plain = (n: number) => n.toLocaleString('es-ES');
 /** Cómo va un ejercicio: sus mejores marcas y lo de cada sesión, en gráfica y en tabla. */
 @Component({
-  selector: 'page-exercise', imports: [Back, GoalCard, GoalForm, Icon, LineChart, RouterLink], changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'page-exercise', imports: [Back, GoalCard, GoalForm, Icon, LineChart, RouteLinks, RouterLink], changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<header class="bar"><ui-back to="/progreso"/><h1>{{ x()?.name ?? 'Progreso' }}</h1></header><main class="page">@if (days().length) {
     @if (both()) { <div class="two" role="group" aria-label="Qué entrenamientos"><button type="button" [attr.aria-pressed]="form() === 'steady'" (click)="form.set('steady')">De seguido</button><button type="button" [attr.aria-pressed]="form() === 'laps'" (click)="form.set('laps')">Por intervalos</button></div> }
     <section class="panel" aria-labelledby="best"><h2 id="best">Mejores marcas@if (cardio() && !both()) { <small>{{ form() === 'steady' ? 'De seguido' : 'Por intervalos' }}</small> }</h2><dl>@for (b of bests(); track b.id) { <div><dt>{{ b.name }}</dt><dd>{{ b.value }}<small>{{ b.note }}</small></dd></div> }</dl>@if (timed()) { <p class="muted">El tiempo en cada distancia está calculado a ritmo medio, con lo que has hecho de seguido igual de largo o más.</p> }</section>
@@ -29,7 +30,7 @@ const day = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', y
       @if (cardio() && form() === 'laps' && hard.includes(metric().id)) { <p class="muted">El tramo fuerte es el {{ quick() ? 'más rápido' : 'de más nivel' }} de cada vuelta.</p> }
       @if (rough()) { <p class="muted">Es una estimación de lo que levantarías una sola vez: peso × (1 + repeticiones ÷ 30). Solo cuenta las series de {{ most }} repeticiones o menos; con más, falla mucho.</p> }
       @if (points().length) { <details #d (toggle)="table.set(d.open)"><summary>Ver como tabla</summary>@if (table()) { <div class="scroll"><table><caption class="sr">{{ metric().name }} en cada sesión</caption><thead><tr><th scope="col">Sesión</th><th scope="col">{{ cardio() ? 'Lo hecho' : 'Series' }}</th><th scope="col">{{ metric().name }}</th></tr></thead>
-        <tbody>@for (r of rows(); track r.id) { <tr><th scope="row"><a [routerLink]="['/hecha', r.id]">{{ r.date }}</a></th><td>{{ r.sets }}</td><td>{{ r.value }}</td></tr> }</tbody></table></div> }</details> }</section> }
+        <tbody>@for (r of rows(); track r.id) { <tr><th scope="row"><a [routerLink]="['/hecha', r.id]">{{ r.date }}</a></th><td>{{ r.sets }}<route-links [rows]="r.rows"/></td><td>{{ r.value }}</td></tr> }</tbody></table></div> }</details> }</section> }
     @else if (data.ready()) { <p class="muted">{{ x() ? 'Aún no lo has hecho en ninguna sesión.' : 'Este ejercicio no está en este dispositivo.' }}</p> }</main>`,
   styles: `.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr));gap:4px;padding:4px;border-radius:16px;background:var(--raised)} .two button{min-height:48px;padding:4px 6px;border:0;border-radius:12px;background:none;color:var(--muted);font-weight:600} .two [aria-pressed=true]{background:var(--surface);color:var(--text);box-shadow:0 0 0 2px var(--accent)}
     section{grid-template-columns:minmax(0,1fr);min-width:0} .scroll{overflow-x:auto} h2 small{display:block;color:var(--muted);font:500 .9375rem/1.35 var(--body)} dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9.5rem,100%),1fr));gap:14px 20px} dt{color:var(--muted);font-size:.875rem} dd{margin:0;font:700 1.5rem/1.2 var(--display);overflow-wrap:anywhere} dd small{display:block;color:var(--muted);font:500 .875rem/1.35 var(--body)}
@@ -71,5 +72,5 @@ export class ExercisePage {
     if (k) { const v = this.form() === 'laps' ? null : g.dist && g.secs ? (m === 'speed' ? (g.dist / g.secs) * 3600 : null) : m === 'dist' ? g.dist : m === 'secs' ? g.secs : null, pace = CARDIO[k].pace; return v ? { value: m === 'speed' && pace !== 'kmh' ? flip(v, pace) : v, text: `Meta: ${runText(g, k)}` } : null; }
     const v = m === 'top' ? ({ weight: g.weight, reps: g.reps, time: g.secs } as Record<Weights, number | null | undefined>)[this.measure() as Weights] : m === 'added' ? g.weight : null; return v ? { value: v, text: `Meta: ${this.say(v, this.metric())}` } : null;
   });
-  readonly rows = computed(() => { const by = new Map(this.inside().map((d) => [d.id, d])); return this.points().map((p) => ({ id: p.id, date: day.format(p.at), sets: setsText(by.get(p.id)!.rows, this.measure()), value: this.say(p.value, this.metric()) })).reverse(); });
+  readonly rows = computed(() => { const by = new Map(this.inside().map((d) => [d.id, d])); return this.points().map((p) => ({ id: p.id, date: day.format(p.at), rows: by.get(p.id)!.rows, sets: setsText(by.get(p.id)!.rows, this.measure()), value: this.say(p.value, this.metric()) })).reverse(); });
 }

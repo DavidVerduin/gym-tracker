@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import fc from 'fast-check';
-import { at, climbs, decodeRoute, encodeRoute, feed, MAX_ROUTE, metres, readLine, relief, RISE, speedAt, splits, summary, tracker } from '../src/route.js';
+import { at, climbs, decodeRoute, encodeRoute, feed, MAX_ROUTE, metres, profile, readLine, relief, RISE, sourceOf, speedAt, splits, summary, tones, TONES, tracker, withHeights } from '../src/route.js';
 import { noisy, place, SHAPES } from './rutas.js';
 
 /** @typedef {import('../src/route.js').Fix} Fix */
@@ -150,4 +150,43 @@ test('T35-C3 · el ritmo medio en marcha es el que saldrá al terminar, y afloja
     for (; s <= 400; s++) { step(); if (s > 60) assert.ok(Math.abs(t.mean(s) / v - 1) < 0.04, `${kind} a ${v} m/s, en el segundo ${s}: ${t.mean(s)}`); }
     for (; s <= 800; s++) step(); assert.ok(Math.abs(t.mean(800) / (v / 2) - 1) < 0.06, 'parado la mitad del tiempo, la mitad de media');
   }
+});
+
+/** Una ruta recta, un punto cada diez metros. @param {number} total @param {(d: number) => number} v metros por segundo @param {(d: number) => number} [alt] @param {import('../src/route.js').Source} [source] @returns {Route} */
+function straight(total, v, alt = () => 650, source = 'baro') { const spots = /** @type {Route['spots']} */ ([]); let t = 0; for (let d = 0; d <= total; d += 10) { spots.push({ t, ...place(d, 0), d, alt: alt(d), via: d ? '' : 'cut' }); t += 10 / v(d + 5); } return { source, secs: spots[spots.length - 1].t, spots }; }
+
+test('T36-C2 · los parciales de kilómetros iguales son iguales, y los distintos se separan de la media lo que toca', () => {
+  const even = splits(straight(5000, () => 1000 / 300)); assert.equal(even.length, 5); for (const k of even) { near(k.secs, 300, 0.01, 'kilómetro parejo'); assert.ok(k.whole); assert.deepEqual([k.up, k.down], [0, 0]); }
+  // Cada kilómetro a un ritmo, con una cuesta arriba en el segundo y abajo en el cuarto; el último trozo no llega a uno.
+  const pace = [240, 420, 300, 200, 360], r = straight(4500, (d) => 1000 / pace[Math.min(4, Math.floor(d / 1000))], (d) => 600 + 50 * Math.min(1, Math.max(0, (d - 1000) / 1000)) - 30 * Math.min(1, Math.max(0, (d - 3000) / 1000))), l = splits(r);
+  assert.deepEqual(l.map((k) => Math.round(k.secs)), [240, 420, 300, 200, 180]); assert.deepEqual(l.map((k) => k.whole), [true, true, true, true, false]); near(l[1].up, 50, 1, 'sube'); near(l[3].down, 30, 1, 'baja'); assert.deepEqual([l[0].up, l[0].down, l[2].up, l[2].down], [0, 0, 0, 0]);
+});
+
+test('T36-C2 · los colores dicen dónde se fue más deprisa, y una ruta pareja sale pareja', () => {
+  const l = tones(straight(4000, (d) => (d < 2000 ? 2.5 : 4))); assert.equal(l.length, 401); assert.ok(l.slice(0, 190).every((x) => x === 0)); assert.ok(l.slice(210).every((x) => x === TONES - 1)); assert.deepEqual(l, [...l].sort((a, b) => a - b), 'cambia poco a poco');
+  // Un segundo de más o de menos en cada kilómetro no se ve como un cambio.
+  const flat = tones(straight(4000, (d) => 3 + 0.02 * Math.sin(d / 200))); assert.ok(flat.every((x) => Math.abs(x - (TONES >> 1)) <= 1)); assert.ok(new Set(tones(straight(1000, () => 3))).size === 1);
+  // Un salto del GPS no deja a los demás del mismo color.
+  const odd = tones(straight(4000, (d) => (d > 1000 && d < 1060 ? 11 : d < 2000 ? 2.5 : 4))); assert.equal(odd[20], 0); assert.equal(odd[350], TONES - 1);
+  fc.assert(fc.property(anyRoute, (r) => { const t = tones(r); assert.equal(t.length, r.spots.length); assert.ok(t.every((x) => Number.isInteger(x) && x >= 0 && x < TONES)); }), RUNS); assert.deepEqual(tones({ source: 'none', secs: 0, spots: [] }), []);
+});
+
+test('T36-C3 · el perfil recorre la ruta entera a partes iguales', () => {
+  const r = straight(3000, () => 3, (d) => 600 + d / 100), p = profile(r, 30); assert.equal(p.length, 31); assert.deepEqual([p[0], p[30]], [{ d: 0, alt: 600 }, { d: 3000, alt: 630 }]); for (const x of p) near(x.alt, 600 + x.d / 100, 0.01, `a ${x.d} m`);
+  assert.deepEqual(profile({ ...r, source: 'none' }), []); assert.deepEqual(profile({ source: 'gps', secs: 5, spots: r.spots.slice(0, 1) }), []);
+});
+
+test('T36-C4 · las alturas del mapa cambian el desnivel y nada más', () => {
+  const r = straight(3000, () => 3, (d) => 600 + 25 * Math.sin(d / 40), 'gps'), real = (/** @type {number} */ d) => 640 + 40 * Math.sin((d / 3000) * Math.PI), done = withHeights(r, r.spots.map((s) => real(s.d))); assert.ok(done); assert.equal(done.source, 'map');
+  assert.ok(summary(r).up > 200, 'con el GPS salía de más'); near(summary(done).up, 40, 1, 'subida'); near(summary(done).down, 40, 1, 'bajada'); assert.deepEqual({ ...summary(done), up: 0, down: 0 }, { ...summary(r), up: 0, down: 0 }); assert.deepEqual(done.spots.map(({ alt: _, ...s }) => s), r.spots.map(({ alt: _, ...s }) => s));
+  // Falta algún punto suelto: vale el anterior. Faltan muchos: se queda como estaba.
+  const holes = withHeights(r, r.spots.map((s, i) => (i % 20 === 0 ? null : real(s.d)))); near(summary(/** @type {Route} */ (holes)).up, 40, 1.5, 'con huecos'); assert.ok(holes?.spots.every((s) => s.alt > 600));
+  assert.equal(withHeights(r, r.spots.map((s, i) => (i % 2 ? null : real(s.d)))), null); assert.equal(withHeights({ source: 'gps', secs: 0, spots: [] }, []), null); assert.equal(withHeights(r, r.spots.map((s) => real(s.d) + 900)), null, 'son de otro sitio');
+  // Se sabe de dónde sale la altura sin leer la ruta entera.
+  for (const source of /** @type {const} */ (['none', 'gps', 'baro', 'map'])) assert.equal(sourceOf(encodeRoute({ ...r, source })), source);
+});
+
+test('T36-C7 · las cuentas de una ruta de cuatro horas tardan menos de una décima', () => {
+  const r = straight(43_000, (d) => 3 + Math.sin(d / 900) / 2, (d) => 650 + 60 * Math.sin(d / 1500)), all = () => { summary(r); splits(r); tones(r); profile(r); }; assert.ok(r.spots.length > 4000); all();
+  const from = performance.now(); all(); const took = performance.now() - from; assert.ok(took < 100, `${took.toFixed(0)} ms`);
 });

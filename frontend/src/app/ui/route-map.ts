@@ -21,18 +21,18 @@ const flat = matchMedia('(prefers-reduced-motion:reduce)');
   selector: 'route-map', imports: [Icon, RouteShape], changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[attr.data-view]': 'maps.view().base', '[attr.data-ready]': 'ready() || null', '[attr.data-at]': 'where()' },
   template: `<div #box class="box" [class.off]="plain()"></div>
-    @if (plain()) { <route-shape role="img" [attr.aria-label]="label()" [spots]="spots()" [here]="here()"/> }
+    @if (plain()) { <route-shape role="img" [attr.aria-label]="label()" [spots]="spots()" [colors]="colors()" [pick]="pick()" [here]="here() ?? point()"/> }
     @else { <div class="tools"><div class="base" role="group" aria-label="Tipo de mapa">@for (b of bases; track b.id) { <button type="button" [attr.aria-pressed]="maps.view().base === b.id" (click)="maps.set({ base: b.id })">{{ b.name }}</button> }</div>
       <div class="side"><button type="button" class="round" aria-label="Vista 3D" [attr.aria-pressed]="maps.view().tilt" (click)="maps.set({ tilt: !maps.view().tilt })">3D</button>@if (away()) { <button type="button" class="round" [attr.aria-label]="follow() ? 'Volver a donde estoy' : 'Ver la ruta entera'" (click)="home()"><ui-icon [name]="follow() ? 'here' : 'fit'"/></button> }</div></div>
       <a class="credit" target="_blank" rel="noreferrer" [href]="source().link">{{ source().credit }}</a> }
     <p class="note" role="status">@if (plain()) { Este móvil no puede dibujar el mapa } @else if (maps.missing()) { Sin conexión: falta parte del mapa }</p>`,
   styles: `:host{--route:#d1370f;display:block;position:relative;overflow:hidden;background:var(--raised);isolation:isolate} :host-context(.dark){--route:#ff7a4d}
-    .box{position:absolute;inset:0} .off{display:none} route-shape{position:absolute;inset:56px 12px 34px;--width:5}
+    .box{position:absolute;inset:0} .off{display:none} route-shape{position:absolute;inset:56px 12px calc(var(--note,0px) + 34px);--width:5}
     .tools{position:absolute;inset:10px 10px auto;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none} .tools button{pointer-events:auto} .side{display:grid;gap:8px}
     .base{display:flex;padding:3px;border-radius:99px;background:var(--surface);box-shadow:0 1px 6px #0004} .base button{min-height:44px;padding:4px 16px;border:0;border-radius:99px;background:none;font-weight:600} .base [aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
     .round{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:var(--surface);box-shadow:0 1px 6px #0004;font-weight:700} .round[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
     .credit{position:absolute;right:0;bottom:0;display:flex;align-items:center;min-height:24px;max-width:100%;padding:3px 8px;border-radius:10px 0 0;background:color-mix(in srgb,var(--surface) 88%,transparent);color:var(--text);font-size:.6875rem;line-height:1.2;text-decoration:none}
-    .note{position:absolute;left:50%;bottom:32px;translate:-50%;width:max-content;max-width:calc(100% - 24px)} .note:not(:empty){padding:6px 14px;border-radius:99px;background:var(--surface);font-size:.875rem;font-weight:600;box-shadow:0 1px 6px #0004}`,
+    .note{position:absolute;left:50%;bottom:var(--note,32px);translate:-50%;width:max-content;max-width:calc(100% - 24px)} .note:not(:empty){padding:6px 14px;border-radius:99px;background:var(--surface);font-size:.875rem;font-weight:600;box-shadow:0 1px 6px #0004}`,
 })
 export class RouteMap {
   readonly maps = inject(Maps); private readonly look = inject(Look); private readonly box = viewChild.required<ElementRef<HTMLElement>>('box');
@@ -58,7 +58,8 @@ export class RouteMap {
       for (const l of (mapStyle(untracked(this.look.theme), v) as Lib.StyleSpecification).layers) { this.map!.setLayoutProperty(l.id, 'visibility', shown(l.id, v) ? 'visible' : 'none'); if ('source' in l && (OVERLAYS as readonly unknown[]).includes(l.source)) for (const [k, x] of Object.entries(l.paint ?? {})) if (k.endsWith('-color')) this.map!.setPaintProperty(l.id, k as never, x as never); }
     });
     effect(() => { const l = routeLines(this.spots(), this.colors(), this.follow() ? this.here() : null); if (this.on()) this.put('route', l); });
-    effect(() => { const l = routeLines(this.pick() ?? []); if (this.on()) this.put('pick', l); });
+    // Con una parte elegida, lo demás se queda en segundo plano.
+    effect(() => { const p = this.pick(), l = routeLines(p ?? []); if (!this.on()) return; this.put('pick', l); for (const id of ['route', 'route-edge']) this.map!.setPaintProperty(id, 'line-opacity', p ? 0.35 : 1); });
     effect(() => { const l = this.marks(); if (this.on()) this.put('marks', l.map(({ lat, lon, ...m }) => dot({ lat, lon }, m))); });
     effect(() => { const p = this.here() ?? this.point(); if (this.on()) this.put('here', p ? [dot(p)] : []); });
     effect(() => { this.here(); this.spots(); this.pick(); this.follow(); this.away(); this.maps.view(); if (this.on()) untracked(() => this.frame()); });
