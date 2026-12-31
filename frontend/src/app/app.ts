@@ -45,6 +45,9 @@ export const routes: Routes = [
   { path: 'cuentas', component: PeoplePage, title: 'Cuentas de la casa · Ogagym' },
   { path: 'invitacion', component: InvitePage, title: 'Invitación · Ogagym' },
   { path: 'ejercicios', component: ExercisesPage, title: 'Ejercicios · Ogagym' },
+  // Aparte: solo se cargan al entrar.
+  { path: 'mapas', loadComponent: () => import('./pages/maps.page').then((m) => m.MapsPage), title: 'Mapas · Ogagym' },
+  { path: 'ruta/:id', loadComponent: () => import('./pages/route.page').then((m) => m.RoutePage), title: 'Ruta · Ogagym' },
   { path: '**', redirectTo: '' },
 ];
 

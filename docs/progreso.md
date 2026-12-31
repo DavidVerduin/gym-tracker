@@ -46,7 +46,7 @@ Punto de entrada para continuar si la sesión se corta. Se actualiza en cada PR.
 | F7 | Pruebas manuales de la fase 7 | Pendiente |
 | T32 | Cuentas de una ruta | Hecha |
 | T33 | Grabar la ruta con el GPS | Hecha |
-| T34 | El mapa | Pendiente |
+| T34 | El mapa | Hecha |
 | T35 | La sesión de correr | Pendiente |
 | T36 | Resumen de la ruta | Pendiente |
 | T37 | Rutas en la cuenta | Pendiente |

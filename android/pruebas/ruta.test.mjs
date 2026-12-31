@@ -42,7 +42,7 @@ test('T33-C2 · si Android cierra la aplicación a mitad, lo grabado sigue ahí 
 
 test('T33-C3 · una sola notificación, con tiempo, distancia y ritmo, y se pausa y se sigue desde ella', async () => {
   const app = await fresh(); await begin(app, 'tres', 'outdoor'); await walk({ v: 4, secs: 40 }); await shade(true); const going = walk({ v: 4, secs: 14, from: 164 });
-  await until('distancia y ritmo', () => notice().some((t) => /^0,[12]\d km · (3:[45]\d|4:[0-2]\d) min\/km$/.test(t))); photo('60-ruta'); const all = notice(); assert.ok(all.some((t) => /^\d\d:\d\d$/.test(t)), 'el tiempo'); assert.ok(!all.some((t) => /^Reiniciar$/i.test(t)), 'sin «Reiniciar»'); await going;
+  let all = []; await until('tiempo, distancia y ritmo', () => { all = notice(); return all.some((t) => /^0,[12]\d km · (3:[45]\d|4:[0-2]\d) min\/km$/.test(t)) && all.some((t) => /^\d\d:\d\d$/.test(t)); }); photo('60-ruta'); assert.ok(!all.some((t) => /^Reiniciar$/i.test(t)), 'sin «Reiniciar»'); await going;
   assert.equal(new Set(sh(`dumpsys notification --noredact | grep "NotificationRecord(.*pkg=${APP} "`).match(/ key=\S+/g)).size, 1, 'una sola');
   await touch('Pausa'); await until('en pausa', () => notice().some((t) => /· en pausa$/.test(t))); const paused = await route(app, 'read'); assert.equal(paused.lines.split('\n').at(-1), 'x');
   await walk({ v: 4, secs: 6, from: 240 }); assert.equal((await route(app, 'read')).lines, paused.lines, 'en pausa no guarda nada');
